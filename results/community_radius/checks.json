@@ -1,0 +1,47 @@
+{
+  "objective": {
+    "directional_derivative_error": 2.85559562107629e-10,
+    "all_negative_max_gradient_error": 1.1102230246251565e-15,
+    "all_negative_loss_error": 1.7763568394002505e-15
+  },
+  "toy": {
+    "m": 12,
+    "threshold": 6.004345937369795,
+    "scores": {
+      "00": 0.005089428529882211,
+      "01": 1.0,
+      "10": 0.005089428529882211,
+      "11": 1.0,
+      "unit0": 1.0,
+      "unit1": 1.0,
+      "hub01": 1.0,
+      "hub10": 1.0
+    }
+  },
+  "integration": [
+    {
+      "cell": "n1024_c5_z1.25",
+      "eta": 0,
+      "t32_relative_difference": 8.56196389826058e-08,
+      "t2_midpoint_relative_difference": 0.0003171276293566038
+    },
+    {
+      "cell": "n1024_c5_z1.25",
+      "eta": 0.025,
+      "t32_relative_difference": 2.3871720553920194e-07,
+      "t2_midpoint_relative_difference": 0.00030296739551293584
+    },
+    {
+      "cell": "n1024_c5_z1.25_hubs",
+      "eta": 0,
+      "t32_relative_difference": 2.1174691474472622e-07,
+      "t2_midpoint_relative_difference": 0.00042180212747296365
+    },
+    {
+      "cell": "n1024_c5_z1.25_hubs",
+      "eta": 0.025,
+      "t32_relative_difference": 1.481177127829156e-07,
+      "t2_midpoint_relative_difference": 0.00042743358142361966
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Matching the native corpus and dimension
+
+The compact full-gradient experiment used 32 positive pairs per node and rank 16. Its sparse recovery was substantially lower than native Gensim's. This motivated a follow-up, specified after viewing the compact experiments and before examining the follow-up's outcomes.
+
+On all 20 primary 1,024-node graphs, use the exact native one-epoch rank-64 initialization, ten walks of length 80 per node, unigram-to-the-0.75 proposal, native token retention, native shrinking windows, and actual batch learning rates. Trace the native positive pair counts without changing its random state. Compare the native fit to deterministic full-gradient trajectories on these same counts, with and without the complete first-order penalty. Average over all native negative proposals with replacement, dropping matches to the positive target. Set the penalty at each time to that native batch's learning rate. The full gradient uses the entire positive corpus at each evaluation. The sequence of stochastic Gensim updates additionally carries pair order, finite draws, score clipping and lookup approximations.
+
+Record the hub-length manipulation, both radius swaps, the unit-vector contrast and paired recovery intervals at the end of the epoch. Also compare native Gensim directly with the unpenalized fit to test whether radii can explain the actual neural-versus-full-gradient difference at this size. Compare all three against the graph-only benchmarks. This finite-size intervention tests the explanation on the observed graphs.

@@ -1,0 +1,3 @@
+# Direct hub-length intervention
+
+Supplement fixed before reading the recovery scores. On the 40 primary graphs, keep the directions of (i) the unpenalized window-10 full-gradient tape fit and (ii) the native one-epoch Gensim fit fixed. Multiply only the top degree decile's input lengths by 0.5, 0.75, 1, 1.5 and 2. Repeat on equally many random nodes as a placebo. Use the original training origin, ten shared starts, the same labels and score, and whole-graph paired intervals. Multiplying radii is a deliberate geometric intervention, independent of whether the SGD penalty happens to shorten hubs. Record the unmodified score again and require agreement with the main runs.

@@ -13,3 +13,5 @@ results/window_training_exploration/windows/** linguist-generated=true
 results/window_training_exploration/report/** linguist-generated=true
 results/window_training_exploration/verification.json linguist-generated=true
 results/window_training_continuation/** linguist-generated=true
+results/community_radius/graph_effects.tsv -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol linguist-generated=true
+results/norm_synthesis/*.svg whitespace=-blank-at-eol linguist-generated=true
