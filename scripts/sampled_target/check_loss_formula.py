@@ -39,7 +39,7 @@ SETTING = os.environ.get("STEP1_SETTING", "stage0")
 OUT = ROOT / ("results/sampled_target/stage0" if SETTING == "stage0" else f"results/sampled_target/{SETTING}")
 N, M_BA, R, L, WIN, NEG, D = 500, 5, 10, 80, 5, 5, 20
 N_CORPORA = int(sys.argv[1]) if len(sys.argv) > 1 else 200
-BATCH = 25
+BATCH = int(os.environ.get("LC_BATCH", "25"))  # Gensim sums its loss in float32; read every BATCH walks
 TABLE = np.log(1 / (1 + np.exp(-((np.arange(1000) / 1000 * 2 - 1) * 6).astype(np.float32))))
 
 

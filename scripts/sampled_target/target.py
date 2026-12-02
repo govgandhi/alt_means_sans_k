@@ -25,6 +25,9 @@ import scipy.sparse as sp
 SETTINGS = {
     "stage0": dict(shrink_windows=False, ns_exponent=1.0, sample=0.0, min_count=1),
     "defaults": dict(shrink_windows=True, ns_exponent=0.75, sample=1e-3, min_count=5),
+    # diagnostics: one ingredient at a time (loss check only)
+    "shrink_only": dict(shrink_windows=True, ns_exponent=1.0, sample=0.0, min_count=1),
+    "sample_only": dict(shrink_windows=False, ns_exponent=1.0, sample=1e-3, min_count=1),
 }
 
 

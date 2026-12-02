@@ -38,6 +38,9 @@ SETTINGS = {
     "defaults": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5),
     "murray": dict(vector_size=300, window=1, shrink_windows=False, ns_exponent=1.0, sample=0.0, min_count=50, epochs=5),
     "sw": dict(vector_size=100, window=10, shrink_windows=True, ns_exponent=0.75, sample=1e-4, min_count=1, epochs=20),
+    # loss-check diagnostics only: defaults with one ingredient removed
+    "d_noshrink": dict(vector_size=100, window=5, shrink_windows=False, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5),
+    "d_nosample": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=0.75, sample=0.0, min_count=5, epochs=5),
 }
 # Window 1 on BlogCatalog: 99.25% of node pairs never co-occur (J = 0) and carry 79% of the negative
 # weight; their free optimal score is -infinity, so without Gensim's +-6 update cut-off the objective
@@ -448,6 +451,21 @@ def stage_eval(setting: str) -> None:
     fig.savefig(o / f"{setting}.png", dpi=120)
 
 
+def stage_lossreport(setting: str) -> None:
+    """Loss check alone (no solver needed), for the diagnostic settings."""
+    o = out(setting)
+    J, Nn = load_target(setting)
+    parts = [np.load(f) for f in sorted(o.glob("losscheck*_w*.npz"))]
+    for name, (U, V) in check_sets(setting, J.shape[0]).items():
+        key = name + "_b1"
+        mc = np.concatenate([p[key] for p in parts if key in p]) if parts else np.array([])
+        if len(mc) < 2:
+            continue
+        f, se = table_loss(J, Nn, U, V), mc.std(ddof=1) / np.sqrt(len(mc))
+        print(f"{setting} {name}: formula {f:.0f}  gensim {mc.mean():.0f} +- {se:.0f}  rel {f / mc.mean() - 1:+.2e}  "
+              f"({(f - mc.mean()) / se:+.1f} s.e., {len(mc)} corpora)", flush=True)
+
+
 def stage_summary() -> None:
     import matplotlib
 
@@ -482,4 +500,4 @@ if __name__ == "__main__":
     {"setup": lambda: stage_setup(a[0]), "target": lambda: stage_target(a[0]),
      "optimum": lambda: stage_optimum(a[0], int(a[1]), free=len(a) > 2 and a[2] == "free"), "train": lambda: stage_train(a[0], a[1], int(a[2])),
      "losscheck": lambda: stage_losscheck(a[0], int(a[1]), int(a[2]), a[3] if len(a) > 3 else None), "eval": lambda: stage_eval(a[0]),
-     "summary": stage_summary}[st]()
+     "lossreport": lambda: stage_lossreport(a[0]), "summary": stage_summary}[st]()
