@@ -1,0 +1,678 @@
+notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb
+
+=== CELL 0 [markdown] execution=None ===
+I have modified the scripts where each clustering method and embedding method is independently added and can be called specifically based on what we specify. This notebook is to test this and make it ready for easy testing.
+
+=== CELL 1 [markdown] execution=None ===
+What to change in this code?  
+- Create more runs
+- Parallelise the runs too
+- ~~Save the files in a separate folder experiment_mu_change_N/Run1/~~
+- Create suitable output pipeline
+- Then next experiment: do same for testing different embedding methods against proposed. Same format as above
+
+=== CELL 2 [markdown] execution=None ===
+Rewriting it without parallelisation for Snakemake
+
+=== CELL 3 [code] execution=1 ===
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import get_scores
+
+from scripts.similarity_scores import clustering_method_values
+from scripts.nets_and_embeddings import load_net_and_embedding
+
+
+def process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, params,csv_file_path):
+    start_time = time.perf_counter()
+
+    if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+        os.mkdir(f"{path_name}/Run_{run_no}/")
+
+    params['mu'] = mu
+    #result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+    load_path = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}_minc{params['minc']}/Run_{run_no}/"
+    net, community_table, emb = load_net_and_embedding(params, emb_params, load_path )
+    emb = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+
+    result_run_mu = clustering_method_values(net, community_table, emb, score_keys,device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, mu] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu,elapsed_time)
+    return run_no, mu, result_run_mu
+
+def save_accumulated_results(results, pathname, score_keys):
+    for run_no, mu, result_run_mu in results:
+        df = pd.DataFrame.from_dict(result_run_mu, orient='index')
+        df.reset_index(inplace=True)
+        df.columns = ['mu'] + list(df.columns[1:])
+        df.to_csv(f"{pathname}/Run_{run_no}/mu_{mu:.2f}_change.csv", index=False)
+
+accumulator = []  # List to accumulate results for each run and mu
+N=10000
+params = {
+    "N": N,
+    "k": 10,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+    }
+                
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+#If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+score_keys = ['proposed']
+
+
+num_cores = 10
+runs = np.arange(1, 11)
+#runs = np.arange(5, 11)
+
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+
+test_run=False
+
+device_names = [f"cuda:{i}" for i in [2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}"
+if test_run:
+    path_name += "_test_run"
+
+
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+#path_name = create_unique_folder(path_name)
+path_name =  f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_metric_change_{params['N']}_{params['k']}_{params['tau']}"
+
+csv_file_path = path_name + "/result_stream.csv"
+
+print("Hello, you can find results at:\n",path_name)
+
+# with open(csv_file_path, 'w', newline='') as csv_file:
+#     csv_writer = csv.writer(csv_file)
+#     csv_writer.writerow(['run_no', 'mu'] + score_keys)
+
+for run_no in runs:
+    start_time = time.perf_counter()
+
+    for mu, device_name in zip(mu_values, cycle(device_names)):
+        
+        run_no, mu, result_run_mu = process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params),csv_file_path)
+        
+    print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+OUTPUT 0 stream
+Hello, you can find results at:
+ /nobackup/gogandhi/alt_means_sans_k/data/experiment_metric_change_10000_10_3.0
+1 0.05 9.191743349656463
+1 0.1 8.782171407714486
+1 0.15 10.20536577515304
+1 0.2 13.371973851695657
+1 0.25 12.327836390584707
+1 0.3 19.013381864875555
+1 0.35 25.74963864684105
+1 0.4 24.163632472977042
+1 0.45 60.39890626631677
+1 0.5 70.41076102294028
+1 0.55 71.57434624619782
+1 0.6 93.70071076229215
+1 0.65 96.69801379926503
+1 0.7 86.10361857153475
+1 0.75 78.96476585231721
+1 0.8 79.33685000799596
+1 0.85 73.11064425483346
+1 0.9 79.05665473639965
+1 0.95 73.05395827628672
+1 1.0 73.9397347792983
+Run took: 1059.157173121348, avg time per mu_val: 52.957858824077995
+2 0.05 7.9245394840836525
+2 0.1 8.48614195920527
+2 0.15 9.071711871773005
+2 0.2 12.248386459425092
+2 0.25 11.929643282666802
+2 0.3 20.228054139763117
+2 0.35 18.414384108036757
+2 0.4 36.15595162846148
+2 0.45 28.39866597391665
+2 0.5 54.980582281947136
+2 0.55 60.79356127604842
+2 0.6 91.7453691251576
+2 0.65 66.15798851661384
+2 0.7 84.4309031330049
+2 0.75 71.9651506152004
+2 0.8 68.99722960777581
+2 0.85 74.74312004819512
+2 0.9 105.60078525729477
+2 0.95 108.01620518043637
+2 1.0 71.37896116450429
+Run took: 1011.6699185743928, avg time per mu_val: 50.58349606916308
+3 0.05 8.091935254633427
+3 0.1 8.311845296993852
+3 0.15 9.38971172645688
+3 0.2 12.33444358035922
+3 0.25 12.600997420027852
+3 0.3 17.997091367840767
+3 0.35 35.530777083709836
+3 0.4 30.463773613795638
+3 0.45 52.755939688533545
+3 0.5 74.46473812125623
+3 0.55 54.525662668049335
+3 0.6 76.16169845685363
+3 0.65 69.53982963971794
+3 0.7 72.67513676919043
+3 0.75 69.07752867415547
+3 0.8 75.19637297838926
+3 0.85 78.92215191945434
+3 0.9 68.73630910553038
+3 0.95 90.65531301312149
+3 1.0 75.5371707342565
+Run took: 992.9707835111767, avg time per mu_val: 49.648539344128224
+4 0.05 7.987182185053825
+4 0.1 8.539890667423606
+4 0.15 9.900892855599523
+4 0.2 11.751644195988774
+4 0.25 15.503626335412264
+4 0.3 11.800692016258836
+4 0.35 21.71508781053126
+4 0.4 29.46546350605786
+4 0.45 48.27192908152938
+4 0.5 50.512835532426834
+4 0.55 128.52141430042684
+4 0.6 73.95949047803879
+4 0.65 75.84210379980505
+4 0.7 76.481594722718
+4 0.75 100.48896341770887
+4 0.8 61.56260511651635
+4 0.85 85.3290059287101
+4 0.9 108.17444946616888
+4 0.95 95.51991246826947
+4 1.0 68.59607550129294
+Run took: 1089.9272070974112, avg time per mu_val: 54.49636055659503
+5 0.05 8.317740131169558
+5 0.1 8.458409624174237
+5 0.15 9.227464951574802
+5 0.2 9.326482264325023
+5 0.25 14.270861545577645
+5 0.3 14.295278726145625
+5 0.35 28.07818991690874
+5 0.4 23.718000810593367
+5 0.45 38.477936651557684
+5 0.5 68.91036815010011
+5 0.55 63.40674784965813
+5 0.6 80.90848994255066
+5 0.65 61.141898496076465
+5 0.7 109.99887244217098
+5 0.75 71.12202612683177
+5 0.8 89.83276350423694
+5 0.85 74.53793471865356
+5 0.9 88.02354137599468
+5 0.95 76.59972189739347
+5 1.0 94.10488141141832
+Run took: 1032.7599954381585, avg time per mu_val: 51.637999933306126
+6 0.05 8.467499723657966
+6 0.1 8.340308489277959
+6 0.15 8.805422730743885
+6 0.2 11.093685967847705
+6 0.25 12.790597820654511
+6 0.3 18.76102508790791
+6 0.35 34.055991251021624
+6 0.4 53.34848026745021
+6 0.45 44.50050804950297
+6 0.5 64.77591177262366
+6 0.55 65.68747089058161
+6 0.6 87.56812192499638
+6 0.65 94.50606479123235
+6 0.7 74.4629650209099
+6 0.75 83.8874951004982
+6 0.8 99.57327324338257
+6 0.85 77.4057316891849
+6 0.9 79.56447439081967
+6 0.95 71.48517910018563
+6 1.0 63.375365655869246
+Run took: 1062.457982763648, avg time per mu_val: 53.12289931001142
+7 0.05 8.09829593449831
+7 0.1 8.60611491650343
+7 0.15 9.523107811808586
+7 0.2 9.787655774503946
+7 0.25 11.186180762946606
+7 0.3 19.300739537924528
+7 0.35 17.73182713240385
+7 0.4 37.36881683021784
+7 0.45 46.17401732504368
+7 0.5 58.118028895929456
+7 0.55 61.33063036762178
+7 0.6 78.50051952153444
+7 0.65 74.1148041151464
+7 0.7 69.08598666265607
+7 0.75 69.41560429148376
+7 0.8 79.2909444514662
+7 0.85 71.0054566282779
+7 0.9 73.96375958621502
+7 0.95 82.53641515038908
+7 1.0 76.58550572767854
+Run took: 961.7268996201456, avg time per mu_val: 48.086345127318054
+8 0.05 7.995313927531242
+8 0.1 8.851339070126414
+8 0.15 9.072684502229095
+8 0.2 10.64645323343575
+8 0.25 12.434075895696878
+8 0.3 13.866248946636915
+8 0.35 20.14624672010541
+8 0.4 34.73304597474635
+8 0.45 44.5293370205909
+8 0.5 50.40561855584383
+8 0.55 64.98652000166476
+8 0.6 85.63645242154598
+8 0.65 62.024628764018416
+8 0.7 71.00704785436392
+8 0.75 78.95666564814746
+8 0.8 70.91976849734783
+8 0.85 70.77246761508286
+8 0.9 91.44274399802089
+8 0.95 94.30023691430688
+8 1.0 73.88175885565579
+Run took: 976.6110579110682, avg time per mu_val: 48.830553038138895
+9 0.05 7.881202155724168
+9 0.1 8.853129144757986
+9 0.15 9.182232592254877
+9 0.2 9.336964964866638
+9 0.25 13.925610445439816
+9 0.3 13.783777551725507
+9 0.35 29.416138296946883
+9 0.4 27.309845762327313
+9 0.45 33.685532845556736
+9 0.5 34.03355087339878
+9 0.55 76.63754343427718
+9 0.6 62.23925042897463
+9 0.65 92.02818770520389
+9 0.7 70.49452739581466
+9 0.75 82.29798943176866
+9 0.8 68.26150209829211
+9 0.85 88.46398846618831
+9 0.9 87.82874157465994
+9 0.95 68.42637451179326
+9 1.0 89.74386706203222
+Run took: 973.8325007837266, avg time per mu_val: 48.69162517730147
+10 0.05 8.138917768374085
+10 0.1 8.459678933024406
+10 0.15 9.762614382430911
+10 0.2 10.621129477396607
+10 0.25 13.496631372720003
+10 0.3 14.966000478714705
+10 0.35 18.03885394707322
+10 0.4 31.699472557753325
+10 0.45 52.67841807194054
+10 0.5 36.33522893488407
+10 0.55 61.21570464968681
+10 0.6 88.47245626710355
+10 0.65 77.8236227761954
+10 0.7 78.79272447153926
+10 0.75 83.61612316407263
+10 0.8 69.15798587165773
+10 0.85 81.01691432856023
+10 0.9 78.8439761865884
+10 0.95 60.00037150643766
+10 1.0 78.60380285978317
+Run took: 961.7433146480471, avg time per mu_val: 48.08716590926051
+
+
+=== CELL 4 [code] execution=None ===
+
+
+=== CELL 5 [code] execution=None ===
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import os
+import pickle
+
+# path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}_final"
+path_name_temp ="/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_old"
+csv_file_path = path_name_temp + "/result_stream.csv"
+
+result_df = pd.read_csv(csv_file_path)
+df_grouped = result_df.groupby('mu').agg(['mean', 'std'])
+plt.figure(figsize=(7,4))
+
+for column in df_grouped.columns.levels[0][1:]:
+    
+    mean_values = df_grouped[column]['mean']
+    std_values = df_grouped[column]['std']
+    
+    plt.plot(mean_values.index, mean_values, '-o',label=column)
+    plt.fill_between(mean_values.index, mean_values - std_values, mean_values + std_values, alpha=0.2)
+
+plt.xlabel(r'Mixing Parameter: $\mu$')
+plt.ylabel('Element Centric Similarity')
+plt.legend(title="Algorithm", loc='upper right', bbox_to_anchor=(1.3, 0.8))
+plt.grid(True)
+plt.tight_layout()
+
+plt.title(rf'Runs: {len(runs)} | Nodes: {params["N"]} | $\tau$: {params["tau"]} | $<k>$: {params["k"]}')
+
+
+# Save the figure
+#plt.savefig(f"{path_name}/experiment_plot.png",bbox_inches='tight')
+
+# Show the plot
+plt.show()
+OUTPUT 0 error
+[0;31m---------------------------------------------------------------------------[0m[0;31mFileNotFoundError[0m                         Traceback (most recent call last)Cell [0;32mIn[12], line 11[0m
+[1;32m      8[0m path_name_temp [38;5;241m=[39m[38;5;124m"[39m[38;5;124m/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_old[39m[38;5;124m"[39m
+[1;32m      9[0m csv_file_path [38;5;241m=[39m path_name_temp [38;5;241m+[39m [38;5;124m"[39m[38;5;124m/result_stream.csv[39m[38;5;124m"[39m
+[0;32m---> 11[0m result_df [38;5;241m=[39m [43mpd[49m[38;5;241;43m.[39;49m[43mread_csv[49m[43m([49m[43mcsv_file_path[49m[43m)[49m
+[1;32m     12[0m df_grouped [38;5;241m=[39m result_df[38;5;241m.[39mgroupby([38;5;124m'[39m[38;5;124mmu[39m[38;5;124m'[39m)[38;5;241m.[39magg([[38;5;124m'[39m[38;5;124mmean[39m[38;5;124m'[39m, [38;5;124m'[39m[38;5;124mstd[39m[38;5;124m'[39m])
+[1;32m     13[0m plt[38;5;241m.[39mfigure(figsize[38;5;241m=[39m([38;5;241m7[39m,[38;5;241m4[39m))
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:948[0m, in [0;36mread_csv[0;34m(filepath_or_buffer, sep, delimiter, header, names, index_col, usecols, dtype, engine, converters, true_values, false_values, skipinitialspace, skiprows, skipfooter, nrows, na_values, keep_default_na, na_filter, verbose, skip_blank_lines, parse_dates, infer_datetime_format, keep_date_col, date_parser, date_format, dayfirst, cache_dates, iterator, chunksize, compression, thousands, decimal, lineterminator, quotechar, quoting, doublequote, escapechar, comment, encoding, encoding_errors, dialect, on_bad_lines, delim_whitespace, low_memory, memory_map, float_precision, storage_options, dtype_backend)[0m
+[1;32m    935[0m kwds_defaults [38;5;241m=[39m _refine_defaults_read(
+[1;32m    936[0m     dialect,
+[1;32m    937[0m     delimiter,
+[0;32m   (...)[0m
+[1;32m    944[0m     dtype_backend[38;5;241m=[39mdtype_backend,
+[1;32m    945[0m )
+[1;32m    946[0m kwds[38;5;241m.[39mupdate(kwds_defaults)
+[0;32m--> 948[0m [38;5;28;01mreturn[39;00m [43m_read[49m[43m([49m[43mfilepath_or_buffer[49m[43m,[49m[43m [49m[43mkwds[49m[43m)[49m
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:611[0m, in [0;36m_read[0;34m(filepath_or_buffer, kwds)[0m
+[1;32m    608[0m _validate_names(kwds[38;5;241m.[39mget([38;5;124m"[39m[38;5;124mnames[39m[38;5;124m"[39m, [38;5;28;01mNone[39;00m))
+[1;32m    610[0m [38;5;66;03m# Create the parser.[39;00m
+[0;32m--> 611[0m parser [38;5;241m=[39m [43mTextFileReader[49m[43m([49m[43mfilepath_or_buffer[49m[43m,[49m[43m [49m[38;5;241;43m*[39;49m[38;5;241;43m*[39;49m[43mkwds[49m[43m)[49m
+[1;32m    613[0m [38;5;28;01mif[39;00m chunksize [38;5;129;01mor[39;00m iterator:
+[1;32m    614[0m     [38;5;28;01mreturn[39;00m parser
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:1448[0m, in [0;36mTextFileReader.__init__[0;34m(self, f, engine, **kwds)[0m
+[1;32m   1445[0m     [38;5;28mself[39m[38;5;241m.[39moptions[[38;5;124m"[39m[38;5;124mhas_index_names[39m[38;5;124m"[39m] [38;5;241m=[39m kwds[[38;5;124m"[39m[38;5;124mhas_index_names[39m[38;5;124m"[39m]
+[1;32m   1447[0m [38;5;28mself[39m[38;5;241m.[39mhandles: IOHandles [38;5;241m|[39m [38;5;28;01mNone[39;00m [38;5;241m=[39m [38;5;28;01mNone[39;00m
+[0;32m-> 1448[0m [38;5;28mself[39m[38;5;241m.[39m_engine [38;5;241m=[39m [38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43m_make_engine[49m[43m([49m[43mf[49m[43m,[49m[43m [49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43mengine[49m[43m)[49m
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:1705[0m, in [0;36mTextFileReader._make_engine[0;34m(self, f, engine)[0m
+[1;32m   1703[0m     [38;5;28;01mif[39;00m [38;5;124m"[39m[38;5;124mb[39m[38;5;124m"[39m [38;5;129;01mnot[39;00m [38;5;129;01min[39;00m mode:
+[1;32m   1704[0m         mode [38;5;241m+[39m[38;5;241m=[39m [38;5;124m"[39m[38;5;124mb[39m[38;5;124m"[39m
+[0;32m-> 1705[0m [38;5;28mself[39m[38;5;241m.[39mhandles [38;5;241m=[39m [43mget_handle[49m[43m([49m
+[1;32m   1706[0m [43m    [49m[43mf[49m[43m,[49m
+[1;32m   1707[0m [43m    [49m[43mmode[49m[43m,[49m
+[1;32m   1708[0m [43m    [49m[43mencoding[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mencoding[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1709[0m [43m    [49m[43mcompression[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mcompression[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1710[0m [43m    [49m[43mmemory_map[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mmemory_map[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mFalse[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1711[0m [43m    [49m[43mis_text[49m[38;5;241;43m=[39;49m[43mis_text[49m[43m,[49m
+[1;32m   1712[0m [43m    [49m[43merrors[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mencoding_errors[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;124;43m"[39;49m[38;5;124;43mstrict[39;49m[38;5;124;43m"[39;49m[43m)[49m[43m,[49m
+[1;32m   1713[0m [43m    [49m[43mstorage_options[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mstorage_options[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1714[0m [43m[49m[43m)[49m
+[1;32m   1715[0m [38;5;28;01massert[39;00m [38;5;28mself[39m[38;5;241m.[39mhandles [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m
+[1;32m   1716[0m f [38;5;241m=[39m [38;5;28mself[39m[38;5;241m.[39mhandles[38;5;241m.[39mhandle
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/common.py:863[0m, in [0;36mget_handle[0;34m(path_or_buf, mode, encoding, compression, memory_map, is_text, errors, storage_options)[0m
+[1;32m    858[0m [38;5;28;01melif[39;00m [38;5;28misinstance[39m(handle, [38;5;28mstr[39m):
+[1;32m    859[0m     [38;5;66;03m# Check whether the filename is to be opened in binary mode.[39;00m
+[1;32m    860[0m     [38;5;66;03m# Binary mode does not support 'encoding' and 'newline'.[39;00m
+[1;32m    861[0m     [38;5;28;01mif[39;00m ioargs[38;5;241m.[39mencoding [38;5;129;01mand[39;00m [38;5;124m"[39m[38;5;124mb[39m[38;5;124m"[39m [38;5;129;01mnot[39;00m [38;5;129;01min[39;00m ioargs[38;5;241m.[39mmode:
+[1;32m    862[0m         [38;5;66;03m# Encoding[39;00m
+[0;32m--> 863[0m         handle [38;5;241m=[39m [38;5;28;43mopen[39;49m[43m([49m
+[1;32m    864[0m [43m            [49m[43mhandle[49m[43m,[49m
+[1;32m    865[0m [43m            [49m[43mioargs[49m[38;5;241;43m.[39;49m[43mmode[49m[43m,[49m
+[1;32m    866[0m [43m            [49m[43mencoding[49m[38;5;241;43m=[39;49m[43mioargs[49m[38;5;241;43m.[39;49m[43mencoding[49m[43m,[49m
+[1;32m    867[0m [43m            [49m[43merrors[49m[38;5;241;43m=[39;49m[43merrors[49m[43m,[49m
+[1;32m    868[0m [43m            [49m[43mnewline[49m[38;5;241;43m=[39;49m[38;5;124;43m"[39;49m[38;5;124;43m"[39;49m[43m,[49m
+[1;32m    869[0m [43m        [49m[43m)[49m
+[1;32m    870[0m     [38;5;28;01melse[39;00m:
+[1;32m    871[0m         [38;5;66;03m# Binary mode[39;00m
+[1;32m    872[0m         handle [38;5;241m=[39m [38;5;28mopen[39m(handle, ioargs[38;5;241m.[39mmode)
+[0;31mFileNotFoundError[0m: [Errno 2] No such file or directory: '/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_old/result_stream.csv'
+
+=== CELL 6 [code] execution=11 ===
+result_df
+OUTPUT 0 execute_result
+text/html: <div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>run_no</th>
+      <th>mu</th>
+      <th>kmeans</th>
+      <th>dbscan</th>
+      <th>optics</th>
+      <th>xmeans</th>
+      <th>infomap</th>
+      <th>flatsbm</th>
+      <th>proposed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>0.05</td>
+      <td>0.955903</td>
+      <td>0.303812</td>
+      <td>0.018488</td>
+      <td>0.971185</td>
+      <td>1.000000</td>
+      <td>0.963294</td>
+      <td>0.821190</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>0.10</td>
+      <td>0.917544</td>
+      <td>0.026454</td>
+      <td>0.001451</td>
+      <td>0.824360</td>
+      <td>1.000000</td>
+      <td>0.956679</td>
+      <td>0.670608</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>0.15</td>
+      <td>0.836946</td>
+      <td>0.029834</td>
+      <td>0.000622</td>
+      <td>0.825488</td>
+      <td>1.000000</td>
+      <td>1.000000</td>
+      <td>0.553389</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1</td>
+      <td>0.20</td>
+      <td>0.865986</td>
+      <td>0.041503</td>
+      <td>0.000214</td>
+      <td>0.802344</td>
+      <td>0.097955</td>
+      <td>1.000000</td>
+      <td>0.575628</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1</td>
+      <td>0.25</td>
+      <td>0.934307</td>
+      <td>0.010645</td>
+      <td>0.000077</td>
+      <td>0.881747</td>
+      <td>0.881565</td>
+      <td>0.755116</td>
+      <td>0.442675</td>
+    </tr>
+    <tr>
+      <th>...</th>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+      <td>...</td>
+    </tr>
+    <tr>
+      <th>195</th>
+      <td>9</td>
+      <td>0.10</td>
+      <td>0.899374</td>
+      <td>0.146000</td>
+      <td>0.000429</td>
+      <td>0.729446</td>
+      <td>1.000000</td>
+      <td>0.935574</td>
+      <td>0.629615</td>
+    </tr>
+    <tr>
+      <th>196</th>
+      <td>9</td>
+      <td>0.15</td>
+      <td>0.871431</td>
+      <td>0.014925</td>
+      <td>0.000710</td>
+      <td>0.816328</td>
+      <td>0.999389</td>
+      <td>0.706087</td>
+      <td>0.702929</td>
+    </tr>
+    <tr>
+      <th>197</th>
+      <td>10</td>
+      <td>0.05</td>
+      <td>0.862873</td>
+      <td>0.274585</td>
+      <td>0.048256</td>
+      <td>0.859978</td>
+      <td>1.000000</td>
+      <td>0.912298</td>
+      <td>0.789600</td>
+    </tr>
+    <tr>
+      <th>198</th>
+      <td>10</td>
+      <td>0.10</td>
+      <td>0.999689</td>
+      <td>0.023493</td>
+      <td>0.000091</td>
+      <td>0.897715</td>
+      <td>1.000000</td>
+      <td>0.991292</td>
+      <td>0.727602</td>
+    </tr>
+    <tr>
+      <th>199</th>
+      <td>10</td>
+      <td>0.15</td>
+      <td>0.903118</td>
+      <td>0.022280</td>
+      <td>0.000513</td>
+      <td>0.835097</td>
+      <td>1.000000</td>
+      <td>1.000000</td>
+      <td>0.723406</td>
+    </tr>
+  </tbody>
+</table>
+<p>200 rows × 9 columns</p>
+</div>
+text/plain:      run_no    mu    kmeans    dbscan    optics    xmeans   infomap   flatsbm  \
+0         1  0.05  0.955903  0.303812  0.018488  0.971185  1.000000  0.963294   
+1         1  0.10  0.917544  0.026454  0.001451  0.824360  1.000000  0.956679   
+2         1  0.15  0.836946  0.029834  0.000622  0.825488  1.000000  1.000000   
+3         1  0.20  0.865986  0.041503  0.000214  0.802344  0.097955  1.000000   
+4         1  0.25  0.934307  0.010645  0.000077  0.881747  0.881565  0.755116   
+..      ...   ...       ...       ...       ...       ...       ...       ...   
+195       9  0.10  0.899374  0.146000  0.000429  0.729446  1.000000  0.935574   
+196       9  0.15  0.871431  0.014925  0.000710  0.816328  0.999389  0.706087   
+197      10  0.05  0.862873  0.274585  0.048256  0.859978  1.000000  0.912298   
+198      10  0.10  0.999689  0.023493  0.000091  0.897715  1.000000  0.991292   
+199      10  0.15  0.903118  0.022280  0.000513  0.835097  1.000000  1.000000   
+
+     proposed  
+0    0.821190  
+1    0.670608  
+2    0.553389  
+3    0.575628  
+4    0.442675  
+..        ...  
+195  0.629615  
+196  0.702929  
+197  0.789600  
+198  0.727602  
+199  0.723406  
+
+[200 rows x 9 columns]
+
+=== CELL 7 [code] execution=None ===
+# MOdify this so that snakemake can be used to parallelize mu and runs.
+# your_script.py
+import argparse
+
+def main():
+    parser = argparse.ArgumentParser(description='Experiment: Changing Mu')
+    #parser.add_argument('--input', required=True, help='Input file path')
+    parser.add_argument('--output', required=True, help='Output file path')
+    parser.add_argument('--mu', type=float, required=True, help='Value of mu')
+    parser.add_argument('--runs', type=float, required=True, help='Value of mu')
+
+    args = parser.parse_args()
+
+    # Your script logic using args.input, args.output, and args.mu
+
+if __name__ == "__main__":
+    main()

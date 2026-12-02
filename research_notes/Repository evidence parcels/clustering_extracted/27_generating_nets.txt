@@ -1,0 +1,111 @@
+notebooks/20240215_snakemake/generating_nets.ipynb
+
+=== CELL 0 [code] execution=1 ===
+#This is template file for snakemake file to generate networks given parameters. No parallelization or anything. LEaving that to snakemake
+
+
+=== CELL 1 [code] execution=None ===
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+
+# Suppress all warnings
+
+# warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+#from scripts.similarity_scores import get_scores
+from scripts.nets_and_embeddings import create_and_save_network_and_embedding
+
+params = {
+    "N": 1000,
+    "k": 5,
+    "maxk": 100,
+    "minc": 5,
+    "maxc": 100,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+#If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+score_keys = ['kmeans','dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+
+
+num_cores = 10
+runs = np.arange(1, 11)
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2) # We have restart mechanism, but still we don't want to have to use it.
+
+test_run=False
+
+device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}"
+if test_run:
+    path_name += "_test_run"
+
+
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+path_name = create_unique_folder(path_name)
+csv_file_path = path_name + "/result_stream.csv"
+
+#print("Hello, you can find results at:\n", path_name)
+
+with open(csv_file_path, 'w', newline='') as csv_file:
+    csv_writer = csv.writer(csv_file)
+    csv_writer.writerow(['run_no', 'mu'] + score_keys)
+
+for run_no in runs:
+    #start_time = time.perf_counter()
+
+    for mu, device_name in zip(mu_values, cycle(device_names)):
+        #start_time = time.perf_counter()
+        temp_params = deepcopy(params)
+
+        if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+            os.mkdir(f"{path_name}/Run_{run_no}/")
+
+        temp_params['mu'] = mu
+        create_and_save_network_and_embedding(temp_params, emb_params, f"{path_name}/Run_{run_no}/", save_file=True)
+     
+            
+        #elapsed_time = time.perf_counter() - start_time
+        
+        #print(run_no,mu,elapsed_time)
+            
+        #print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")

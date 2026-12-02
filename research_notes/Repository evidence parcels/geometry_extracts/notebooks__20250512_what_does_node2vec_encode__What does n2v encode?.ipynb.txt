@@ -1,0 +1,1281 @@
+notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb
+
+===== CELL 0 markdown exec=None =====
+We trained n2v using objective functions with custom distance metrics with and without a spherical manifold, to find out where does the information in the embeddings lie. The way we tested it was by looking at its performance on a downstream task like community detection to see how well it performs. However, we were expecting the kmeans running on node2vec-dot and n2v-cosine to yield identical results because we had the constrain of the spherical manifold, however due to algorithmic implementation differences or what, they did not come out to be the same. So now, we want another way to get evidence of where is the information encoded in n2v? To nail down what info live in embedding, we ned metric-agnostic or metric-controlled tests.
+
+===== CELL 1 markdown exec=None =====
+Since we forced every embedding onto the unit sphere, in theory all three pairwise distances - euclid, cosine, dot are monotonic transforms of one another. 
+We had already looked at the distribution of distances of embeddings between community and same communities, if I plot the ROC/AUC curves directly on those scores, if dot and euclid are truly equivalent on the sphere, i should get identical histograms (upto a linear rescaling). (Note that if we are doing this instead of ROC/AUC curves of community detection performance, so this is in some sense, more direct)
+
+===== CELL 2 code exec=40 =====
+#TEST
+import numpy as np
+import pandas as pd
+import pickle
+from sklearn.metrics import roc_auc_score
+
+def load_embeddings(pkl_path):
+    """Load your three embedding matrices from the pickle."""
+    with open(pkl_path, 'rb') as f:
+        d = pickle.load(f)
+    # Expect keys "dot", "euclidean", "cosine"
+    return d['dot'], d['euclidean'], d['cosine']
+
+def load_communities(csv_path):
+    """Load your node→community mapping (must be a DataFrame with 'node','community')."""
+    df = pd.read_csv(csv_path)
+    # Assumes df.node is 0..N-1
+    return df['community_id'].values
+
+def sample_pairs(comm, n_pos=50_000, n_neg=50_000, seed=0):
+    """Randomly sample n_pos same-community and n_neg different-community pairs."""
+    rng = np.random.default_rng(seed)
+    N = len(comm)
+    same, diff = [], []
+    # keep drawing until we have enough
+    while len(same) < n_pos or len(diff) < n_neg:
+        i, j = rng.integers(0, N, 2)
+        if i == j:
+            continue
+        if comm[i] == comm[j]:
+            if len(same) < n_pos:
+                same.append((i, j))
+        else:
+            if len(diff) < n_neg:
+                diff.append((i, j))
+    pairs = np.array(same + diff, dtype=int)
+    labels = np.array([1]*len(same) + [0]*len(diff))
+    return pairs, labels
+
+def compute_scores(E_dot, E_euc, E_cos, pairs):
+    """Compute four score arrays for all given pairs."""
+    i_idx = pairs[:,0]
+    j_idx = pairs[:,1]
+
+    # Raw dot
+    scores_dot = np.sum(E_dot[i_idx]*E_dot[j_idx], axis=1)
+
+    # Cosine: embeddings may not be normalized
+    # compute norms
+    norms_dot = np.linalg.norm(E_dot, axis=1)
+    scores_cos = (scores_dot / 
+                  (norms_dot[i_idx] * norms_dot[j_idx] + 1e-12))
+
+    # Norm-only: negative absolute difference of norms
+    scores_norm = -np.abs(norms_dot[i_idx] - norms_dot[j_idx])
+
+    # Normalized-Euclid: unit-normalize E_dot then negative L2
+    E_norm = E_dot / (norms_dot[:,None] + 1e-12)
+    diffs = E_norm[i_idx] - E_norm[j_idx]
+    scores_euc_norm = -np.linalg.norm(diffs, axis=1)
+
+    return {
+        'dot': scores_dot,
+        'cosine': scores_cos,
+        'norm_diff': scores_norm,
+        'euc_on_norm': scores_euc_norm
+    }
+
+import pickle
+import pandas as pd
+mu = 0.3
+
+base = "/l/research/gogandhi.NOBACKUP/alt_means_sans_k/data/experiment_n2v_metric_change_10000_50_3.0_minc50_immutable/"
+file_path = f"Run_1/embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_50_mincomm_50.pkl"
+comm_path = f"Run_1/community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_50_mincomm_50.csv"
+net_path=f"Run_1/net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_50_mincomm_50.npz"
+
+
+# 1) Load
+E_dot, E_euc, E_cos = load_embeddings(base+file_path)
+comm = load_communities(base+comm_path)
+
+# 2) Sample
+pairs, labels = sample_pairs(comm)
+
+# 3) Compute
+scores = compute_scores(E_dot, E_euc, E_cos, pairs)
+
+# 4) AUC
+for name, sc in scores.items():
+    auc = roc_auc_score(labels, sc)
+    print(f"AUC ({name:10s}): {auc:.4f}")
+--- OUTPUT 0 stream ---
+AUC (dot       ): 0.9998
+AUC (cosine    ): 1.0000
+AUC (norm_diff ): 0.8201
+AUC (euc_on_norm): 1.0000
+
+
+===== CELL 3 code exec=21 =====
+
+--- OUTPUT 0 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c3_o0.png
+text/plain: <Figure size 640x480 with 1 Axes>
+
+===== CELL 4 code exec=110 =====
+import os
+import numpy as np
+import pandas as pd
+import pickle
+from sklearn.metrics import roc_auc_score
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from tqdm import tqdm
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# --- Helper functions ---
+
+def sample_pairs(comm, n_pos=50000, n_neg=50000, seed=0):
+    """Uniformly sample n_pos same-community and n_neg different-community pairs."""
+    rng = np.random.default_rng(seed)
+    N = len(comm)
+    same, diff = [], []
+    while len(same) < n_pos or len(diff) < n_neg:
+        i, j = rng.integers(0, N, 2)
+        if i == j: 
+            continue
+        if comm[i] == comm[j]:
+            if len(same) < n_pos: same.append((i, j))
+        else:
+            if len(diff) < n_neg: diff.append((i, j))
+    pairs = np.array(same + diff, dtype=int)
+    labels = np.array([1]*len(same) + [0]*len(diff))
+    return pairs, labels
+
+def compute_scores_for_embedding(E, pairs):
+    """Compute dot, cosine, norm_diff, and euc_on_norm for each pair."""
+    i_idx, j_idx = pairs[:,0], pairs[:,1]
+    dots = np.sum(E[i_idx] * E[j_idx], axis=1)
+    norms = np.linalg.norm(E, axis=1)
+    cosines = dots / (norms[i_idx] * norms[j_idx] + 1e-12)
+    norm_diff = -np.abs(norms[i_idx] - norms[j_idx])
+    E_unit = E / (norms[:, None] + 1e-12)
+    euc_on_norm = -np.linalg.norm(E_unit[i_idx] - E_unit[j_idx], axis=1)
+    return {'dot': dots, 'cosine': cosines, 'norm_diff': norm_diff, 'euc_on_norm': euc_on_norm}
+
+def process_task(task):
+    """Load embeddings and communities, sample pairs, compute AUC records."""
+    mu, run, base_dir, k = task
+    mu_str = f"{mu}"
+    run_dir = os.path.join(base_dir, f"Run_{run}")
+    emb_path = os.path.join(
+        run_dir,
+        f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.pkl"
+    )
+    comm_path = os.path.join(
+        run_dir,
+        f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.csv"
+    )
+    # Load
+    with open(emb_path, 'rb') as f:
+        embeddings = pickle.load(f)
+    comm = pd.read_csv(comm_path)['community_id'].values
+    
+    # Sample & score
+    pairs, labels = sample_pairs(comm, seed=run)
+    records = []
+    for emb_name, E in embeddings.items():
+        scores = compute_scores_for_embedding(E, pairs)
+        for metric, sc in scores.items():
+            auc = roc_auc_score(labels, sc)
+            records.append({
+                'k': k, 'mu': mu, 'run': run,
+                'trained_on': emb_name,
+                'eval_metric': metric,
+                'auc': auc
+            })
+    return records
+
+# --- Main processing loop over k values ---
+
+mix_vals = [round(x, 2) for x in np.arange(0.05, 1.01, 0.05)]
+runs = range(1, 11)
+ks = [5, 10, 50]
+max_workers = 32
+
+all_records = []
+for k in ks:
+    base_dir = f'/l/research/gogandhi.NOBACKUP/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{k}_3.0_minc50_immutable'
+    tasks = [(mu, run, base_dir, k) for mu in mix_vals for run in runs]
+    with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(process_task, t): t for t in tasks}
+        for future in tqdm(as_completed(futures), total=len(futures), desc=f"Processing k={k}"):
+            all_records.extend(future.result())
+
+# --- Aggregate into dfs dict ---
+
+df_all = pd.DataFrame(all_records)
+dfs = {}
+for k, grp in df_all.groupby('k'):
+    agg = (
+        grp.groupby(['mu', 'trained_on', 'eval_metric'])['auc']
+           .agg(['mean', 'std'])
+           .reset_index()
+    )
+    dfs[k] = agg
+
+# --- Plotting ---
+
+sns.set(style='whitegrid')
+palette = sns.color_palette("tab10", n_colors=4)
+metric_colors = {'dot': palette[0], 'cosine': palette[1],
+                 'euc_on_norm': palette[2], 'norm_diff': palette[3]}
+trained_styles = {'dot': 'solid', 'euclidean': 'dashed', 'cosine': 'dotted'}
+
+fig, axes = plt.subplots(len(ks), 1, figsize=(8, 4*len(ks)), sharex=True, sharey=True)
+for ax, k in zip(axes, ks):
+    agg = dfs[k]
+    for emb in ['dot', 'euclidean', 'cosine']:
+        for metric, color in metric_colors.items():
+            grp = agg[(agg['trained_on']==emb)&(agg['eval_metric']==metric)]
+            if grp.empty: continue
+            ax.plot(grp['mu'], grp['mean'],
+                    label=f"{emb.capitalize()}, {metric}",
+                    color=color, linestyle=trained_styles[emb], linewidth=2)
+            ax.fill_between(grp['mu'], grp['mean']-grp['std'], grp['mean']+grp['std'],
+                            color=color, alpha=0.2)
+    ax.set_title(f"k = {k}", fontsize=14)
+    ax.set_ylabel("ROC-AUC", fontsize=12)
+axes[-1].set_xlabel("Mixing parameter (μ)", fontsize=12)
+
+# Shared legend outside
+handles, labels = axes[-1].get_legend_handles_labels()
+fig.legend(handles, labels, loc='center left', bbox_to_anchor=(1.02, 0.5),
+           frameon=False, fontsize=10)
+plt.tight_layout(rect=[0, 0, 0.85, 1])
+plt.show()
+
+--- OUTPUT 0 stream ---
+Processing k=5: 100%|█████████████████████████████████████████████████████████████████████████| 200/200 [01:15<00:00,  2.66it/s]
+Processing k=10: 100%|████████████████████████████████████████████████████████████████████████| 200/200 [01:13<00:00,  2.73it/s]
+Processing k=50: 100%|████████████████████████████████████████████████████████████████████████| 200/200 [01:14<00:00,  2.68it/s]
+
+--- OUTPUT 1 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c4_o1.png
+text/plain: <Figure size 800x1200 with 3 Axes>
+
+===== CELL 5 code exec=None =====
+
+
+===== CELL 6 code exec=None =====
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Assume `dfs` is a dict mapping k-values to their aggregated DataFrame as provided:
+# dfs = {5: agg_df_k5, 10: agg_df_k10, 50: agg_df_k50}
+
+# First, compute the 'areas' DataFrame for each k, as before
+areas_dict = {}
+for k, agg in dfs.items():
+    # Compute normalized area = average AUC across mu for each (trained_on, eval_metric)
+    def avg_auc(group):
+        mus = group['mu'].values
+        aucs = group['mean'].values
+        return np.trapz(aucs, mus) / (mus.max() - mus.min())
+    
+    areas = (
+        agg
+        .groupby(['trained_on','eval_metric'])
+        .apply(avg_auc)
+        .unstack('eval_metric')
+    )
+    areas_dict[k] = areas
+
+# Determine global color scale
+all_values = np.concatenate([areas.values.flatten() for areas in areas_dict.values()])
+vmin, vmax = all_values.min(), all_values.max()
+
+sns.set(style="whitegrid")
+fig, axes = plt.subplots(1, len(areas_dict), figsize=(18, 5), sharey=True)
+
+for ax, (k, areas) in zip(axes, areas_dict.items()):
+    # draw heatmap with explicit ticklabels
+    sns.heatmap(
+        areas,
+        annot=True,
+        fmt=".3f",
+        cmap="viridis",
+        vmin=0.5, vmax=1.0,
+        #vmin=vmin, vmax=vmax,
+        cbar=ax is axes[-1],
+        cbar_kws={'label': 'Avg ROC-AUC'} if ax is axes[-1] else None,
+        yticklabels=True,           # force y‐ticks on every subplot
+        xticklabels=True,
+        ax=ax
+    )
+    # now override the y‐tick labels to be the DataFrame index
+    ax.set_yticks(np.arange(len(areas.index)) + 0.5)
+    ax.set_yticklabels(areas.index, rotation=0, fontsize=10)
+
+    ax.set_title(f"k = {k}", fontsize=16, pad=10)
+    ax.set_xlabel("Evaluation metric", fontsize=12)
+    if ax is axes[0]:
+        ax.set_ylabel("Training objective", fontsize=12)
+    else:
+        ax.set_ylabel("")
+
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha='right', fontsize=10)
+
+plt.tight_layout()
+plt.show()
+--- OUTPUT 0 stream ---
+/tmp/ipykernel_4175289/3539133199.py:18: DeprecationWarning:
+
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+
+/tmp/ipykernel_4175289/3539133199.py:18: DeprecationWarning:
+
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+
+/tmp/ipykernel_4175289/3539133199.py:18: DeprecationWarning:
+
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+
+
+--- OUTPUT 1 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c6_o1.png
+text/plain: <Figure size 1800x500 with 4 Axes>
+
+===== CELL 7 code exec=108 =====
+import os
+import numpy as np
+import pandas as pd
+import pickle
+from sklearn.metrics import roc_auc_score
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from tqdm import tqdm
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# --- Helper functions ---
+
+def sample_pairs(comm, n_pos=50000, n_neg=50000, seed=0):
+    """Uniformly sample n_pos same-community and n_neg different-community pairs."""
+    rng = np.random.default_rng(seed)
+    N = len(comm)
+    same, diff = [], []
+    while len(same) < n_pos or len(diff) < n_neg:
+        i, j = rng.integers(0, N, 2)
+        if i == j: 
+            continue
+        if comm[i] == comm[j]:
+            if len(same) < n_pos: same.append((i, j))
+        else:
+            if len(diff) < n_neg: diff.append((i, j))
+    pairs = np.array(same + diff, dtype=int)
+    labels = np.array([1]*len(same) + [0]*len(diff))
+    return pairs, labels
+
+def compute_scores_for_embedding(E, pairs):
+    """Compute dot, cosine, norm_diff, and euc_on_norm for each pair."""
+    i_idx, j_idx = pairs[:,0], pairs[:,1]
+    dots = np.sum(E[i_idx] * E[j_idx], axis=1)
+    norms = np.linalg.norm(E, axis=1)
+    cosines = dots / (norms[i_idx] * norms[j_idx] + 1e-12)
+    norm_diff = -np.abs(norms[i_idx] - norms[j_idx])
+    E_unit = E / (norms[:, None] + 1e-12)
+    euc_on_norm = -np.linalg.norm(E_unit[i_idx] - E_unit[j_idx], axis=1)
+    return {'dot': dots, 'cosine': cosines, 'norm_diff': norm_diff, 'euc_on_norm': euc_on_norm}
+
+def process_task(task):
+    """Load embeddings and communities, sample pairs, compute AUC records."""
+    mu, run, base_dir,file_dir, k = task
+    mu_str = f"{mu}"
+    run_dir = os.path.join(file_dir, f"Run_{run}")
+    emb_dir = os.path.join(base_dir, f"Run_{run}")
+
+    emb_path = os.path.join(
+        emb_dir,
+        f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.pkl"
+    )
+    comm_path = os.path.join(
+        run_dir,
+        f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.csv"
+    )
+    # Load
+    with open(emb_path, 'rb') as f:
+        embeddings = pickle.load(f)
+    comm = pd.read_csv(comm_path)['community_id'].values
+    
+    # Sample & score
+    pairs, labels = sample_pairs(comm, seed=run)
+    records = []
+    for emb_name, E in embeddings.items():
+        scores = compute_scores_for_embedding(E, pairs)
+        for metric, sc in scores.items():
+            auc = roc_auc_score(labels, sc)
+            records.append({
+                'k': k, 'mu': mu, 'run': run,
+                'trained_on': emb_name,
+                'eval_metric': metric,
+                'auc': auc
+            })
+    return records
+
+# --- Main processing loop over k values ---
+
+mix_vals = [round(x, 2) for x in np.arange(0.1, 1.01, 0.05)]
+runs = range(1, 4)
+ks = [5, 10, 50]
+max_workers = 32
+
+all_records = []
+for k in ks:
+    base_dir = f'/l/research/gogandhi.NOBACKUP/alt_means_sans_k/data/experiment_n2v_metric_spherical_10000_{k}_3.0_minc50'
+    file_dir = f'/l/research/gogandhi.NOBACKUP/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{k}_3.0_minc50_immutable'
+    tasks = [(mu, run, base_dir,file_dir, k) for mu in mix_vals for run in runs]
+    with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(process_task, t): t for t in tasks}
+        for future in tqdm(as_completed(futures), total=len(futures), desc=f"Processing k={k}"):
+            all_records.extend(future.result())
+
+# --- Aggregate into dfs dict ---
+
+df_all = pd.DataFrame(all_records)
+dfs_sph = {}
+for k, grp in df_all.groupby('k'):
+    agg = (
+        grp.groupby(['mu', 'trained_on', 'eval_metric'])['auc']
+           .agg(['mean', 'std'])
+           .reset_index()
+    )
+    dfs_sph[k] = agg
+
+# --- Plotting ---
+
+sns.set(style='whitegrid')
+palette = sns.color_palette("tab10", n_colors=4)
+metric_colors = {'dot': palette[0], 'cosine': palette[1],
+                 'euc_on_norm': palette[2], 'norm_diff': palette[3]}
+trained_styles = {'dot': 'solid', 'euclidean': 'dashed', 'cosine': 'dotted'}
+
+fig, axes = plt.subplots(len(ks), 1, figsize=(8, 4*len(ks)), sharex=True, sharey=True)
+for ax, k in zip(axes, ks):
+    agg = dfs_sph[k]
+    for emb in ['dot', 'euclidean', 'cosine']:
+        for metric, color in metric_colors.items():
+            grp = agg[(agg['trained_on']==emb)&(agg['eval_metric']==metric)]
+            if grp.empty: continue
+            ax.plot(grp['mu'], grp['mean'],
+                    label=f"{emb.capitalize()}, {metric}",
+                    color=color, linestyle=trained_styles[emb], linewidth=2)
+            ax.fill_between(grp['mu'], grp['mean']-grp['std'], grp['mean']+grp['std'],
+                            color=color, alpha=0.2)
+    ax.set_title(f"k = {k}", fontsize=14)
+    ax.set_ylabel("ROC-AUC", fontsize=12)
+axes[-1].set_xlabel("Mixing parameter (μ)", fontsize=12)
+
+# Shared legend outside
+handles, labels = axes[-1].get_legend_handles_labels()
+fig.legend(handles, labels, loc='center left', bbox_to_anchor=(1.02, 0.5),
+           frameon=False, fontsize=10)
+plt.tight_layout(rect=[0, 0, 0.85, 1])
+plt.show()
+
+--- OUTPUT 0 stream ---
+Processing k=5: 100%|███████████████████████████████████████████████████████████████████████████| 57/57 [00:24<00:00,  2.37it/s]
+Processing k=10: 100%|██████████████████████████████████████████████████████████████████████████| 57/57 [00:24<00:00,  2.29it/s]
+Processing k=50: 100%|██████████████████████████████████████████████████████████████████████████| 57/57 [00:27<00:00,  2.10it/s]
+
+--- OUTPUT 1 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c7_o1.png
+text/plain: <Figure size 800x1200 with 3 Axes>
+
+===== CELL 8 code exec=101 =====
+dfs_sph
+--- OUTPUT 0 execute_result ---
+text/plain: {5:       mu trained_on  eval_metric      mean       std
+ 0    0.1     cosine       cosine  0.999691  0.000046
+ 1    0.1     cosine          dot  0.999691  0.000046
+ 2    0.1     cosine  euc_on_norm  0.999691  0.000046
+ 3    0.1     cosine    norm_diff  0.498187  0.003682
+ 4    0.1        dot       cosine  0.999677  0.000055
+ ..   ...        ...          ...       ...       ...
+ 223  1.0        dot    norm_diff  0.498992  0.005327
+ 224  1.0  euclidean       cosine  0.498946  0.003684
+ 225  1.0  euclidean          dot  0.498946  0.003684
+ 226  1.0  euclidean  euc_on_norm  0.498946  0.003684
+ 227  1.0  euclidean    norm_diff  0.498492  0.001680
+ 
+ [228 rows x 5 columns],
+ 10:       mu trained_on  eval_metric      mean           std
+ 0    0.1     cosine       cosine  1.000000  2.886751e-09
+ 1    0.1     cosine          dot  1.000000  2.886751e-09
+ 2    0.1     cosine  euc_on_norm  1.000000  2.886751e-09
+ 3    0.1     cosine    norm_diff  0.498852  3.046311e-03
+ 4    0.1        dot       cosine  1.000000  1.443376e-09
+ ..   ...        ...          ...       ...           ...
+ 223  1.0        dot    norm_diff  0.498340  1.781972e-03
+ 224  1.0  euclidean       cosine  0.501679  2.992343e-03
+ 225  1.0  euclidean          dot  0.501680  2.992393e-03
+ 226  1.0  euclidean  euc_on_norm  0.501679  2.992281e-03
+ 227  1.0  euclidean    norm_diff  0.495773  1.705301e-03
+ 
+ [228 rows x 5 columns],
+ 50:       mu trained_on  eval_metric      mean       std
+ 0    0.1     cosine       cosine  1.000000  0.000000
+ 1    0.1     cosine          dot  1.000000  0.000000
+ 2    0.1     cosine  euc_on_norm  1.000000  0.000000
+ 3    0.1     cosine    norm_diff  0.501030  0.002484
+ 4    0.1        dot       cosine  1.000000  0.000000
+ ..   ...        ...          ...       ...       ...
+ 223  1.0        dot    norm_diff  0.500974  0.002930
+ 224  1.0  euclidean       cosine  0.499290  0.001100
+ 225  1.0  euclidean          dot  0.499289  0.001101
+ 226  1.0  euclidean  euc_on_norm  0.499288  0.001099
+ 227  1.0  euclidean    norm_diff  0.499081  0.000391
+ 
+ [228 rows x 5 columns]}
+
+===== CELL 9 code exec=106 =====
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Assume `dfs` is a dict mapping k-values to their aggregated DataFrame as provided:
+# dfs = {5: agg_df_k5, 10: agg_df_k10, 50: agg_df_k50}
+
+# First, compute the 'areas' DataFrame for each k, as before
+areas_dict = {}
+for k, agg in dfs_sph.items():
+    # Compute normalized area = average AUC across mu for each (trained_on, eval_metric)
+    def avg_auc(group):
+        mus = group['mu'].values
+        aucs = group['mean'].values
+        return np.trapz(aucs, mus) / (mus.max() - mus.min())
+    
+    areas = (
+        agg
+        .groupby(['trained_on','eval_metric'])
+        .apply(avg_auc)
+        .unstack('eval_metric')
+    )
+    areas_dict[k] = areas
+
+# Determine global color scale
+all_values = np.concatenate([areas.values.flatten() for areas in areas_dict.values()])
+vmin, vmax = all_values.min(), all_values.max()
+
+# areas_dict: { k: DataFrame(rows=trained_on, cols=eval_metric) }
+
+sns.set(style="whitegrid")
+fig, axes = plt.subplots(1, len(areas_dict), figsize=(18, 5), sharey=True)
+
+for ax, (k, areas) in zip(axes, areas_dict.items()):
+    # draw heatmap with explicit ticklabels
+    sns.heatmap(
+        areas,
+        annot=True,
+        fmt=".3f",
+        cmap="viridis",
+        vmin=0.5, vmax=1.0,
+        #vmin=vmin, vmax=vmax,
+        cbar=ax is axes[-1],
+        cbar_kws={'label': 'Avg ROC-AUC'} if ax is axes[-1] else None,
+        yticklabels=True,           # force y‐ticks on every subplot
+        xticklabels=True,
+        ax=ax
+    )
+    # now override the y‐tick labels to be the DataFrame index
+    ax.set_yticks(np.arange(len(areas.index)) + 0.5)
+    ax.set_yticklabels(areas.index, rotation=0, fontsize=10)
+
+    ax.set_title(f"k = {k}", fontsize=16, pad=10)
+    ax.set_xlabel("Evaluation metric", fontsize=12)
+    if ax is axes[0]:
+        ax.set_ylabel("Training objective", fontsize=12)
+    else:
+        ax.set_ylabel("")
+
+    ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha='right', fontsize=10)
+
+plt.tight_layout()
+plt.show()
+
+--- OUTPUT 0 stream ---
+/tmp/ipykernel_4175289/3392199515.py:18: DeprecationWarning:
+
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+
+/tmp/ipykernel_4175289/3392199515.py:18: DeprecationWarning:
+
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+
+/tmp/ipykernel_4175289/3392199515.py:18: DeprecationWarning:
+
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+
+
+--- OUTPUT 1 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c9_o1.png
+text/plain: <Figure size 1800x500 with 4 Axes>
+
+===== CELL 10 markdown exec=None =====
+Interactive plot for comparing both unconstrained and spherically constrained embeddings
+
+===== CELL 11 code exec=116 =====
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+# 1) Your k‐values and data dicts
+ks = [5, 10, 50]
+# dfs    = { k: agg_df_for_unconstrained }
+# dfs_sph= { k: agg_df_for_spherical   }
+
+# 2) Styling
+metric_colors  = {'dot':'yellow','cosine':'blue','euc_on_norm':'green','norm_diff':'red'}
+trained_styles = {'dot':'solid','euclidean':'dash','cosine':'dot'}
+
+# 3) Build interleaved subplot_titles: row1→(k5 normal, k5 sph), row2→(k10 normal, k10 sph), ...
+titles = []
+for k in ks:
+    titles.append(f"k={k} (normal)")
+    titles.append(f"k={k} (spherical)")
+
+fig = make_subplots(
+    rows=3, cols=2,
+    shared_xaxes=True, shared_yaxes=True,
+    horizontal_spacing=0.1, vertical_spacing=0.05,
+    subplot_titles=titles
+)
+
+# 4) Plot each row k, each col (0→dfs, 1→dfs_sph)
+shown = set()
+for row_idx, k in enumerate(ks, start=1):
+    for col_idx, data_dict in enumerate([dfs, dfs_sph], start=1):
+        agg = data_dict[k]
+        for emb in ['dot','euclidean','cosine']:
+            for metric, color in metric_colors.items():
+                combo = f"{emb}-{metric}"
+                grp = agg[(agg['trained_on']==emb)&(agg['eval_metric']==metric)]
+                if grp.empty:
+                    continue
+                show_legend = combo not in shown
+                shown.add(combo)
+                # main line
+                fig.add_trace(
+                    go.Scatter(
+                        x=grp['mu'], y=grp['mean'],
+                        mode='lines',
+                        name=combo,
+                        legendgroup=combo,
+                        showlegend=show_legend,
+                        line=dict(color=color, dash=trained_styles[emb], width=2)
+                    ),
+                    row=row_idx, col=col_idx
+                )
+                # shaded ±1 std
+                fig.add_trace(
+                    go.Scatter(
+                        x=list(grp['mu']) + grp['mu'][::-1].tolist(),
+                        y=list(grp['mean']+grp['std']) + (grp['mean']-grp['std'])[::-1].tolist(),
+                        fill='toself',
+                        fillcolor=color,
+                        opacity=0.2,
+                        line=dict(color='rgba(0,0,0,0)'),
+                        hoverinfo='skip',
+                        showlegend=False,
+                        legendgroup=combo
+                    ),
+                    row=row_idx, col=col_idx
+                )
+
+# 5) Axes labels
+for r in range(1, 4):
+    fig.update_xaxes(title_text="Mixing μ", row=r, col=1)
+    fig.update_xaxes(title_text="Mixing μ", row=r, col=2)
+    fig.update_yaxes(title_text="ROC-AUC", row=r, col=1)
+
+# 6) Layout & export
+fig.update_layout(
+    height=1200, width=1000,
+    title_text="Community AUC vs μ: Normal (L) vs Spherical (R)",
+    legend=dict(x=1.02, y=0.5, bgcolor='rgba(255,255,255,0)', bordercolor='black'),
+    hovermode="x unified"
+)
+
+output_path = "community_auc_compare.html"
+fig.write_html(output_path, include_plotlyjs="cdn")
+print(f"Saved interactive plot to: {output_path}")
+
+--- OUTPUT 0 stream ---
+Saved interactive plot to: community_auc_compare.html
+
+
+===== CELL 12 markdown exec=None =====
+## Dot similarity has very little length information in it.
+
+===== CELL 13 markdown exec=None =====
+Cosine and Euc_on_norm having higher AUC and norm_diff having lower is implying angular info is
+
+===== CELL 14 code exec=None =====
+import numpy as np
+from scipy.stats import spearmanr
+from sklearn.metrics import roc_auc_score
+
+# --- Assume you already have:
+# E          : (N×d) numpy array of embeddings (e.g. dot‐trained model)
+# pairs, labels : from sample_pairs(comm, ...)
+
+# Example: regenerate pairs & labels for context
+# pairs, labels = sample_pairs(comm, n_pos=20000, n_neg=20000, seed=0)
+
+# Now unpack i/j indices
+i_idx = pairs[:, 0]
+j_idx = pairs[:, 1]
+
+# 1) Compute norms
+norms = np.linalg.norm(E_dot, axis=1)
+print("Mean norm:", norms.mean(), "Std norm:", norms.std())
+
+# 2) Raw dot‐product scores
+scores_dot = np.sum(E_dot[i_idx] * E_dot[j_idx], axis=1)
+
+# 3) Cosine scores
+scores_cos = scores_dot / (norms[i_idx] * norms[j_idx] + 1e-12)
+
+# 4) Spearman rank correlation
+rho, pval = spearmanr(scores_dot, scores_cos)
+print(f"Spearman ρ between dot and cosine: {rho:.4f} (p={pval:.2e})")
+
+# 5) AUCs
+auc_dot = roc_auc_score(labels, scores_dot)
+auc_cos = roc_auc_score(labels, scores_cos)
+print(f"AUC(dot):   {auc_dot:.4f}")
+print(f"AUC(cosine):{auc_cos:.4f}")
+--- OUTPUT 0 stream ---
+Mean norm: 1.3751396 Std norm: 0.1641878
+Spearman ρ between dot and cosine: 0.9761 (p=0.00e+00)
+AUC(dot):   0.9998
+AUC(cosine):1.0000
+
+
+===== CELL 15 code exec=128 =====
+import os
+import pickle
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# --- Parameters: pick one k, mu, and run instance ---
+k   = 50
+mu  = 0.20
+run = 5
+
+# --- Paths: adjust base_dir if needed ---
+base_dir = (
+    f"/l/research/gogandhi.NOBACKUP/"
+    f"alt_means_sans_k/data/experiment_n2v_metric_change_10000_{k}_3.0_minc50_immutable"
+)
+run_dir = os.path.join(base_dir, f"Run_{run}")
+mu_str  = f"{mu}"
+
+emb_path = os.path.join(
+    run_dir,
+    f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.pkl"
+)
+
+# --- Load all three embeddings ---
+with open(emb_path, "rb") as f:
+    embeddings = pickle.load(f)
+E_dot   = embeddings["dot"]
+E_euc   = embeddings["euclidean"]
+E_cos   = embeddings["cosine"]
+
+# --- Compute norms ---
+norms = {
+    "dot":   np.linalg.norm(E_dot, axis=1),
+    "euclid":np.linalg.norm(E_euc, axis=1),
+    "cosine":np.linalg.norm(E_cos, axis=1),
+}
+
+# --- 1) Histogram of norms for all three ---
+plt.figure(figsize=(8, 4))
+bins = 50
+alpha = 0.6
+plt.hist(norms["dot"],    bins=bins, alpha=alpha, label="dot-trained")
+plt.hist(norms["euclid"], bins=bins, alpha=alpha, label="euclid-trained")
+plt.hist(norms["cosine"], bins=bins, alpha=alpha, label="cosine-trained")
+plt.xlabel("Embedding norm ‖xᵢ‖")
+plt.ylabel("Count")
+plt.title(f"Norm distributions (k={k}, μ={mu_str}, run={run})")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+# --- 2) Pairwise scatter + regression of norms ---
+pairs = [("dot", "euclid"), ("dot", "cosine"), ("euclid", "cosine")]
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+
+for ax, (n1, n2) in zip(axes, pairs):
+    x = norms[n1]
+    y = norms[n2]
+    # Fit line y ≈ m*x
+    model = LinearRegression(fit_intercept=False)
+    model.fit(x.reshape(-1, 1), y)
+    m = model.coef_[0]
+    # Plot
+    ax.scatter(x, y, s=5, alpha=0.3)
+    x_line = np.linspace(x.min(), x.max(), 200)
+    ax.plot(x_line, m * x_line, color="red", lw=2,
+            label=f"{n2}≈{m:.3f}×{n1}")
+    ax.set_xlabel(f"{n1} norm")
+    ax.set_ylabel(f"{n2} norm")
+    ax.set_title(f"{n1} vs {n2} norms")
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+fig.suptitle(f"Embedding Norm Correlations (k={k}, μ={mu_str}, run={run})", y=1.02)
+plt.tight_layout()
+plt.show()
+
+--- OUTPUT 0 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c15_o0.png
+text/plain: <Figure size 800x400 with 1 Axes>
+--- OUTPUT 1 display_data ---
+IMAGE: research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb_c15_o1.png
+text/plain: <Figure size 1500x500 with 3 Axes>
+
+===== CELL 16 code exec=138 =====
+import os
+import numpy as np
+import pandas as pd
+import pickle
+from sklearn.metrics import roc_auc_score
+from concurrent.futures import ProcessPoolExecutor
+from tqdm import tqdm
+
+# --- Helper functions ---
+
+def sample_pairs(comm, n_pos=50000, n_neg=50000, seed=0):
+    rng = np.random.default_rng(seed)
+    N = len(comm)
+    same, diff = [], []
+    while len(same) < n_pos or len(diff) < n_neg:
+        i, j = rng.integers(0, N, 2)
+        if i == j:
+            continue
+        if comm[i] == comm[j]:
+            if len(same) < n_pos:
+                same.append((i, j))
+        else:
+            if len(diff) < n_neg:
+                diff.append((i, j))
+    pairs = np.array(same + diff, dtype=int)
+    labels = np.array([1]*len(same) + [0]*len(diff))
+    return pairs, labels
+
+def compute_scores_for_embedding(E, pairs):
+    i_idx, j_idx = pairs[:,0], pairs[:,1]
+    dots = np.sum(E[i_idx] * E[j_idx], axis=1)
+    norms = np.linalg.norm(E, axis=1)
+    cosines = dots / (norms[i_idx] * norms[j_idx] + 1e-12)
+    norm_diff = -np.abs(norms[i_idx] - norms[j_idx])
+    E_unit = E / (norms[:, None] + 1e-12)
+    euc_on_norm = -np.linalg.norm(E_unit[i_idx] - E_unit[j_idx], axis=1)
+    return {'dot': dots, 'cosine': cosines, 'norm_diff': norm_diff, 'euc_on_norm': euc_on_norm}
+
+def process_task(task):
+    """Load embeddings and communities, sample pairs, compute AUC for raw and normed embeddings."""
+    mu, run, base_dir, k = task
+    mu_str = f"{mu}"
+    run_dir = os.path.join(base_dir, f"Run_{run}")
+    emb_path = os.path.join(run_dir,
+        f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.pkl")
+    comm_path = os.path.join(run_dir,
+        f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.csv")
+    
+    if not os.path.exists(emb_path) or not os.path.exists(comm_path):
+        return []
+    
+    # Load
+    with open(emb_path, 'rb') as f:
+        embeddings = pickle.load(f)
+    comm = pd.read_csv(comm_path)['community_id'].values
+    
+    # Create unit-normalized versions for each embedding type
+    for emb_name in list(embeddings.keys()):
+        E = embeddings[emb_name]
+        norms = np.linalg.norm(E, axis=1, keepdims=True)
+        embeddings[f"{emb_name}_normed"] = E / (norms + 1e-12)
+    
+    # Sample & score
+    pairs, labels = sample_pairs(comm, seed=run)
+    records = []
+    for emb_name, E in embeddings.items():
+        scores = compute_scores_for_embedding(E, pairs)
+        for metric, sc in scores.items():
+            auc = roc_auc_score(labels, sc)
+            records.append({
+                'k': k,
+                'mu': mu,
+                'run': run,
+                'trained_on': emb_name,
+                'eval_metric': metric,
+                'auc': auc
+            })
+    return records
+
+# --- Main loop over k values, parallelized ---
+
+mix_vals = [round(x, 2) for x in np.arange(0.05, 1.01, 0.05)]
+runs = range(1, 11)
+ks = [5, 10, 50]
+max_workers = 32
+
+all_records = []
+for k in ks:
+    base_dir = (
+        f"/l/research/gogandhi.NOBACKUP/alt_means_sans_k/data/"
+        f"experiment_n2v_metric_change_10000_{k}_3.0_minc50_immutable"
+    )
+    tasks = [(mu, run, base_dir, k) for mu in mix_vals for run in runs]
+    with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        for recs in tqdm(executor.map(process_task, tasks), total=len(tasks), desc=f"Processing k={k}"):
+            all_records.extend(recs)
+
+# --- Aggregate normalized embeddings AUCs into dfs_norm ---
+
+df_all = pd.DataFrame(all_records)
+dfs_norm = {}
+# filter for any trained_on ending with '_normed'
+df_normed = df_all[df_all['trained_on'].str.endswith('_normed')]
+for k, grp in df_normed.groupby('k'):
+    agg = (
+        grp.groupby(['mu','trained_on','eval_metric'])['auc']
+           .agg(['mean','std'])
+           .reset_index()
+    )
+    dfs_norm[k] = agg
+
+print("dfs_norm computed for normalized embeddings:", dfs_norm.keys())
+
+--- OUTPUT 0 stream ---
+Processing k=5: 100%|█████████████████████████████████████████████████████████████████████████| 200/200 [01:18<00:00,  2.53it/s]
+Processing k=10: 100%|████████████████████████████████████████████████████████████████████████| 200/200 [01:15<00:00,  2.65it/s]
+Processing k=50: 100%|████████████████████████████████████████████████████████████████████████| 200/200 [01:18<00:00,  2.55it/s]
+--- OUTPUT 1 stream ---
+dfs_norm computed for normalized embeddings: dict_keys([5, 10, 50])
+
+--- OUTPUT 2 stream ---
+
+
+
+===== CELL 17 code exec=150 =====
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+# ks and your three dfs dicts must be defined:
+# ks = [5, 10, 50]
+# dfs      = {k: agg_df_unconstrained}
+# dfs_norm = {k: agg_df_normalized_embeddings}
+# dfs_sph  = {k: agg_df_spherical_embeddings}
+
+# Define colors & dash styles for evaluation metrics
+metric_colors = {'dot':'blue', 'cosine':'green', 'euc_on_norm':'red', 'norm_diff':'orange'}
+trained_styles = {'dot':'solid','euclidean':'dash','cosine':'dot'}
+
+# Scenarios: (column label, data dict, list of trained_on keys)
+scenarios = [
+    ("Unconstrained", dfs, ['dot','euclidean','cosine']),
+    ("Normalized",    dfs_norm, ['dot_normed','euclidean_normed','cosine_normed']),
+    ("Spherical",     dfs_sph, ['dot','euclidean','cosine'])
+]
+
+# Build 3x3 subplot grid with titles
+subplot_titles = []
+for k in ks:
+    for scen_label, _, _ in scenarios:
+        subplot_titles.append(f"k={k}  {scen_label}")
+
+fig = make_subplots(
+    rows=len(ks), cols=3,
+    shared_xaxes=True, shared_yaxes=True,
+    horizontal_spacing=0.05, vertical_spacing=0.07,
+    subplot_titles=subplot_titles
+)
+
+shown = set()
+for row_idx, k in enumerate(ks, start=1):
+    for col_idx, (_label, data_dict, emb_keys) in enumerate(scenarios, start=1):
+        agg = data_dict[k]
+        for emb_key in emb_keys:
+            # derive base name for legend (remove '_normed' suffix)
+            base = emb_key.replace('_normed','')
+            for metric in ['dot','cosine','euc_on_norm','norm_diff']:
+                grp = agg[(agg['trained_on']==emb_key) & (agg['eval_metric']==metric)]
+                if grp.empty:
+                    continue
+                combo = f"{base}-{metric}"
+                show_legend = combo not in shown
+                shown.add(combo)
+                # main line
+                fig.add_trace(
+                    go.Scatter(
+                        x=grp['mu'], y=grp['mean'],
+                        mode='lines',
+                        name=combo,
+                        legendgroup=combo,
+                        showlegend=show_legend,
+                        line=dict(color=metric_colors[metric],
+                                  dash=trained_styles[base],
+                                  width=2)
+                    ),
+                    row=row_idx, col=col_idx
+                )
+                # shaded ±1 std band
+                fig.add_trace(
+                    go.Scatter(
+                        x=list(grp['mu']) + grp['mu'][::-1].tolist(),
+                        y=list(grp['mean']+grp['std']) + (grp['mean']-grp['std'])[::-1].tolist(),
+                        fill='toself',
+                        fillcolor=metric_colors[metric],
+                        opacity=0.2,
+                        line=dict(color='rgba(0,0,0,0)'),
+                        showlegend=False,
+                        legendgroup=combo
+                    ),
+                    row=row_idx, col=col_idx
+                )
+
+# Set axis labels
+for r in range(1, len(ks)+1):
+    for c in range(1, 4):
+        fig.update_xaxes(title_text="μ", row=r, col=c)
+    fig.update_yaxes(title_text="ROC-AUC", row=r, col=1)
+
+# Layout and save
+fig.update_layout(
+    height=1200, width=1200,
+    title_text="AUC vs μ across Unconstrained, Normalized, and Spherical Embeddings",
+    legend=dict(x=1.02, y=0.5),
+    hovermode="x unified"
+)
+
+fig.write_html("compare_three.html", include_plotlyjs="cdn")
+print("Saved interactive plot to compare_three.html")
+
+--- OUTPUT 0 error ---
+[0;31m---------------------------------------------------------------------------[0m
+[0;31mIndexError[0m                                Traceback (most recent call last)
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/_subplots.py:1384[0m, in [0;36m_set_trace_grid_reference[0;34m(trace, layout, grid_ref, row, col, secondary_y)[0m
+[1;32m   1383[0m [38;5;28;01mtry[39;00m:
+[0;32m-> 1384[0m     subplot_refs [38;5;241m=[39m [43mgrid_ref[49m[43m[[49m[43mrow[49m[43m [49m[38;5;241;43m-[39;49m[43m [49m[38;5;241;43m1[39;49m[43m][49m[43m[[49m[43mcol[49m[43m [49m[38;5;241;43m-[39;49m[43m [49m[38;5;241;43m1[39;49m[43m][49m
+[1;32m   1385[0m [38;5;28;01mexcept[39;00m [38;5;167;01mIndexError[39;00m:
+
+[0;31mIndexError[0m: list index out of range
+
+During handling of the above exception, another exception occurred:
+
+[0;31mException[0m                                 Traceback (most recent call last)
+Cell [0;32mIn[150], line 49[0m
+[1;32m     47[0m shown[38;5;241m.[39madd(combo)
+[1;32m     48[0m [38;5;66;03m# main line[39;00m
+[0;32m---> 49[0m [43mfig[49m[38;5;241;43m.[39;49m[43madd_trace[49m[43m([49m
+[1;32m     50[0m [43m    [49m[43mgo[49m[38;5;241;43m.[39;49m[43mScatter[49m[43m([49m
+[1;32m     51[0m [43m        [49m[43mx[49m[38;5;241;43m=[39;49m[43mgrp[49m[43m[[49m[38;5;124;43m'[39;49m[38;5;124;43mmu[39;49m[38;5;124;43m'[39;49m[43m][49m[43m,[49m[43m [49m[43my[49m[38;5;241;43m=[39;49m[43mgrp[49m[43m[[49m[38;5;124;43m'[39;49m[38;5;124;43mmean[39;49m[38;5;124;43m'[39;49m[43m][49m[43m,[49m
+[1;32m     52[0m [43m        [49m[43mmode[49m[38;5;241;43m=[39;49m[38;5;124;43m'[39;49m[38;5;124;43mlines[39;49m[38;5;124;43m'[39;49m[43m,[49m
+[1;32m     53[0m [43m        [49m[43mname[49m[38;5;241;43m=[39;49m[43mcombo[49m[43m,[49m
+[1;32m     54[0m [43m        [49m[43mlegendgroup[49m[38;5;241;43m=[39;49m[43mcombo[49m[43m,[49m
+[1;32m     55[0m [43m        [49m[43mshowlegend[49m[38;5;241;43m=[39;49m[43mshow_legend[49m[43m,[49m
+[1;32m     56[0m [43m        [49m[43mline[49m[38;5;241;43m=[39;49m[38;5;28;43mdict[39;49m[43m([49m[43mcolor[49m[38;5;241;43m=[39;49m[43mmetric_colors[49m[43m[[49m[43mmetric[49m[43m][49m[43m,[49m
+[1;32m     57[0m [43m                  [49m[43mdash[49m[38;5;241;43m=[39;49m[43mtrained_styles[49m[43m[[49m[43mbase[49m[43m][49m[43m,[49m
+[1;32m     58[0m [43m                  [49m[43mwidth[49m[38;5;241;43m=[39;49m[38;5;241;43m2[39;49m[43m)[49m
+[1;32m     59[0m [43m    [49m[43m)[49m[43m,[49m
+[1;32m     60[0m [43m    [49m[43mrow[49m[38;5;241;43m=[39;49m[43mrow_idx[49m[43m,[49m[43m [49m[43mcol[49m[38;5;241;43m=[39;49m[43mcol_idx[49m
+[1;32m     61[0m [43m[49m[43m)[49m
+[1;32m     62[0m [38;5;66;03m# shaded ±1 std band[39;00m
+[1;32m     63[0m fig[38;5;241m.[39madd_trace(
+[1;32m     64[0m     go[38;5;241m.[39mScatter(
+[1;32m     65[0m         x[38;5;241m=[39m[38;5;28mlist[39m(grp[[38;5;124m'[39m[38;5;124mmu[39m[38;5;124m'[39m]) [38;5;241m+[39m grp[[38;5;124m'[39m[38;5;124mmu[39m[38;5;124m'[39m][::[38;5;241m-[39m[38;5;241m1[39m][38;5;241m.[39mtolist(),
+[0;32m   (...)[0m
+[1;32m     74[0m     row[38;5;241m=[39mrow_idx, col[38;5;241m=[39mcol_idx
+[1;32m     75[0m )
+
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/graph_objs/_figure.py:912[0m, in [0;36mFigure.add_trace[0;34m(self, trace, row, col, secondary_y, exclude_empty_subplots)[0m
+[1;32m    837[0m [38;5;28;01mdef[39;00m [38;5;21madd_trace[39m(
+[1;32m    838[0m     [38;5;28mself[39m, trace, row[38;5;241m=[39m[38;5;28;01mNone[39;00m, col[38;5;241m=[39m[38;5;28;01mNone[39;00m, secondary_y[38;5;241m=[39m[38;5;28;01mNone[39;00m, exclude_empty_subplots[38;5;241m=[39m[38;5;28;01mFalse[39;00m
+[1;32m    839[0m ) [38;5;241m-[39m[38;5;241m>[39m [38;5;124m"[39m[38;5;124mFigure[39m[38;5;124m"[39m:
+[1;32m    840[0m [38;5;250m    [39m[38;5;124;03m"""[39;00m
+[1;32m    841[0m 
+[1;32m    842[0m [38;5;124;03m    Add a trace to the figure[39;00m
+[0;32m   (...)[0m
+[1;32m    910[0m 
+[1;32m    911[0m [38;5;124;03m    """[39;00m
+[0;32m--> 912[0m     [38;5;28;01mreturn[39;00m [38;5;28;43msuper[39;49m[43m([49m[43mFigure[49m[43m,[49m[43m [49m[38;5;28;43mself[39;49m[43m)[49m[38;5;241;43m.[39;49m[43madd_trace[49m[43m([49m
+[1;32m    913[0m [43m        [49m[43mtrace[49m[43m,[49m[43m [49m[43mrow[49m[43m,[49m[43m [49m[43mcol[49m[43m,[49m[43m [49m[43msecondary_y[49m[43m,[49m[43m [49m[43mexclude_empty_subplots[49m
+[1;32m    914[0m [43m    [49m[43m)[49m
+
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/basedatatypes.py:2107[0m, in [0;36mBaseFigure.add_trace[0;34m(self, trace, row, col, secondary_y, exclude_empty_subplots)[0m
+[1;32m   2098[0m         [38;5;28mself[39m[38;5;241m.[39madd_trace(
+[1;32m   2099[0m             trace,
+[1;32m   2100[0m             row[38;5;241m=[39mr,
+[0;32m   (...)[0m
+[1;32m   2103[0m             exclude_empty_subplots[38;5;241m=[39mexclude_empty_subplots,
+[1;32m   2104[0m         )
+[1;32m   2105[0m     [38;5;28;01mreturn[39;00m [38;5;28mself[39m
+[0;32m-> 2107[0m [38;5;28;01mreturn[39;00m [38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43madd_traces[49m[43m([49m
+[1;32m   2108[0m [43m    [49m[43mdata[49m[38;5;241;43m=[39;49m[43m[[49m[43mtrace[49m[43m][49m[43m,[49m
+[1;32m   2109[0m [43m    [49m[43mrows[49m[38;5;241;43m=[39;49m[43m[[49m[43mrow[49m[43m][49m[43m [49m[38;5;28;43;01mif[39;49;00m[43m [49m[43mrow[49m[43m [49m[38;5;129;43;01mis[39;49;00m[43m [49m[38;5;129;43;01mnot[39;49;00m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m [49m[38;5;28;43;01melse[39;49;00m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m,[49m
+[1;32m   2110[0m [43m    [49m[43mcols[49m[38;5;241;43m=[39;49m[43m[[49m[43mcol[49m[43m][49m[43m [49m[38;5;28;43;01mif[39;49;00m[43m [49m[43mcol[49m[43m [49m[38;5;129;43;01mis[39;49;00m[43m [49m[38;5;129;43;01mnot[39;49;00m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m [49m[38;5;28;43;01melse[39;49;00m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m,[49m
+[1;32m   2111[0m [43m    [49m[43msecondary_ys[49m[38;5;241;43m=[39;49m[43m[[49m[43msecondary_y[49m[43m][49m[43m [49m[38;5;28;43;01mif[39;49;00m[43m [49m[43msecondary_y[49m[43m [49m[38;5;129;43;01mis[39;49;00m[43m [49m[38;5;129;43;01mnot[39;49;00m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m [49m[38;5;28;43;01melse[39;49;00m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m,[49m
+[1;32m   2112[0m [43m    [49m[43mexclude_empty_subplots[49m[38;5;241;43m=[39;49m[43mexclude_empty_subplots[49m[43m,[49m
+[1;32m   2113[0m [43m[49m[43m)[49m
+
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/graph_objs/_figure.py:992[0m, in [0;36mFigure.add_traces[0;34m(self, data, rows, cols, secondary_ys, exclude_empty_subplots)[0m
+[1;32m    916[0m [38;5;28;01mdef[39;00m [38;5;21madd_traces[39m(
+[1;32m    917[0m     [38;5;28mself[39m,
+[1;32m    918[0m     data,
+[0;32m   (...)[0m
+[1;32m    922[0m     exclude_empty_subplots[38;5;241m=[39m[38;5;28;01mFalse[39;00m,
+[1;32m    923[0m ) [38;5;241m-[39m[38;5;241m>[39m [38;5;124m"[39m[38;5;124mFigure[39m[38;5;124m"[39m:
+[1;32m    924[0m [38;5;250m    [39m[38;5;124;03m"""[39;00m
+[1;32m    925[0m 
+[1;32m    926[0m [38;5;124;03m    Add traces to the figure[39;00m
+[0;32m   (...)[0m
+[1;32m    990[0m 
+[1;32m    991[0m [38;5;124;03m    """[39;00m
+[0;32m--> 992[0m     [38;5;28;01mreturn[39;00m [38;5;28;43msuper[39;49m[43m([49m[43mFigure[49m[43m,[49m[43m [49m[38;5;28;43mself[39;49m[43m)[49m[38;5;241;43m.[39;49m[43madd_traces[49m[43m([49m
+[1;32m    993[0m [43m        [49m[43mdata[49m[43m,[49m[43m [49m[43mrows[49m[43m,[49m[43m [49m[43mcols[49m[43m,[49m[43m [49m[43msecondary_ys[49m[43m,[49m[43m [49m[43mexclude_empty_subplots[49m
+[1;32m    994[0m [43m    [49m[43m)[49m
+
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/basedatatypes.py:2237[0m, in [0;36mBaseFigure.add_traces[0;34m(self, data, rows, cols, secondary_ys, exclude_empty_subplots)[0m
+[1;32m   2235[0m [38;5;28;01mif[39;00m rows [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m:
+[1;32m   2236[0m     [38;5;28;01mfor[39;00m trace, row, col, secondary_y [38;5;129;01min[39;00m [38;5;28mzip[39m(data, rows, cols, secondary_ys):
+[0;32m-> 2237[0m         [38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43m_set_trace_grid_position[49m[43m([49m[43mtrace[49m[43m,[49m[43m [49m[43mrow[49m[43m,[49m[43m [49m[43mcol[49m[43m,[49m[43m [49m[43msecondary_y[49m[43m)[49m
+[1;32m   2239[0m [38;5;28;01mif[39;00m exclude_empty_subplots:
+[1;32m   2240[0m     data [38;5;241m=[39m [38;5;28mlist[39m(
+[1;32m   2241[0m         [38;5;28mfilter[39m(
+[1;32m   2242[0m             [38;5;28;01mlambda[39;00m trace: [38;5;28mself[39m[38;5;241m.[39m_subplot_not_empty(
+[0;32m   (...)[0m
+[1;32m   2246[0m         )
+[1;32m   2247[0m     )
+
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/basedatatypes.py:2329[0m, in [0;36mBaseFigure._set_trace_grid_position[0;34m(self, trace, row, col, secondary_y)[0m
+[1;32m   2326[0m [38;5;28;01mfrom[39;00m [38;5;21;01mplotly[39;00m[38;5;21;01m.[39;00m[38;5;21;01m_subplots[39;00m [38;5;28;01mimport[39;00m _set_trace_grid_reference
+[1;32m   2328[0m grid_ref [38;5;241m=[39m [38;5;28mself[39m[38;5;241m.[39m_validate_get_grid_ref()
+[0;32m-> 2329[0m [38;5;28;01mreturn[39;00m [43m_set_trace_grid_reference[49m[43m([49m
+[1;32m   2330[0m [43m    [49m[43mtrace[49m[43m,[49m[43m [49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43mlayout[49m[43m,[49m[43m [49m[43mgrid_ref[49m[43m,[49m[43m [49m[43mrow[49m[43m,[49m[43m [49m[43mcol[49m[43m,[49m[43m [49m[43msecondary_y[49m
+[1;32m   2331[0m [43m[49m[43m)[49m
+
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/plotly/_subplots.py:1386[0m, in [0;36m_set_trace_grid_reference[0;34m(trace, layout, grid_ref, row, col, secondary_y)[0m
+[1;32m   1384[0m         subplot_refs [38;5;241m=[39m grid_ref[row [38;5;241m-[39m [38;5;241m1[39m][col [38;5;241m-[39m [38;5;241m1[39m]
+[1;32m   1385[0m     [38;5;28;01mexcept[39;00m [38;5;167;01mIndexError[39;00m:
+[0;32m-> 1386[0m         [38;5;28;01mraise[39;00m [38;5;167;01mException[39;00m(
+[1;32m   1387[0m             [38;5;124m"[39m[38;5;124mThe (row, col) pair sent is out of [39m[38;5;124m"[39m
+[1;32m   1388[0m             [38;5;124m"[39m[38;5;124mrange. Use Figure.print_grid to view the [39m[38;5;124m"[39m
+[1;32m   1389[0m             [38;5;124m"[39m[38;5;124msubplot grid. [39m[38;5;124m"[39m
+[1;32m   1390[0m         )
+[1;32m   1392[0m     [38;5;28;01mif[39;00m [38;5;129;01mnot[39;00m subplot_refs:
+[1;32m   1393[0m         [38;5;28;01mraise[39;00m [38;5;167;01mValueError[39;00m(
+[1;32m   1394[0m [38;5;250m            [39m[38;5;124;03m"""[39;00m
+[1;32m   1395[0m [38;5;124;03mNo subplot specified at grid position ({row}, {col})"""[39;00m[38;5;241m.[39mformat(
+[1;32m   1396[0m                 row[38;5;241m=[39mrow, col[38;5;241m=[39mcol
+[1;32m   1397[0m             )
+[1;32m   1398[0m         )
+
+[0;31mException[0m: The (row, col) pair sent is out of range. Use Figure.print_grid to view the subplot grid. 
+
+===== CELL 18 code exec=151 =====
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+# --- assume dfs and dfs_sph are defined: {k: agg_df}, agg_df has columns
+#     ['mu','trained_on','eval_metric','mean','std']
+
+ks = [5, 10, 50]
+scenarios = [
+    ("Unconstrained", dfs),
+    ("Spherical",     dfs_sph)
+]
+
+# color for each eval_metric
+metric_colors = {
+    'dot':        'blue',
+    'cosine':     'green',
+    'euc_on_norm':'red',
+    'norm_diff':  'orange'
+}
+
+# create 3×1 column
+fig = make_subplots(
+    rows=len(ks), cols=1,
+    shared_xaxes=True, shared_yaxes=True,
+    vertical_spacing=0.05,
+    subplot_titles=[f"k = {k}" for k in ks]
+)
+
+shown = set()
+for i, k in enumerate(ks, start=1):
+    for scenario, data_dict in scenarios:
+        agg = data_dict[k]
+        for emb in ['dot','euclidean','cosine']:
+            for metric, color in metric_colors.items():
+                dfm = agg[
+                    (agg['trained_on']==emb) &
+                    (agg['eval_metric']==metric)
+                ]
+                if dfm.empty:
+                    continue
+
+                label = f"{scenario}–{emb}–{metric}"
+                showleg = label not in shown
+                shown.add(label)
+
+                # main line
+                fig.add_trace(
+                    go.Scatter(
+                        x=dfm['mu'], y=dfm['mean'],
+                        mode='lines',
+                        name=label,
+                        legendgroup=label,
+                        showlegend=showleg,
+                        line=dict(
+                            color=color,
+                            dash='solid' if scenario=="Unconstrained" else 'dash',
+                            width=2
+                        )
+                    ),
+                    row=i, col=1
+                )
+                # shaded band
+                upper = dfm['mean'] + dfm['std']
+                lower = dfm['mean'] - dfm['std']
+                fig.add_trace(
+                    go.Scatter(
+                        x=list(dfm['mu']) + dfm['mu'][::-1].tolist(),
+                        y=list(upper) + list(lower[::-1]),
+                        fill='toself',
+                        fillcolor=color,
+                        opacity=0.2,
+                        line=dict(color='rgba(0,0,0,0)'),
+                        hoverinfo='skip',
+                        showlegend=False,
+                        legendgroup=label
+                    ),
+                    row=i, col=1
+                )
+
+    # axes titles
+    fig.update_xaxes(title_text="Mixing μ", row=i, col=1)
+    fig.update_yaxes(title_text="ROC-AUC", row=i, col=1)
+
+fig.update_layout(
+    height=300*len(ks), width=700,
+    title_text="Community AUC vs μ: Unconstrained (solid) vs Spherical (dashed)",
+    legend=dict(x=1.02, y=0.5),
+    hovermode="x unified"
+)
+
+# save to HTML
+fig.write_html("unconstrained_vs_spherical.html", include_plotlyjs="cdn")
+print("Saved interactive plot to unconstrained_vs_spherical.html")
+
+--- OUTPUT 0 stream ---
+Saved interactive plot to unconstrained_vs_spherical.html
+
+
+===== CELL 19 code exec=None =====

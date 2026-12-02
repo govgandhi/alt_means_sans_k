@@ -1,0 +1,505 @@
+notebooks/20251106_reg_lap_DCSBM/DCSBM Regularized Laplacian.ipynb
+
+CELL 0 code exec=33
+import numpy as np
+
+# ----- Parameters you control -----
+sizes = [400, 500, 700]                  # block sizes (sum = n)
+K = len(sizes)
+n = sum(sizes)
+# Assortative block matrix (expected connection weights BEFORE theta):
+B = np.array([[0.10, 0.008, 0.006],
+              [0.008, 0.09, 0.007],
+              [0.006, 0.007, 0.085]], dtype=float)
+# Degree parameters per node (one ramp per block; normalize to max=1):
+thetas = [np.linspace(1.0, 0.5, s) for s in sizes]
+theta = np.concatenate(thetas); theta = theta / theta.max()
+# Regularization: tau = average degree (after sampling; we'll compute it)
+top_k = 3
+run_kmeans = True   # set False to skip clustering
+
+# ----- Build membership -----
+z = np.zeros(n, dtype=int)
+start = 0
+for k, s in enumerate(sizes, start=1):
+    z[start:start+s] = k
+    start += s
+Z = np.zeros((n, K), dtype=float)
+for i, bi in enumerate(z):
+    Z[i, bi-1] = 1.0
+Theta = np.diag(theta)
+
+# ----- Population edge probabilities under DCSBM -----
+P = Theta @ Z @ B @ Z.T @ Theta
+np.fill_diagonal(P, 0.0)
+P = np.clip(P, 0.0, 1.0 - 1e-12)
+
+# ----- Sample undirected simple graph -----
+R = np.random.rand(n, n)
+M = (R < P).astype(np.int8)
+A = np.triu(M, 1); A = A + A.T
+deg = A.sum(1).astype(float)
+m = int(A.sum()//2); avg_deg = deg.mean()
+print(f"n={n}, edges={m}, avg degree={avg_deg:.3f}")
+OUTPUT 0
+n=1600, edges=25742, avg degree=32.178
+
+CELL 1 code exec=34
+# ----- Regularized Laplacian (Qin–Rohe) -----
+tau = avg_deg
+tau = 0
+D_tau = deg + tau
+Dtau_inv_sqrt = 1.0 / np.sqrt(np.maximum(D_tau, 1e-12))
+# S_tau = L_tau = (D + tau I)^{-1/2} A (D + tau I)^{-1/2}
+L_tau = (Dtau_inv_sqrt[:, None] * A) * Dtau_inv_sqrt[None, :]
+
+# ----- Top-k eigenvectors (use sparse eigsh if available) -----
+try:
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.linalg import eigsh
+    L_csr = csr_matrix(L_tau)
+    evals, evecs = eigsh(L_csr, k=top_k, which='LA')  # largest eigenvalues
+    idx = np.argsort(evals)[::-1]
+    evals, U_top = evals[idx], evecs[:, idx]
+except Exception as e:
+    from numpy.linalg import eigh
+    evals_all, evecs_all = eigh(L_tau)
+    idx = np.argsort(evals_all)[::-1][:top_k]
+    evals, U_top = evals_all[idx], evecs_all[:, idx]
+
+print("Top-k eigenvalues(L_tau):", np.round(evals, 6))
+OUTPUT 0
+Top-k eigenvalues(L_tau): [1.       0.825696 0.788369]
+
+CELL 2 code exec=35
+# ----- Access: eigenvectors & row-normalized "angles" -----
+X_tau = U_top                                 # (n x k) -- BEFORE row-normalizing
+row_norms = np.linalg.norm(X_tau, axis=1, keepdims=True)
+X_tau_star = X_tau / np.clip(row_norms, 1e-12, None)   # "angles" only
+
+CELL 3 code exec=36
+import numpy as np
+import plotly.graph_objs as go
+from plotly.subplots import make_subplots
+
+# Pick what you want to view (X_tau vs. X_tau_star vs. Y_hat)
+P1 = X_tau
+P2 = X_tau_star   # or Y_hat
+
+palette = np.array([[31,119,180],[255,127,14],[44,160,44],[214,39,40],[148,103,189]], dtype=float)/255.0
+cols = palette[(z-1) % len(palette)]
+
+fig = make_subplots(rows=1, cols=2,
+                    specs=[[{'type':'scene'}, {'type':'scene'}]],
+                    subplot_titles=("Raw eigenvectors $X_\\tau$", "Row-normalized $X_\\tau^*$"))
+
+fig.add_trace(go.Scatter3d(x=P1[:,0], y=P1[:,1], z=P1[:,2],
+                           mode='markers',
+                           marker=dict(size=3, color=['rgb(%d,%d,%d)'%(int(255*c[0]),int(255*c[1]),int(255*c[2])) for c in cols])),
+              row=1, col=1)
+
+fig.add_trace(go.Scatter3d(x=P2[:,0], y=P2[:,1], z=P2[:,2],
+                           mode='markers',
+                           marker=dict(size=3, color=['rgb(%d,%d,%d)'%(int(255*c[0]),int(255*c[1]),int(255*c[2])) for c in cols])),
+              row=1, col=2)
+
+fig.update_layout(height=520, width=1000, showlegend=False)
+fig.show()
+
+PLOTLY {"title": null, "annotations": [{"font": {"size": 16}, "showarrow": false, "text": "Raw eigenvectors $X_\\tau$", "x": 0.225, "xanchor": "center", "xref": "paper", "y": 1, "yanchor": "bottom", "yref": "paper"}, {"font": {"size": 16}, "showarrow": false, "text": "Row-normalized $X_\\tau^*$", "x": 0.775, "xanchor": "center", "xref": "paper", "y": 1, "yanchor": "bottom", "yref": "paper"}], "traces": [{"type": "scatter3d"}, {"type": "scatter3d"}]}
+
+CELL 4 code exec=37
+import numpy as np
+
+# Inputs assumed to exist: X_tau (n×k), z (n,), deg (n,), tau (scalar), K (#blocks)
+# If you don’t have deg and tau in scope, compute: deg = A.sum(1); tau = deg.mean()
+
+n, k = X_tau.shape
+W = np.sqrt(deg + tau)                      # (n,)
+Z = np.zeros((n, K))
+for i, bi in enumerate(z): Z[i, bi-1] = 1.0
+
+# Solve least squares for Q in  X_tau ≈ diag(sqrt(D_tau)) Z Q
+# Closed form: Q = (Z^T D_tau Z)^{-1} Z^T diag(sqrt(D_tau)) X_tau
+Dtau = np.diag(deg + tau)
+M = Z.T @ Dtau @ Z                          # K×K block mass (≈ Qin–Rohe’s K)
+Q_est = np.linalg.solve(M, Z.T @ (W[:,None] * X_tau))
+
+# Predicted population-like embedding and its row-normalization
+X_hat = (W[:,None]) * (Z @ Q_est)           # n×k, same form as Lemma 3.3
+Y_hat = X_hat / np.linalg.norm(X_hat, axis=1, keepdims=True)
+
+# Diagnostics: residual and correlation with sqrt(degree)
+res = np.linalg.norm(X_tau - X_hat, 'fro') / np.linalg.norm(X_tau, 'fro')
+print(f"Relative fit error ||X - X_hat||_F / ||X||_F = {res:.3%}")
+
+# Optional: check norms scale with sqrt(deg+tau)
+from scipy.stats import spearmanr
+sp = spearmanr(np.linalg.norm(X_tau,axis=1), np.sqrt(deg+tau)).correlation
+print(f"Spearman(||X||, sqrt(deg+tau)) = {sp:.3f}")
+
+
+OUTPUT 0
+Relative fit error ||X - X_hat||_F / ||X||_F = 11.468%
+Spearman(||X||, sqrt(deg+tau)) = 0.329
+
+CELL 5 code exec=38
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
+colors = plt.cm.tab10((z - 1) % 10)
+fig = plt.figure(figsize=(6.5, 5))
+ax = fig.add_subplot(111, projection='3d')
+ax.scatter(Y_hat[:,0], Y_hat[:,1], Y_hat[:,2], c=colors, s=15)
+ax.set_title(r"Population-aligned, row-normalized $\widehat Y$ (near-collapse)")
+ax.set_xlabel("Dim 1"); ax.set_ylabel("Dim 2"); ax.set_zlabel("Dim 3")
+plt.tight_layout(); plt.show()
+
+PLAIN <Figure size 650x500 with 1 Axes>
+IMAGE notebooks/20251106_reg_lap_DCSBM/DCSBM Regularized Laplacian.ipynb cell5 output0
+
+CELL 6 code exec=39
+# ----- Optional: k-means on row-normalized eigenvectors -----
+
+from sklearn.cluster import k_means
+_,labels,_ = k_means(X_tau_star, n_clusters=K, n_init=10, random_state=0)
+
+print("k-means cluster sizes:", np.bincount(labels, minlength=K))
+# quick mis-clustering rate vs ground truth z (up to label permutation)
+# Find best permutation by Hungarian matching
+from scipy.optimize import linear_sum_assignment
+C = np.zeros((K,K), dtype=int)
+for i in range(n): C[z[i]-1, labels[i]] += 1
+r, c = linear_sum_assignment(C.max() - C)
+matched = C[r, c].sum()
+print(f"Agreement (best perm): {matched/n:.3%}  |  misclustered: {(1-matched/n):.3%}")
+OUTPUT 0
+k-means cluster sizes: [500 700 400]
+Agreement (best perm): 100.000%  |  misclustered: 0.000%
+
+CELL 7 code exec=40
+# %%
+# Node2Vec/DeepWalk (p=q=1) vs. Regularized Laplacian (Qin–Rohe): 
+# Build the DeepWalk/NetMF kernel with regularization and verify it shares the eigenspace with L_tau.
+#
+# This cell is SELF-CONTAINED:
+# - If A, z already exist, it will reuse them.
+# - Otherwise it generates a DCSBM graph first.
+#
+# What it computes:
+# 1) L_tau = (D + tau I)^(-1/2) A (D + tau I)^(-1/2)  with tau = average degree
+# 2) DeepWalk (p=q=1) kernel with the SAME regularization:
+#       C_tau = (sum_{r=1..w} alpha_r * T_tau^r) * D_tau^{-1}
+#    where T_tau = (D + tau I)^{-1} A.  (Uniform window weights by default)
+# 3) Similarity transform:  C_tilde = D_tau^{1/2} C_tau D_tau^{1/2} = p(S_tau)
+#       with S_tau = L_tau.  Hence C_tilde and L_tau have the SAME eigenvectors in theory.
+# 4) Numerically check: principal-angle cosines between top-k eigenspaces of C_tilde and L_tau.
+#
+# Optional: visualize the two embeddings side-by-side (row-normalized).
+
+import numpy as np
+from numpy.linalg import eigh, svd
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
+# -----------------------------
+# A) Graph (reuse or generate)
+# -----------------------------
+
+# Basic stats
+deg = A.sum(1).astype(float)
+n = A.shape[0]
+avg_deg = deg.mean()
+print(f"n={n}, avg degree={avg_deg:.3f}")
+
+# ------------------------------------------------------------
+# B) Regularized Laplacian operator S_tau = L_tau (Qin–Rohe)
+# ------------------------------------------------------------
+tau = avg_deg
+tau = 0
+D_tau = deg + tau
+Dtau_inv_sqrt = 1.0 / np.sqrt(np.maximum(D_tau, 1e-12))
+S_tau = (Dtau_inv_sqrt[:,None] * A) * Dtau_inv_sqrt[None,:]   # = L_tau
+
+# Top-k eigenvectors of S_tau
+top_k = 3
+evals_S, evecs_S = eigh(S_tau)
+idx = np.argsort(evals_S)[::-1][:top_k]
+evals_S, U_S = evals_S[idx], evecs_S[:, idx]                 # (n x k)
+Y_S = U_S / np.linalg.norm(U_S, axis=1, keepdims=True)       # row-normalized
+
+print("Top-k eigenvalues of S_tau:", np.round(evals_S, 6))
+
+# ------------------------------------------------------------------------
+# C) DeepWalk/NetMF kernel with the SAME regularization (p=q=1, SGNS view)
+# ------------------------------------------------------------------------
+# Parameters for the windowed walk
+w = 10                   # context window up to length 5 (edit as desired)
+alpha = np.ones(w)       # uniform weights; can set alpha[r-1]=1/r if you like
+
+# T_tau and S_tau relation:  D_tau^{1/2} T_tau D_tau^{-1/2} = S_tau
+Dtau_inv = 1.0 / np.maximum(D_tau, 1e-12)
+T_tau = (Dtau_inv[:,None] * A)  # = D_tau^{-1} A
+
+# Build the kernel C_tau = (sum_r alpha_r T_tau^r) D_tau^{-1}
+# We'll do this via repeated squaring of T_tau (dense; OK for a few powers)
+C_tau = np.zeros_like(A, dtype=float)
+T_power = T_tau.copy()
+for r in range(1, w+1):
+    C_tau += alpha[r-1] * T_power
+    T_power = T_power @ T_tau
+
+C_tau = C_tau * Dtau_inv[None, :]   # right-multiply by D_tau^{-1}
+
+# Similarity transform:  C_tilde = D_tau^{1/2} C_tau D_tau^{1/2} = sum alpha_r S_tau^r
+Dtau_sqrt = np.sqrt(np.maximum(D_tau, 1e-12))
+C_tilde = (Dtau_sqrt[:,None] * C_tau) * Dtau_sqrt[None,:]
+
+# Eigendecompose C_tilde
+evals_C, evecs_C = eigh(C_tilde)
+idxC = np.argsort(evals_C)[::-1][:top_k]
+evals_C, U_C = evals_C[idxC], evecs_C[:, idxC]
+Y_C = U_C / np.linalg.norm(U_C, axis=1, keepdims=True)
+
+print("Top-k eigenvalues of C_tilde:", np.round(evals_C, 6))
+
+# -----------------------------------------------------------
+# D) Subspace comparison (principal-angle cosines via SVD)
+# -----------------------------------------------------------
+# Compare spans{U_S} and spans{U_C}; values ~1 mean "same eigenspace"
+U, svals, Vt = svd(U_S.T @ U_C, full_matrices=False)
+print("Cosines of principal angles between spans{S_tau} and spans{C_tilde}:",
+      np.round(svals, 6))
+
+# -----------------------------------------------------------
+# E) Optional: 3D visualization, side-by-side (row-normalized)
+# -----------------------------------------------------------
+# Try again with a simpler plotting block and explicit fig.show()
+
+import numpy as np
+
+import plotly.graph_objs as go
+from plotly.subplots import make_subplots
+
+palette = np.array([[31,119,180],[255,127,14],[44,160,44],
+                    [214,39,40],[148,103,189],[140,86,75],
+                    [227,119,194],[127,127,127],[188,189,34],[23,190,207]], dtype=float)/255.0
+cols = ['rgb(%d,%d,%d)'%(int(255*c[0]),int(255*c[1]),int(255*c[2])) for c in palette[(z-1)%10]]
+
+fig = make_subplots(rows=1, cols=2,
+                    specs=[[{'type':'scene'}, {'type':'scene'}]],
+                    subplot_titles=("Row-non-normalized eigenvectors of Sτ",
+                                    "Row-non-normalized eigenvectors of  C̃τ  (DeepWalk)"))
+
+fig.add_trace(go.Scatter3d(x=U_S[:,0], y=U_S[:,1], z=U_S[:,2],
+                           mode='markers',
+                           marker=dict(size=3, color=cols)),
+              row=1, col=1)
+fig.add_trace(go.Scatter3d(x=U_C[:,0], y=U_C[:,1], z=U_C[:,2],
+                           mode='markers',
+                           marker=dict(size=3, color=cols)),
+              row=1, col=2)
+
+fig.update_layout(height=520, width=1000, showlegend=False)
+fig.show()
+
+# -------- Helper: how to validate with an external embedding E (n x d) --------
+# Suppose you trained DeepWalk/Node2Vec and got E (n x d) (target embeddings).
+# To compare its subspace to S_tau's:
+#
+# 1) Row-normalize:  Y_E = E / ||E_i||
+# 2) Reduce Y_E to 3D via PCA (or take first 3 dims if d>=3) for plotting.
+# 3) Compare subspaces by principal-angle cosines:
+#       s = svd( U_S^T @ U_E ).singular_values_
+#    where U_E are top-k left singular vectors of Y_E (or of E).
+#
+# 4) If you also have context embeddings C_context (n x d), you can reconstruct
+#    K_hat = E @ C_context.T  (approx. SGNS PMI matrix),
+#    then check similarity after similarity transform:
+#       K_tilde = D_tau^{1/2} * K_hat * D_tau^{1/2}
+#    and compare eigenspaces of K_tilde and S_tau.
+
+
+
+OUTPUT 0
+n=1600, avg degree=32.178
+Top-k eigenvalues of S_tau: [1.       0.825696 0.788369]
+Top-k eigenvalues of C_tilde: [10.        4.039326  3.37971 ]
+Cosines of principal angles between spans{S_tau} and spans{C_tilde}: [1. 1. 1.]
+PLOTLY {"title": null, "annotations": [{"font": {"size": 16}, "showarrow": false, "text": "Row-non-normalized eigenvectors of S\u03c4", "x": 0.225, "xanchor": "center", "xref": "paper", "y": 1, "yanchor": "bottom", "yref": "paper"}, {"font": {"size": 16}, "showarrow": false, "text": "Row-non-normalized eigenvectors of  C\u0303\u03c4  (DeepWalk)", "x": 0.775, "xanchor": "center", "xref": "paper", "y": 1, "yanchor": "bottom", "yref": "paper"}], "traces": [{"type": "scatter3d"}, {"type": "scatter3d"}]}
+
+CELL 8 code exec=41
+import random, networkx as nx
+from gensim.models import Word2Vec
+
+# 1) Graph
+G = nx.from_numpy_matrix(A)
+
+# 2) Random walks (p=q=1 => unbiased first-order random walk)
+def random_walk(G, start, walk_len=40):
+    walk = [start]
+    for _ in range(walk_len-1):
+        cur = walk[-1]
+        neigh = list(G.neighbors(cur))
+        if not neigh: break
+        walk.append(random.choice(neigh))
+    return walk
+
+def generate_walks(G, num_walks=10, walk_len=40, seed=42):
+    random.seed(seed)
+    nodes = list(G.nodes())
+    walks = []
+    for _ in range(num_walks):
+        random.shuffle(nodes)
+        for v in nodes:
+            walks.append(random_walk(G, v, walk_len))
+    return walks
+
+walks = generate_walks(G, num_walks=10, walk_len=40)
+
+# 3) SGNS training (Skip-gram + negative sampling)
+#    min_count=0 keeps all nodes; sg=1 => skip-gram; negative>0 => SGNS; hs=0 disables hierarchical softmax
+dim = 64
+model = Word2Vec(
+    sentences=walks,
+    vector_size=dim,
+    window=10,
+    sg=1,
+    negative=5,
+    hs=0,
+    min_count=0,
+    workers=4,
+    epochs=5
+)
+
+# 4) Node (target) embeddings: matrix W \in R^{|V| x dim}
+#    Access via model.wv[...] in gensim
+node_vec = {k: model.wv[k] for k in model.wv.key_to_index.keys()}
+
+# 5) Context (output) embeddings: matrix C \in R^{|V| x dim}
+#    In gensim, SGNS output weights live in model.syn1neg aligned to wv’s vocabulary order.
+#    Map rows back to node keys:
+index_to_key = model.wv.index_to_key  # list ordered by row index
+context_matrix = model.syn1neg        # numpy array [|V|, dim]
+context_vec = {index_to_key[i]: context_matrix[i] for i in range(len(index_to_key))}
+
+
+CELL 9 code exec=42
+# ==== DeepWalk/Node2Vec (SGNS) embeddings -> matrix-factorization check vs S_tau (Qin–Rohe) ====
+import numpy as np
+from numpy.linalg import eigh, svd
+import networkx as nx
+
+# --- 0) Sanity: A and z should exist; deg/tau/S_tau will be computed if missing ---
+n = A.shape[0]
+# --- 1) Align gensim embeddings to node order 0..n-1 -> E and Cctx ---
+# Gensim keys may be strings (e.g., "0","1",...) or ints, depending on how tokens were fed.
+def get_vec(dct, i):
+    if i in dct:           # int key
+        return dct[i]
+    if str(i) in dct:      # string key
+        return dct[str(i)]
+    raise KeyError(f"node {i} not found in embeddings dict")
+
+dim = len(next(iter(node_vec.values())))
+E = np.zeros((n, dim), dtype=float)
+Cctx = np.zeros((n, dim), dtype=float)
+for i in range(n):
+    E[i]    = get_vec(node_vec, i)      # target embeddings
+    Cctx[i] = get_vec(context_vec, i)   # context/output embeddings
+
+# --- 2) Build SGNS kernel K_hat = E @ Cctx^T and apply regularized similarity transform ---
+K_hat = E @ Cctx.T
+D_tau = deg + tau
+D_sqrt = np.sqrt(np.maximum(D_tau, 1e-12))
+K_tilde = (D_sqrt[:,None] * K_hat) * D_sqrt[None,:]   # = D_tau^{1/2} K_hat D_tau^{1/2}
+
+# --- 3) Eigendecompose S_tau and K_tilde, compare subspaces (principal-angle cosines) ---
+top_k = 3  # set to your #blocks
+evals_S, evecs_S = eigh(S_tau)
+idxS = np.argsort(evals_S)[::-1][:top_k]
+U_S = evecs_S[:, idxS]
+
+evals_K, evecs_K = eigh(K_tilde)
+idxK = np.argsort(evals_K)[::-1][:top_k]
+U_K = evecs_K[:, idxK]
+
+# principal-angle cosines ~ 1  => same top-k eigenspace
+_, svals, _ = svd(U_S.T @ U_K, full_matrices=False)
+print("Cosines of principal angles between spans{S_tau} and spans{K_tilde}:",
+      np.round(svals, 6))
+print("Top-k evals S_tau:", np.round(evals_S[idxS], 6))
+print("Top-k evals K_tilde:", np.round(evals_K[idxK], 6))
+
+# --- 4) Row-normalize for "angles-only" visualization ---
+Y_S = U_S / np.clip(np.linalg.norm(U_S, axis=1, keepdims=True), 1e-12, None)
+Y_K = U_K / np.clip(np.linalg.norm(U_K, axis=1, keepdims=True), 1e-12, None)
+OUTPUT 0
+Cosines of principal angles between spans{S_tau} and spans{K_tilde}: [9.91876e-01 9.78370e-01 4.12000e-04]
+Top-k evals S_tau: [1.       0.825696 0.788369]
+Top-k evals K_tilde: [33366.130741 20636.971903  3830.657837]
+
+CELL 10 code exec=44
+# --- 5) Plotly interactive 3D comparison ---
+import plotly.graph_objs as go
+from plotly.subplots import make_subplots
+
+palette = np.array([[31,119,180],[255,127,14],[44,160,44],
+                    [214,39,40],[148,103,189],[140,86,75],
+                    [227,119,194],[127,127,127],[188,189,34],[23,190,207]], dtype=float)/255.0
+cols = ['rgb(%d,%d,%d)'%(int(255*c[0]),int(255*c[1]),int(255*c[2])) for c in palette[(z-1)%10]]
+
+fig = make_subplots(rows=1, cols=2,
+                    specs=[[{'type':'scene'}, {'type':'scene'}]],
+                    subplot_titles=("Row-normalized eigenvectors of S\u03C4",
+                                    "Row-normalized eigenvectors of \u0303K (SGNS)"))
+
+fig.add_trace(go.Scatter3d(x=U_S[:,0], y=U_S[:,1], z=U_S[:,2],
+                           mode='markers',
+                           marker=dict(size=3, color=cols),
+                           name="S_tau"),
+              row=1, col=1)
+
+fig.add_trace(go.Scatter3d(x=U_K[:,0], y=U_K[:,1], z=U_K[:,2],
+                           mode='markers',
+                           marker=dict(size=3, color=cols),
+                           name="K_tilde"),
+              row=1, col=2)
+
+fig.update_layout(height=520, width=1000, showlegend=False)
+fig.show()
+
+#--- 6) (Optional) If you only have target embeddings E (no Cctx):
+#You can still compare subspaces via SVD (angles-only test):
+Ue, _, _ = svd(E, full_matrices=False)
+U_E = Ue[:, :top_k]
+_, s_only, _ = svd(U_S.T @ U_E, full_matrices=False)
+print("Cosines spans{S_tau} vs spans{E}:", np.round(s_only, 6))
+ERROR NameError: name 'PCA' is not defined
+
+CELL 11 code exec=46
+from sklearn.decomposition import PCA
+
+Y_E = E / np.clip(np.linalg.norm(E, axis=1, keepdims=True), 1e-12, None)  # angles only
+Z3  = PCA(n_components=3, random_state=0).fit_transform(Y_E)              # for plotting
+# plot Z3 in 3D with colors by z (your labels)
+
+
+CELL 12 code exec=47
+Ue, _, _ = np.linalg.svd(E, full_matrices=False)
+U_E = Ue[:, :K]
+# U_S: top-K eigenvectors of S_0 (or S_tau)
+_, s, _ = np.linalg.svd(U_S.T @ U_E, full_matrices=False)
+print("principal-angle cosines:", s)  # ≈ [1,1,...] is what we expect
+
+OUTPUT 0
+principal-angle cosines: [0.98947854 0.98700569 0.9834903 ]
+
+CELL 13 code exec=48
+r = spearmanr(np.linalg.norm(E, axis=1), np.sqrt(deg + tau)).correlation
+print("Spearman(||E||, sqrt(deg+tau)):", r)
+
+OUTPUT 0
+Spearman(||E||, sqrt(deg+tau)): -0.8000695812756935
+
+CELL 14 code exec=None

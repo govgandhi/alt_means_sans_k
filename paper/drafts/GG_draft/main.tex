@@ -22,35 +22,58 @@ The findings then help explain the norm-frequency behavior of word embeddings (a
 
 \section{Introduction}
 \label{sec:introduction}
-% Should we introduce networks and then embeddings, and then justify why we are having one representation move to another? 
+% ===== PLAN 1. The puzzle: embedding norms follow frequency, and we can't tell what that means =====
 
-% What is network geometry and embeddings
+% --- PLAN 1.1 Why the norm matters for interpretability ---
+Vector norms scale every dot-product score. 
+They affect algorithms for many applications like link/word prediction, similarity search, community detection in text, networks and beyond. 
+Community detection, for instance, could use cosine similarity which considers only the directions.
+In hyperbolic network models, degree sets a node's radial coordinate and similarity its angle~\cite{krioukov2010hyperbolic}.
+Vector norms, alongside directions, are a second observable that can encode network properties such as node frequency and context.
+Hence, researchers asked what the length itself encodes and frequency was a strong candidate to test.
 
-Network Geometry is an approach that abstracts the complex system from nodes and edges of a network into a geometric space. There are many algorithms that embed networks successfully into a latent space. %cite node2vec, a higher order version of embedding, Boguna and Kriukov and Serrano's hyperbolioc method of embedding,network geometry paper,  spectral embedding, etc.
-Embeddings offer richer representation and can easily integrate information of nodes/edges/system as we get them. 
-Scalable ML tools exist to handle them and for tasks like node/link prediction, classification, clustering, data compression~\cite{hamilton2017representation}.
-However, these come at the cost of being less interpretable. 
-%We don't want to give up the predictive performance, efficiency and scalability; can we say more about interpretability?
+
+% --- PLAN 1.2 Papers read the curve in different ways, and none can tell data from training ---
+% SOURCE LEDGER (read 2026-11-29; paraphrased, not verbatim: paste exact wording from the locations given)
+% Schakel & Wilson (arXiv 1508.02297v1, HTML, no page numbers; arXiv non-exclusive licence)
+%   Abstract, Sec. 1: vector length, together with term frequency, proposed as a measure of word significance.
+%   Sec. 1 (word2vec-forum paragraph): at equal frequency, a word used in consistent contexts gets a longer vector than one used in varied contexts.
+%   Sec. 3.2 (Table 2, Fig. 2, months; `may' counterexample): at fixed context, length grows with frequency; updates from different contexts pull the vector different ways, so it averages and shortens; stop words are short.
+%   Sec. 3.3 (Fig. 3, hep-th): the band of lengths rises with frequency, reverses near tf ~ 30, then falls. Rise = rare words used consistently; fall = frequent words spread over more contexts.
+%   Sec. 4 caveats: developer-recommended parameters, not tuned; unigrams only; one corpus. Mechanism stated qualitatively, not tested.
+% Oyama, Yokoi & Shimodaira (EMNLP 2023; arXiv 2212.09663v3, HTML, no page numbers; arXiv non-exclusive licence)
+%   Abstract, Sec. 1, Sec. 4.1 Eqs. (11)--(14): squared norm, after a whitening-like transform (Eq. 13), approximates 2 KL(p(.|w) || p(.)), i.e. information gain. Fig. 1 shows near-linearity for the raw norm too, fitted only on n_w > 10^3.
+%   Sec. 1, Sec. 6, Eq. (17): KL and the norm carry a frequency bias from finite-corpus sampling error, largest for rare words; corrected with a shuffled-corpus baseline (Delta KL); Sec. 7.2 corrects the norm the same way.
+%   Appendix G (Figs. 10--11): with 10 instead of 100 epochs, norms drop for n_w < 100, the same shape as Schakel & Wilson and others; attributed to insufficient optimization and implicit regularization (Arora et al. 2019).
+%   Sec. 2.1 summarizes Schakel & Wilson as norm + frequency = significance. The paper never describes a rise-then-fall of its own.
+% Murray et al. (PNAS 2023; read arXiv 2012.02785v3, CC BY 4.0; PNAS page 403'd, so check numbering against PNAS before citing)
+%   Results, `Embeddings capture latent prestige hierarchy', Fig. 5: norm grows with number of researchers up to ~1000, then falls; rising side = teaching-focused / low-ranked organizations, falling side = prestigious research universities; near-universal across countries, some (Egypt) lack the falling part.
+%   Same section: cites Schakel & Wilson (ref. [67]) for a specificity reading (a well-connected organization such as Harvard appears in many contexts, so small norm), but their own tests do not support specificity as the sole mechanism (R^2 = 0.17 with expected connectedness); Euclidean distortion of hierarchy also not supported; frequency and network connections named as pivotal (Figs. S32--S33).
+%   SI S16: rising branch proposed as a training effect (frequent organizations are updated more and stretch away from a near-origin initialization; rare ones stay near the origin). Falling branch read through the NLP specificity account. Concave shape reproduced in configuration-model, BA and nested networks, not in a regular tree. (S16's numbered citations [48]--[52] look stale.)
+%   SI S15: country-level variations read through specificity. Methods: gensim, d = 300, w = 1, k = 5, gamma = 1, min count 50, 5 iterations; subsampling not mentioned.
+% Schnabel et al. (EMNLP 2015, D15-1036; read PDF; CC BY-NC-SA 3.0)
+%   NO norm--frequency curve and NO reading of the norm anywhere in the paper.
+%   Sec. 1, Sec. 6 (p. 305, Fig. 3): embeddings encode word frequency even after length normalization (a linear classifier separates frequent from rare words).
+%   Sec. 6 (p. 305): they length-normalize because rare words might have shorter vectors from fewer training updates (citing Turian et al. 2010), a training explanation stated in passing.
+%   Sec. 6 (p. 305): they EXPECTED semantics-driven geometry (few frequent words spread evenly, many rare words clustered near related frequent ones) and report the frequency encoding as surprising against that; Fig. 4: nearest-neighbour rank vs frequency rank (C&W); cosine similarity contaminated by frequency.
+
+Studies observed that word2vec embedding norms rise with frequency and then shrink notably for the high frequency words/organizations~\cite{schakel2015measuring,murray2023unsupervised}.
+They read the curve as information about the items: how significant a word is~\cite{schakel2015measuring}, how much information its contexts carry~\cite{oyama2022norm}, or how popular and how specialized an organization is~\cite{murray2023unsupervised}.
+An interpretation is, nodes with long vectors have many neighbors close to each other, whereas hubs with neighbors far apart---those that are not specialized---have shorter vectors than those with the same degree~\cite{murray2023unsupervised}.
+This interpretation of organization vectors remains speculative and is not grounded in theory. 
+It is not even clear whether the vector lengths are artifactual. 
+Some studies point to training for parts of the curve: rarely seen items receive fewer updates and stay short~\cite{schnabel2015evaluation,murray2023unsupervised,oyama2022norm}.
+All of these accounts rest on data whose optimal norms are unknown, so none can say how much of a given curve comes from the data and how much from training.
+If part of the curve comes from training, readings credit the data with what training did, and downstream scores, which use the norms directly, inherit it. 
+Disentangling the training effects from the data's representation is beneficial for both interpretability and potential performance of downstream tasks.
 
 
-Multiple embedding algorithms exist to assign a vector to each node. 
-The network doesn't tell us what the norm of a vector or the angle between two vectors should be. 
-We must choose what the vectors are meant to represent, and in effect which algorithms do the conversion. 
-We could ask vectors to represent the network's raw connection strengths, connections after correcting for how well connected their endpoints are, how frequently two nodes appear together in random walks, how much more often they appear together than expected under a null model, or all of them at the same time. 
-The embedding algorithms that convert the network into matrices are constructed to represent the required changes but as advances in machine learning go, the ability of being able to extract many such useful information from the embeddings and use them to tackle many downstream problems have raced ahead of our understanding of what the algorithm is doing to the network information while it's converting the network into a matrix (a bunch of vectors).
-
-One aspect of interpretability is where a known latent property ends up in the geometry (in norms, in directions, or nowhere). Hyperbolic embeddings explicitly construct norms and angles to have degree and community information <cite BOguna serrano et al work>.
-We focus on random-walk-based embedding methods such as Node2Vec, which consistently outperform other algorithms on tasks we care about, including classification, community detection, and link prediction~\cite{kojaku2024network, dehghan2022evaluating}.
-Random-walk-based methods sample paths through a network and train a predictive model on the resulting node sequences~\cite{perozzi2014deepwalk,grover2016node2vec}.
-Many applications, like community detection, use vector directions through cosine similarity. The vector norm is nevertheless a second observable that can encode network properties as well, such as node frequency, context, and information from training dynamics.
-Its interpretation matters whenever embeddings enter a dot product \cite{steck2024cosine}.
-What factors contribute to where a known property of the network/text data ends up in the geometry of skip gram based embeddings? 
-
+% --- PLAN 1.3 The curve is widespread, and on the same data its shape depends on training ---
 % Figure generated by scripts/step0/figure_paper.py (data: results/step0/runs, Figshare 13072790, KDD Cup 2003 hep-th, BlogCatalog).
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/fig1_problem.pdf}
 \caption{Skip-gram vector norms vary strongly with frequency---rising and then falling in published vectors, in text and in a real network---and vary even on a synthetic graph where the exact optimum of the objective has no frequency dependence, differently for each training setting.
-In (a)--(c) each curve is the raw norm of the center vector divided by its mean over the vocabulary, and in (d) the norm in the balanced gauge (factors with equal Gram matrices), not normalized; averaged in log-spaced bins (four per decade) and plotted at the mean logarithm of the binned quantity; error bars are s.e.\ over five seeds and are mostly smaller than the markers; bins with fewer than ten tokens in any seed are omitted. Colors denote training settings and markers distinguish series.
+In (a)--(c) each curve is the raw norm of the center vector divided by its mean over the vocabulary, and in (d) the norm in the balanced gauge (factors with equal Gram matrices), not normalized; averaged in log-spaced bins (four per decade) and plotted at the mean logarithm of the binned quantity; error bars are s.e.\ over five seeds and are mostly smaller than the markers; bins with fewer than ten tokens in any seed are omitted. Shaded bands span the middle 50\% of tokens in each bin (quartiles averaged over seeds), and hollow markers mark bins with fewer than 30 tokens in some seed; every node behind every bin is shown in Supplemental Fig.~S1. Colors denote training settings and markers distinguish series.
 (a) Organization vectors published by Murray \textit{et al.}~\cite{murray2023unsupervised} (diamonds; trained with the PNAS settings), against organization size (mean yearly number of authors); error bars are s.e.\ over organizations.
 (b) Embeddings of 29\,555 hep-th titles and abstracts, the corpus of Schakel and Wilson~\cite{schakel2015measuring}; their published settings are the third series in (b)--(d).
 (c) Embeddings of random walks on the BlogCatalog social network~\cite{tang2009relational} (10\,312 nodes, 333\,983 edges), a standard benchmark for random-walk embeddings~\cite{perozzi2014deepwalk,grover2016node2vec}: ten walks per node of 80 steps, started in proportion to degree, each step to a uniformly chosen neighbor.
@@ -62,66 +85,69 @@ Under PNAS settings the minimum count removes 12\% of BlogCatalog nodes (those o
 \label{fig:problem}
 \end{figure*}
 
-Vector norms in skip-gram embeddings vary strongly with frequency.
-In the organization vectors of Murray \textit{et al.}~\cite{murray2023unsupervised}, the norm rises with organization size and then falls (Fig.~\ref{fig:problem}(a)); word vectors show the same rise and fall with word frequency~\cite{schakel2015measuring} (Fig.~\ref{fig:problem}(b)), and so do node vectors on a standard network benchmark (Fig.~\ref{fig:problem}(c)).
-Where the peak sits depends on the training settings, not only on the data (Fig.~\ref{fig:problem}(b),(c)).
-A natural reading is that a norm measures how informative a word's or node's contexts are~\cite{schakel2015measuring,oyama2022norm}, and norm--frequency questions arise for token embeddings in language models as well.
-We would like to know where the curve comes from.
-In text, these questions are harder to settle because you don't know the ground truth, these is no true frequency and true topic for a word to recover. 
-Networks can give us that sandbox. 
-A DCSBM for instance, lets us control degree and community exactly. 
-SGNS on random walks has a known closed form target \cite{qiu2018network}.
-So unlike in text, we can ask precisely in networks what information survives the conversion from structure to geometry, and where does it end up—norms,angles or neither?
-Networks can supply controlled ground truth and exact theory for interpretability questions that are otherwise untestable.
+We observe that vector norms in skip-gram embeddings vary strongly with frequency.
+In published organization vectors, the norm rises with organization size and then falls (Fig.~\ref{fig:problem}(a))~\cite{murray2023unsupervised}; word vectors trained on hep-th abstracts show the same rise and fall with word frequency (Fig.~\ref{fig:problem}(b))~\cite{schakel2015measuring}, and so do node vectors of the BlogCatalog social network (Fig.~\ref{fig:problem}(c))~\cite{tang2009relational}.
+If we retrain on these datasets, the observed peak changes with training settings (Fig.~\ref{fig:problem}(b),(c)).
+Settings change both the objective the embedding is trained towards and how far training gets, so this alone does not say how much of the curve is training.
+Therefore, the norm--frequency curve isn't a feature of data alone, and a single run's peak cannot be cleanly interpreted as a property of the data.
 
-As a first use of this sandbox, take the expected graph of a Barab\'asi--Albert network~\cite{barabasi1999emergence}, which links every pair of nodes with weight proportional to the product of their degrees, so that every node sees the same contexts.
-For this graph the closed-form target of Qiu \textit{et al.}~\cite{qiu2018network} is a constant matrix, $M_{ij} = -\log b$ for $b$ negative samples, at any window size.
-Gensim's departures from the setting of that closed form (subsampling, the negative-sampling exponent, and skipping negative samples that equal the true context) change the optimal score only through the context node, so the optimum stays rank one with identical rows: in the balanced gauge every node has the same center vector, at any embedding dimension and under every training setting. (Raw factors need not share this property: a center vector can carry components orthogonal to every context vector, which change its norm but no score, so we compare balanced norms.)
-% TODO: write up this derivation (scripts/step0/theory.py docstring; check of Qiu's closed form on the expected graph) in Sec. II or an appendix.
-Trained embeddings nevertheless depend on degree in the balanced gauge, differently for each setting (Fig.~\ref{fig:problem}(d)).
-On this graph the norm--degree curve is therefore produced by training, not by the objective.
-That conclusion does not yet extend to real networks.
-On a sampled graph the target itself contains degree: at window size one, the target of Qiu \textit{et al.} on an edge is $M_{ij} = \log[\vol(G)/b] - \log d_i - \log d_j$~\cite{qiu2018network}, and $-\infty$ off the edges.
-There the curve can come from the objective, from training, or from both, and a norm cannot be read as information about a node until we can tell them apart.
-% TODO (needed to extend the claim to sampled graphs): compute the rank-d optimum X* of the exact loss on the sampled graph and compare its balanced norms with the trained ones, as Fig. 1(d) does for the expected graph. At window 1 every non-edge has optimal score -infinity, so use a window at least the graph's diameter (every pair co-occurs) or the weighted low-rank optimum (endpoint step of the Plan below).
-
-% End of general introduction
+% --- PLAN 1.4 The curve appears even where the optimum contains no degree information ---
+To isolate training, we ask whether the curve still appears when the optimum carries no degree information.
+Take the expected graph of a Barab\'asi--Albert network~\cite{barabasi1999emergence}, which links every pair of nodes with weight proportional to the product of their degrees, so a node's frequency in the walks is proportional to its degree.
+Now every node sees the same contexts, in proportion to their degrees, so the optimal center vectors are identical for every node.
+%Another way to formalize this is through the work of Qiu \textit{et al.}~\cite{qiu2018network}, which shows that skip-gram trained on uniform random walks (node2vec with $p=q=1$) implicitly factorizes a closed-form matrix built from the graph's adjacency and degree matrices.
+%This is provided the walks are infinitely long, negative samples are drawn in proportion to degree, and the embedding dimension is large enough for every score to reach its optimum.
+\footnote{Real embeddings are trained on finite walks and do not reach this optimum; we use it as a reference to define the part of a norm that any walk corpus from the same graph would share, and call the rest the training part.}
+In the expected BA network, the optimal score matrix has identical rows at any window size and under every setting (math in appendix); with negative samples drawn in proportion to degree and no subsampling, it is the constant $M_{ij} = -\log b$ for $b$ negative samples.
+% TODO: cite the section of Qiu et al. and the appendix derivation (scripts/step0/theory.py).
+Yet, trained norms vary with degree, differently for each setting (Fig.~\ref{fig:problem}(d)).
+This shows that training alone can produce the whole curve. 
+While this does not show that the data do not contribute to the norm--degree curve, it prompts us to ask how much of these curves are from data and how much from training, and whether we can predict the training part.
 
 
+% --- PLAN 1.5 Networks let us separate the data's part from training's part ---
+Our goal is to compute the data's contribution to the curve, separate the training part from it and identify what it is, and to predict the training part from the training settings.
+Separating the two requires knowing what training would give with unlimited data from the same source. 
+That is, the optimum of the skip-gram with negative sampling (SGNS) loss function the embedding algorithm trains towards. 
+We call this the data's contribution towards the norm, leaving the rest to be from the training part.
 
+In text this optimum is out of reach, text as data gives no controllable input, nor an exact target, because the process that generated the corpus is unknown and no second corpus can be drawn.
+Networks remove both obstacles.
+We can set degree, community, etc by construction.
+DeepWalk, LINE and other skip-gram based network embeddings are very useful but they were treated as heuristics and ``black boxes''~\cite{qiu2018network}.
+Levy and Goldberg~\cite{levy2014neural} showed that the SGNS algorithm of word2vec implicitly factorizes a specific word-context matrix.
+Qiu \textit{et al.}~\cite{qiu2018network} extend that logic to graphs.
+These methods implicitly factorize closed-form matrices built from the adjacency and degree matrices of the graph.
+This makes the optimum computable from the graph alone, provided the walks are infinitely long, negative samples are drawn in proportion to degree, and the dimension is large enough; we compute it under the settings Gensim actually uses.
+On expected graphs the optimum is exact in closed form.
+On sampled and real graphs it must be computed numerically at the embedding's rank.
+We can thus split the embedding matrix where the optimum is calculable exactly, so that an error in the optimum cannot be mistaken for a training effect.
 
+Separating the training part requires a check that does not rely on the theory.
+On a network we can draw independent random walk corpora, and only the data's contribution should be shared between their vectors; the training part points in different directions in each run, even though its size follows degree in every run.
+The split must also hold as the optimum gains content: we move from an optimum that is the same for every node, to one that differs between communities, to one that depends on degree.
+The training part grows from the noise each node receives in a finite corpus, which follows from its count, and is shaped by the step size; we derive both from the corpus and the training settings.
+The computed optimum and the predicted training part give a predicted trained curve, which we write down before training and test on held-out graphs and settings.
+Finally, we test what the separation changes in practice by looking at link prediction performance.
 
-
-\subsection{Details}% Intro to what we do
-
-Deepwalk, LINE and other skip-gram based network embeddings are very useful but they were treated as "black boxes".
-\cite{levy2014neural} showed that SGNS algorithm implicitly factorizes a specific word-context matrix (word2vec). 
-\cite{qiu2018network} extends that logic to graphs.
-
-They show that these SGNS methods - LINE, Deepwalk are more than heuristics, they are principled closed-form approximations involving the adjacency and degree matrices of the graph.
 % LINE captures 2nd order proximity.
 % Deepwalk uses random walks to capture higher order proximity within a window size of T.
 % Node2vec introduces two parameters to bias the random walks towards either DFS or BFS.
 % Another complication is that unlike DeepWalk's first order RW it uses second order RW.
-The derivation confirms that node2vec also performs an implicit matrix factorization, but the target matrix is significantly more complex, involving a higher order transition probability tensor. 
+% The derivation confirms that node2vec also performs an implicit matrix factorization, but the target matrix is significantly more complex, involving a higher order transition probability tensor. 
 %While the complexity of second order RWs makes the computation difficult, the derivation confirms that node2vec also follows the same principle as its predecessors. 
 
-Our task of interpreting how information flows from network to the embeddings, is now to identify how information from the degree and adjecency matrices transform into the matrix factorizations. All of science is either linear algebra or titration after all.
-For instance, how does the node's degree or community membership information exist in the matrix factorization? 
-That is, in $M \approx W. C^T $, how does degree information exist in W? The norms, angles, a mixture of both?
-This particular example is noteworthy because we see node embeddings have norms that vary with degree~\cite{murray2023unsupervised}, and we would like to know where does that come from? 
 
 
-%Part 1
-We show that the theory says the answer depends on the embedding operator. 
-Using DCSBM, we derive the exact geometry of several things.
-For spectral embeddings of the normalized adjacency matrix and for the raw probabiooities that two nodes co-occur on a random walk, the geometry separates exactly: within a community, degree sets the vector's length and community alone sets its direction. 
-For the target that SGNS optimizes, the separation fails. 
-With the standard unigram negative sampling distribution, degree cancels out entirely on the expected graph.
-With other engative sampling exponents, degree reappears only on the context side, as necessarily affecting the direction, rather than as length. 
-This tells us that on the expected graph any norm--degree pattern must come from the training process, not from the objective (Fig.~\ref{fig:problem}(d)).
-The norm--degree patterns we see in practice <find and cite more such instance> are on sampled graphs, whose edges put degree back into the target, so there the same conclusion still needs the optimum for each graph.
+% End of general introduction
 
+
+\section{Model and methods}
+\label{sec:methods}
+
+% ===== PLAN 2 preamble: the balanced split ("Two lines in Methods") =====
+% CONTEXT: originally followed Part 1 (now under PLAN 3.1 in Results); `why that's the case'
+% refers back to Part 1's last sentence.
 %Part 2
 %Being able to tackle such questions have an implementational hurdle.
 Let's understand why that's the case. 
@@ -143,24 +169,95 @@ note that the implementations still can capture their objective, which could be 
 They can disagree mainly in how much degree information they keep and where they put it. 
 Which is what we are interested in.
 
+Training parameters and implementation details of different algorithms of the same embedding method can still affect the W matrix because they can get to the product matrix and the embedding vectors in different ways.
+Gensim and Pytorch are two popular implementations of Node2vec. 
+However, Pytorch sets W=C so that the model fits W WT ~ M, this has no gauge freedom to fix. 
+Some of M can't be representated this way, since this product can never have negative eigenvalues this way. For most graphs this matters little, but it matters for (near) bipartite graphs.
+
+% --- Methods detail: negative-sampling exponent (relates to PLAN 3.1) ---
+Gensim, has a variable, nsexponent that determines how frequently nodes are sampled for negative samples. 
+Setting it to 1 means nodes are sampled for negative context exactly proportional to their structural frequency in the random walks. 
+Whereas 0 sets all nodes to be sampled equally, disregarding their frequency in walks. 
+Gensim defaults to 0.75 middle ground as it softens the dominance of hubs (while still maintaining its behaviour) while elevating lower frequency nodes 
+
+% (relates to PLAN 2.4; `all this' refers to the implementation paragraphs above)
+Even after all this, fixing training hyperparameters give a consistent experimental setup, but each graph can still produce a distribution of node2vec embeddings across runs~\cite{hacker2022surprising}. 
+So we would need to distinguish variation caused by network structure from variation caused by training to confirm our theoretical findings. 
+
+\section{Results}
+\label{sec:results}
+
+% ===== PLAN 2. Explaining Fig. 1(d): trained vectors = the optimal vectors + a part added by training =====
+% (list kept together; items map to PLAN 1.4 (0.), 6 (0.5.), 2.1 (1.), 4.2 (2.), 2 preamble (3.))
+Why does training land somewhere other than the optimum, and how does that put degree into norms?
+WHAT IS THE MECHANISM of this curve????? What are our guiding hypotheses?
+0. Is the deviation from theory present even when there's no degree information?
+0.5. Is this u shaped curve in bERT based transformers, spectral embeddings, etc?
+1. If germane to SGNS, is the mismatch skipgram itself or gensim? 
+2. What does training do on the way to the optimum?
+3. How does X split into W and C?
+
+(can we inject something into to find out about it?
+Is there a super hub that has context of all infos in window =1, whereas it gets that quicker from other)
+
+% ===== PLAN 3. The same decomposition on graphs whose optimum has structure, then degree =====
+% --- PLAN 3.1 Optimum with several directions but flat in degree: expected block-model graphs ---
+% CONTEXT: Part 1 originally followed the Levy/Qiu paragraphs now in PLAN 1.5; `the answer' answers
+% `how does degree information exist in W? The norms, angles, a mixture of both?' Its spectral
+% sentences fit no plan point; its last two sentences also speak to PLAN 1.4 and 3.2.
+%Part 1
+We show that the theory says the answer depends on the embedding operator. 
+Using DCSBM, we derive the exact geometry of several things.
+For spectral embeddings of the normalized adjacency matrix and for the raw probabiooities that two nodes co-occur on a random walk, the geometry separates exactly: within a community, degree sets the vector's length and community alone sets its direction. 
+For the target that SGNS optimizes, the separation fails. 
+With the standard unigram negative sampling distribution, degree cancels out entirely on the expected graph.
+With other engative sampling exponents, degree reappears only on the context side, as necessarily affecting the direction, rather than as length. 
+This tells us that on the expected graph any norm--degree pattern must come from the training process, not from the objective (Fig.~\ref{fig:problem}(d)).
+The norm--degree patterns we see in practice <find and cite more such instance> are on sampled graphs, whose edges put degree back into the target, so there the same conclusion still needs the optimum for each graph.
+
+% --- PLAN 3.2 Optimum that depends on degree: sampled graphs ---
+% TODO (needed to extend the claim to sampled graphs): compute the rank-d optimum X* of the exact loss on the sampled graph and compare its balanced norms with the trained ones, as Fig. 1(d) does for the expected graph. At window 1 every non-edge has optimal score -infinity, so use a window at least the graph's diameter (every pair co-occurs) or the weighted low-rank optimum (endpoint step of the Plan below).
+
+\section{Discussion}
+\label{sec:discussion}
+
+% ===== UNSORTED (moved to the end 2026-11-30): paragraphs that fit no point of PLAN.md yet, original order =====
+% (its \subsection headings print under Discussion for now)
+% Should we introduce networks and then embeddings, and then justify why we are having one representation move to another? 
+
+% What is network geometry and embeddings
+\subsection{Network Geometry Intro}% Intro to what we do
+
+Network Geometry is an approach that abstracts the complex system from nodes and edges of a network into a geometric space. There are many algorithms that embed networks successfully into a latent space. %cite node2vec, a higher order version of embedding, Boguna and Kriukov and Serrano's hyperbolioc method of embedding,network geometry paper,  spectral embedding, etc.
+Embeddings offer richer representation and can easily integrate information of nodes/edges/system as we get them. 
+Scalable ML tools exist to handle them and for tasks like node/link prediction, classification, clustering, data compression~\cite{hamilton2017representation}.
+However, these come at the cost of being less interpretable. 
+%We don't want to give up the predictive performance, efficiency and scalability; can we say more about interpretability?
+
+Multiple embedding algorithms exist to assign a vector to each node. 
+The network doesn't tell us what the norm of a vector or the angle between two vectors should be. 
+We must choose what the vectors are meant to represent, and in effect which algorithms do the conversion. 
+We could ask vectors to represent the network's raw connection strengths, connections after correcting for how well connected their endpoints are, how frequently two nodes appear together in random walks, how much more often they appear together than expected under a null model, or all of them at the same time. 
+The embedding algorithms that convert the network into matrices are constructed to represent the required changes but as advances in machine learning go, the ability of being able to extract many such useful information from the embeddings and use them to tackle many downstream problems have raced ahead of our understanding of what the algorithm is doing to the network information while it's converting the network into a matrix (a bunch of vectors).
+
+One aspect of interpretability is where a known latent property ends up in the geometry (in norms, in directions, or nowhere). Hyperbolic embeddings explicitly construct norms and angles to have degree and community information <cite BOguna serrano et al work>.
+We focus on random-walk-based embedding methods such as Node2Vec, which consistently outperform other algorithms on tasks we care about, including classification, community detection, and link prediction~\cite{kojaku2024network, dehghan2022evaluating}.
+Random-walk-based methods sample paths through a network and train a predictive model on the resulting node sequences~\cite{perozzi2014deepwalk,grover2016node2vec}.
+
+% CONTEXT: the next line was the last line of the Schnabel/Schakel paragraph (now PLAN 1.2).
+(Can we link a phase transition point in something like network density, or BA graph exponent, or giant component formation to the peak of the norm degree curve??!?!)
+
+\subsection{Scattered Points needing a home}% Intro to what we do
+
 Interpreting a norm requires understanding the embedding operator, the negative sampling distribution, the factorization gauge, the training exposure, etc (inexhaustive list)
 
 Update this: Right now the paper experimentally isolates exposure and context to see how that affects the curve we observe. Shows that we can bend the U shape using these factors. But that doesn't confirm that our theory is right. Nor does it get into the implementation theory of how these factors shape the norm info. 
 
-
-
 Can we divide information into the matrices and how they are expressed geometrically in a more controllable and interpretable way?
-
 
 Can this extend to specifying which information goes to which parts of a vector for instance to the norms, angles, etc?
 
 
-
-
-\section{Model and methods}
-\label{sec:methods}
-
-*\subsection{The Plan} %Will delete later, only for placeholder and reference
 \begin{itemize}
     \item To understand generally how network info gets into geometry of embedding, we need to look at M given proof that SGNS factorizes almost exactly. You can go bottom up, how does degree show up in embedding? You can also ask what network info resides in the norms?
     
@@ -201,29 +298,6 @@ Can this extend to specifying which information goes to which parts of a vector 
     Best candidate is 
 
 \end{itemize}
-
-Training parameters and implementation details of different algorithms of the same embedding method can still affect the W matrix because they can get to the product matrix and the embedding vectors in different ways.
-Gensim and Pytorch are two popular implementations of Node2vec. 
-However, Pytorch sets W=C so that the model fits W WT ~ M, this has no gauge freedom to fix. 
-Some of M can't be representated this way, since this product can never have negative eigenvalues this way. For most graphs this matters little, but it matters for (near) bipartite graphs.
-
-Gensim, has a variable, nsexponent that determines how frequently nodes are sampled for negative samples. 
-Setting it to 1 means nodes are sampled for negative context exactly proportional to their structural frequency in the random walks. 
-Whereas 0 sets all nodes to be sampled equally, disregarding their frequency in walks. 
-Gensim defaults to 0.75 middle ground as it softens the dominance of hubs (while still maintaining its behaviour) while elevating lower frequency nodes 
-
-
-
-Even after all this, fixing training hyperparameters give a consistent experimental setup, but each graph can still produce a distribution of node2vec embeddings across runs~\cite{hacker2022surprising}. 
-So we would need to distinguish variation caused by network structure from variation caused by training to confirm our theoretical findings. 
-
-
-\section{Results}
-\label{sec:results}
-
-
-\section{Discussion}
-\label{sec:discussion}
 
 
 % Add these when there is content for them:

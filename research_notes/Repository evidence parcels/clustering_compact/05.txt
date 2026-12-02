@@ -1,0 +1,280 @@
+CELL 0 exec None 
+I have modified the scripts where each clustering method and embedding method is independently added and can be called specifically based on what we specify. This notebook is to test this and make it ready for easy testing.
+CELL 1 exec None 
+What to change in this code?  
+- Create more runs
+- Parallelise the runs too
+- ~~Save the files in a separate folder experiment_mu_change_N/Run1/~~
+- Create suitable output pipeline
+- Then next experiment: do same for testing different embedding methods against proposed. Same format as above
+CELL 2 exec None 
+Basic structure from ChatGPT
+CELL 3 exec None 
+import logging
+import time
+import pandas as pd
+from concurrent.futures import ProcessPoolExecutor
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import get_scores
+logging.basicConfig(filename='progress.log', level=logging.INFO, format='%(asctime)s - %(message)s')
+
+def process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, params):
+    start_time = time.perf_counter()
+
+    if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+        os.mkdir(f"{path_name}/Run_{run_no}/")
+
+    params['mu'] = mu
+    result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+
+    elapsed_time = time.perf_counter() - start_time
+
+    logging.info(f"Processed run {run_no} for mu={mu} on {device_name}. Elapsed time: {elapsed_time:.2f} seconds")
+
+    return run_no, mu, result_run_mu
+
+def save_accumulated_results(accumulator, pathname):
+    for run_no, mu, result_run_mu in accumulator:
+        df = pd.DataFrame.from_dict(result_run_mu, orient='index')
+        df.reset_index(inplace=True)
+        df.columns = ['mu'] + list(df.columns[1:])
+        df.to_csv(f"{pathname}/Run_{run_no}/mu_{mu:.2f}_change.csv", index=False)
+
+accumulator = []  # List to accumulate results for each run and mu
+
+params = {
+    "N": 1000,
+    "k": 10,
+    "maxk": 100,
+    "minc": 5,
+    "maxc": 100,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+score_keys = ['kmeans', 'optics', 'xmeans', 'belief_prop', 'infomap', 'flatsbm', 'proposed'] # dbscan excluded. Still broke.
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}"
+if not os.path.isdir(path_name):
+    os.mkdir(path_name)
+
+num_cores = 20
+runs = np.arange(1, 11)
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+device_names = [f"cuda:{i}" for i in [1]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+if __name__ == '__main__':
+    with ProcessPoolExecutor(max_workers=num_cores) as executor:
+        futures = []
+
+        for run_no in runs:
+            for mu, device_name in zip(mu_values, cycle(device_names)):
+                future = executor.submit(process_and_save_result, run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params))
+                futures.append(future)
+
+        # Wait for all futures to complete
+        for future in futures:
+            run_no, mu, result_run_mu = future.result()
+            accumulator.append((run_no, mu, result_run_mu))
+
+        save_accumulated_results(accumulator, path_name)
+
+[full stream in extraction]
+ackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/scipy/sparse/_index.py:143: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/scipy/sparse/_index.py:143: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+
+[full stream in extraction]
+1000 nodes and 5064 links...
+  -> One-level codelength: 9.64475349
+
+================================================
+Trial 1/1 starting at 2023-11-18 00:00:30
+================================================
+Two-level compression: 45% 0.1% 0.110186875% 0.0171125011% 
+Partitioned to codelength 0.0729352832 + 5.24383274 = 5.316768028 in 31 modules.
+Super-level compression: 0.112184478% to codelength 5.310803439 in 23 top modules.
+
+Recursive sub-structure compression: 4.86545541% 0.00653463333% 0% 
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+
+=======================================================
+  Infomap v2.7.1 starts at 2023-11-18 00:02:12
+  -> Input network: 
+  -> No file output!
+=======================================================
+  OpenMP 201511 detected with 20 threads...
+  -> Ordinary network input, using the Map Equation for first order network flows
+Calculating global network flow using flow model 'undirected'... 
+  -> Using undirected links.
+  => Sum node flow: 1, sum link flow: 1
+Build internal network with 1000 nodes and 5254 links...
+  -> One-level codelength: 9.558774
+
+================================================
+Trial 1/1 starting at 2023-11-18 00:02:12
+================================================
+Two-level compression: 10% 0.89% 
+Partitioned to codelength 3.75311931 + 4.76719002 = 8.520309336 in 106 modules.
+Super-level compression: to codelength 8.520309336 in 106 top modules.
+
+Recursive sub-structure compression: 0% 
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+
+=======================================================
+  Infomap v2.7.1 starts at 2023-11-18 00:03:06
+  -> Input network: 
+  -> No file output!
+=======================================================
+  OpenMP 201511 detected with 20 threads...
+  -> Ordinary network input, using the Map Equation for first order network flows
+Calculating global network flow using flow model 'undirected'... 
+  -> Using undirected links.
+  => Sum node flow: 1, sum link flow: 1
+Build internal network with 1000 nodes and 5202 links...
+  -> One-level codelength: 9.54956611
+
+================================================
+Trial 1/1 starting at 2023-11-18 00:03:06
+================================================
+Two-level compression: 12% 1.9% 
+Partitioned to codelength 3.41587875 + 4.81034471 = 8.22622346 in 100 modules.
+Super-level compression: to codelength 8.22622346 in 100 top modules.
+
+Recursive sub-structure compression: 0% 
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+
+=======================================================
+  Infomap v2.7.1 starts at 2023-11-18 00:03:22
+  -> Input network: 
+  -> No file output!
+=======================================================
+  OpenMP 201511 detected with 20 threads...
+  -> Ordinary network input, using the Map Equation for first order network flows
+Calculating global network flow using flow model 'undirected'... 
+  -> Using undirected links.
+  => Sum node flow: 1, sum link flow: 1
+Build internal network with 1000 nodes and 5246 links...
+  -> One-level codelength: 9.59360369
+
+================================================
+Trial 1/1 starting at 2023-11-18 00:03:22
+================================================
+Two-level compression: 13% 1.2% 
+Partitioned to codelength 3.583785 + 4.70118493 = 8.284969935 in 100 modules.
+Super-level compression: to codelength 8.284969935 in 100 top modules.
+
+Recursive sub-structure compression: 0% 
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+
+=======================================================
+  Infomap v2.7.1 starts at 2023-11-18 00:05:03
+  -> Input network: 
+  -> No file output!
+=======================================================
+  OpenMP 201511 detected with 20 threads...
+  -> Ordinary network input, using the Map Equation for first order network flows
+Calculating global network flow using flow model 'undirected'... 
+  -> Using undirected links.
+  => Sum node flow: 1, sum link flow: 1
+Build internal network with 1000 nodes and 4904 links...
+  -> One-level codelength: 9.63894911
+
+================================================
+Trial 1/1 starting at 2023-11-18 00:05:03
+================================================
+Two-level compression: 13% 0.79% 
+Partitioned to codelength 3.69308321 + 4.67396619 = 8.367049395 in 105 modules.
+Super-level compression: to codelength 8.367049395 in 105 top modules.
+
+Recursive sub-structure compression: 0% 
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+
+CELL 4 exec 55 
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import os
+import pickle
+
+
+# Save the accumulator data
+with open(f"{path_name}/final_raw_results.pkl", 'wb') as f:
+    pickle.dump(accumulator, f)
+
+# Load the accumulator data
+with open(f"{path_name}/final_raw_results.pkl", 'rb') as f:
+    accumulator = pickle.load(f)
+
+# Extract mu values and unique labels
+mu_values = np.unique([entry[1] for entry in accumulator])
+labels = np.unique([label for _, _, scores in accumulator for label in scores])
+
+# Initialize an empty DataFrame with mu_values as the index
+df_final = pd.DataFrame(index=mu_values)
+
+# Populate the DataFrame with mean and standard deviation for each label
+for label in labels:
+    mean_scores = []
+    std_scores = []
+    for mu in mu_values:
+        # Extract scores for the current mu and label
+        mu_label_scores = [scores[label] for _, mu_value, scores in accumulator if mu_value == mu]
+        # Calculate mean and standard deviation for the current mu and label
+        mean_score = np.mean(mu_label_scores)
+        std_score = np.std(mu_label_scores)
+        mean_scores.append(mean_score)
+        std_scores.append(std_score)
+
+    # Add the mean and standard deviation to the DataFrame
+    df_final[f'{label}_mean'] = mean_scores
+    df_final[f'{label}_std'] = std_scores
+
+# Save the DataFrame to a CSV file
+#df_final.to_csv(f"{path_name}/final_experiment_results_with_error_bars.csv", index_label='mu')
+
+# Plot each column as a separate curve with error bars and fill between errors
+for label in labels:
+    plt.plot(df_final.index, df_final[f'{label}_mean'], '-o', label=label)
+    plt.fill_between(df_final.index,
+                     df_final[f'{label}_mean'] - df_final[f'{label}_std'],
+                     df_final[f'{label}_mean'] + df_final[f'{label}_std'],
+                     alpha=0.3)
+
+# Add labels and a legend
+plt.xlabel('mu')
+plt.ylabel('Score')
+plt.legend(title='Algorithm')
+
+# Save the figure
+plt.savefig(f"{path_name}/experiment_plot.png")
+
+# Show the plot
+plt.show()
+
+<Figure size 640x480 with 1 Axes>
+IMAGE saved

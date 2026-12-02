@@ -1,0 +1,332 @@
+{
+  "checks": {
+    "all_examples": "synthetic mathematical verification, not empirical data",
+    "dc_sbm_exact_identities": [
+      "degree",
+      "volume",
+      "Q orthonormal",
+      "S=QHQ^T",
+      "projector diagonal theta/s",
+      "diagonal-removal bound",
+      "PSD eigenvalue-weighted cosine"
+    ],
+    "gauge_checks": {
+      "balanced_gram_square_equals_MMt": true,
+      "raw_norm_changes": true,
+      "score_invariant_under_GL": true
+    },
+    "generalized_eigenproblem": {
+      "D_Rhat_U_equals_U_Phi": true,
+      "Gamma_is_not_ordinary_Rhat_eigenbasis_residual": 0.7876302384524697
+    },
+    "missing_plus_counterexample": {
+      "cannot_absorb_error_into_block_constant": true,
+      "ratio_of_correct_denominator_to_printed_product": [
+        2.0,
+        2.189207115002721
+      ]
+    },
+    "mixing_and_exposure_controls": {
+      "changing_c_changes_q_and_KL": [
+        {
+          "KL": [
+            0.9808292530117262,
+            0.8369882167858357,
+            0.8369882167858357,
+            0.9808292530117262
+          ],
+          "center_share": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "noise": [
+            0.125,
+            0.375,
+            0.375,
+            0.125
+          ]
+        },
+        {
+          "KL": [
+            1.0986122886681098,
+            0.7520386983881371,
+            0.7520386983881371,
+            1.0986122886681098
+          ],
+          "center_share": [
+            0.16666666666666666,
+            0.3333333333333333,
+            0.3333333333333333,
+            0.16666666666666666
+          ],
+          "noise": [
+            0.16666666666666666,
+            0.3333333333333333,
+            0.3333333333333333,
+            0.16666666666666666
+          ]
+        }
+      ],
+      "fixed_c_mixing_preserves_q_and_contracts_KL": true
+    },
+    "ordered_and_symmetric_scores": {
+      "corrected_symmetric_ratio": "2*gab*vol*za/(k*(ka*kb**alpha*tj**(alpha - 1) + ka**alpha*kb*ti**(alpha - 1)))",
+      "ordered_all_alpha": [
+        {
+          "alpha": 0.0,
+          "balanced_center_within_block_error": 4.440892098500626e-16,
+          "rank": 2
+        },
+        {
+          "alpha": 0.75,
+          "balanced_center_within_block_error": 4.440892098500626e-16,
+          "rank": 2
+        },
+        {
+          "alpha": 1.0,
+          "balanced_center_within_block_error": 6.661338147750939e-16,
+          "rank": 2
+        },
+        {
+          "alpha": 1.4,
+          "balanced_center_within_block_error": 4.440892098500626e-16,
+          "rank": 2
+        }
+      ]
+    },
+    "population_vs_realization_counterexample": {
+      "auxiliary_smoothed_model": "0.9*T + 0.1*1*pi^T (explicit teleportation regularization, not original experiment)",
+      "exact_optimal_balanced_norms_smoothed": [
+        2.3362980007540477,
+        2.149217672251192,
+        2.1492176722511918,
+        2.336298000754047
+      ],
+      "model": "K=1, theta_i=1, B=1/2, n=4; Bernoulli loopless realization is path4",
+      "probability_of_this_labeled_realization": "1/64",
+      "proxy_KL": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "realized_KL": [
+        1.0986122886681098,
+        0.7520386983881371,
+        0.7520386983881371,
+        1.0986122886681098
+      ],
+      "realized_degrees": [
+        1.0,
+        2.0,
+        2.0,
+        1.0
+      ],
+      "unsmoothed_optimum": "log(6/(k*d_i*d_j)) on edges, -infinity otherwise"
+    },
+    "retention_and_response_counterexample": {
+      "active_cutoff_p_over_t": "sqrt(5)/2 + 3/2",
+      "active_exposure_elasticity": "sqrt(u)/(2*sqrt(u) + 2)",
+      "correct_retention": "min(1, sqrt(t/p)+t/p)",
+      "cutoff_decimal": 2.618033988749895,
+      "degree_slopes": {
+        "before_cutoff": 0.6,
+        "just_after_cutoff": -0.09098300562505257,
+        "p_over_t_100": 0.05454545454545454
+      },
+      "elasticity_increases_toward_half": true,
+      "elasticity_just_after_cutoff": 0.30901699437494745,
+      "synthetic_response": "F(log m,K)=log m+0.4 K; K=C-log d; p proportional d",
+      "turning_points": "local maximum at p/t=(3+sqrt5)/2, local minimum at p/t=16; not a single inverted-U"
+    },
+    "same_exposure_same_KL_different_balanced_norm": {
+      "balanced_norms": [
+        2.74697745582757,
+        2.7796237139710858,
+        2.7138585524107754,
+        2.708783114738253,
+        2.773592364609504,
+        2.759129790677275,
+        2.733846166523773,
+        2.7742109264677253,
+        2.6978862612764294,
+        2.7038769589219505,
+        2.7796237139710867,
+        2.788183111684535
+      ],
+      "center_and_negative_distribution": "uniform 1/12",
+      "construction": "audit-created connected cubic graph; fixed edge list from NetworkX 3.6.1 frucht_graph, no runtime NetworkX dependency",
+      "degree": 3,
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          10,
+          11
+        ]
+      ],
+      "eigenproblem_max_abs_residual": 1.4210854715202004e-14,
+      "every_row_KL_decimal": 1.037513976201862,
+      "every_row_KL_exact": "-3*log(10)/40 + 37*log(37/10)/40",
+      "norm_spread": 0.09029685040810564,
+      "scope": "constructive numerical counterexample for exact score geometry, not interval-certified proof and not the manuscript experiment",
+      "score_exact": "log(1/50)*J + log(37)*A",
+      "score_reconstruction_max_abs_residual": 3.552713678800501e-14,
+      "svd_eigen_norm_max_disagreement": 2.220446049250313e-15,
+      "transition": "0.9*A/3 + 0.1*J/12; explicit audit teleportation",
+      "verification_tolerance": 1e-10
+    },
+    "sgns_scalar": {
+      "first_derivative": "(a - b*exp(x))/(exp(x) + 1)",
+      "optimum": "log(a/b), for a,b>0",
+      "second_derivative": "(-a - b)*exp(x)/(exp(x) + 1)**2"
+    },
+    "stability_numerical_examples": 1000,
+    "support_and_ray_counterexamples": {
+      "full_rank_B_does_not_prevent_window_rank_collapse": true,
+      "minimal_factor_with_zero_row": [
+        [
+          1.0
+        ],
+        [
+          0.0
+        ]
+      ],
+      "one_lag_F": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "one_lag_score": "diagonal -infinity; off diagonal log(2/k)",
+      "two_lag_equal_window_F": [
+        [
+          0.5,
+          0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    "tied_psd_counterexample": {
+      "model": "K=1, q=pi, k=5",
+      "negative_diagonal_prevents_UUt": true,
+      "tied_global_optimum": "U=0, proved by Jensen and mean dot product >=0",
+      "unconstrained_symmetric_score_eigenvalues": [
+        -4.828313737302301,
+        -8.846856904705472e-17,
+        2.0716330709848858e-17
+      ]
+    },
+    "walk_identities": {
+      "J_factorization_and_symmetry": true,
+      "exact_lags_checked": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "exact_window_weights": [
+        "1/2",
+        "1/3",
+        "1/6"
+      ],
+      "raw_ray_numerical_error": 2.7755575615628914e-16
+    },
+    "zero_KL_nonzero_balanced_norm": {
+      "K_i": 0,
+      "exact_balanced_norm": 1.2686362411795196,
+      "k": 5,
+      "reason": "constant score intercept -log k"
+    }
+  },
+  "config": {
+    "seed": 20261027,
+    "tolerance": 1e-10
+  },
+  "dependencies": {
+    "numpy": "2.4.1",
+    "python": "3.12.12",
+    "sympy": "1.14.0"
+  },
+  "input": {
+    "manuscript": "paper/current/main.tex",
+    "sha256": "33f572ee0f0ee52d4f5be7bfd8b1e463db089a67926d3472ecaa5d233e13b3a7"
+  },
+  "status": "all assertions passed"
+}

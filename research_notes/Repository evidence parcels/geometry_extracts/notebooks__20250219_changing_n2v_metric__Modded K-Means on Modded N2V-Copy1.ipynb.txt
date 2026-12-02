@@ -1,0 +1,1388 @@
+notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb
+
+===== CELL 0 markdown exec=None =====
+We have obtained the embeddings for 10,000 node networks of params in this folder:
+
+===== CELL 1 code exec=1 =====
+k=10 # k = {5,10,50}
+mu = 1.0
+run_no = 10
+
+base = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{k}_3.0_minc50/Run_{run_no}/" 
+
+net_filename = f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.npz"  # A = sp.load_npz(net_path)
+comm_filename = f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.csv" # pd.read_csv()
+emb_filename = f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.pkl" # embeddings_dict
+
+===== CELL 2 markdown exec=None =====
+For instance, we load it to see the embeddings as:
+
+===== CELL 3 code exec=None =====
+import pickle
+with open(base+emb_filename, 'rb') as f:  # open a text file
+    emb_dict = pickle.load(f) # deserialize using load()
+emb_dict.keys()
+
+===== CELL 4 code exec=3 =====
+ 
+--- OUTPUT 0 execute_result ---
+text/plain: array([[-0.06219701,  0.10015465, -0.06533641, ..., -0.2133792 ,
+        -0.16545935, -0.17680812],
+       [-0.15481877, -0.09115948, -0.17780215, ..., -0.14705142,
+         0.00225418, -0.1054949 ],
+       [ 0.00107339,  0.04907135,  0.16593556, ..., -0.12782909,
+         0.01087687, -0.06600967],
+       ...,
+       [-0.141539  ,  0.12365845, -0.08003245, ..., -0.19850385,
+        -0.23848101, -0.27898535],
+       [-0.06004683,  0.08118922, -0.04444258, ..., -0.10840211,
+        -0.1578515 , -0.01655221],
+       [-0.07547558,  0.22041799, -0.14688215, ..., -0.23490654,
+        -0.06236698, -0.12205753]], dtype=float32)
+
+===== CELL 5 markdown exec=None =====
+Now we want to take these embeddings, and run k-means clustering with different metrics on them to see which combination comes out on top.
+N2V ... K-Means \
+Euc ... Dot? \
+Euc ... Euc? \
+Dot ... Dot? \
+I have a strong feeling this is bound to change based on the dimensionality of the embedding vectors, so I will test the cases with embedding dimensions = 8,16,32,128 also. But we're getting ahead of ourselves now.
+
+
+===== CELL 6 markdown exec=None =====
+# The modified K-Means algorithm:
+
+===== CELL 7 code exec=4 =====
+# Define a function that calculates element-centric similarity:
+def calc_esim(y, ypred):
+
+    ylab, y = np.unique(y, return_inverse=True)
+    ypredlab, ypred = np.unique(ypred, return_inverse=True)
+    
+    Ka, Kb = len(ylab), len(ypredlab)
+    K = np.maximum(Ka, Kb)
+    N = len(y)
+    
+    UA = sparse.csr_matrix((np.ones_like(y), (np.arange(y.size), y)), shape=(N,K))
+    UB = sparse.csr_matrix((np.ones_like(ypred), (np.arange(ypred.size), ypred)), shape=(N, K))    
+    
+    nA = np.array(UA.sum(axis=0)).reshape(-1)
+    nB = np.array(UB.sum(axis=0)).reshape(-1)
+
+# nAB[i][j] is read as the number of elements that belong to ith ground truth label and jth predicrted label.
+# nAB[1][0] = 1 For ground truth label with index 1 and predicted label 0 we have 1 element. i.e. 0000|1| vs 1110|0|
+
+    nAB = (UA.T @ UB).toarray()
+    nAB_rand = np.outer(nA, nB) / N
+    
+# assuming that each element has an equal probability of being assigned to any label,
+# and the expected counts are calculated based on label frequencies.
+
+
+    # Calc element-centric similarity
+    Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    Q = 1 / np.maximum(Q, 1)
+    S = np.sum(np.multiply(Q, (nAB**2))) / N
+    
+    # Calc the expected element-centric similarity for random partitions
+    #Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    #Q = 1 / np.maximum(Q, 1)
+    Srand = np.sum(np.multiply(Q, (nAB_rand**2))) / N
+    Scorrected = (S - Srand) / (1 - Srand)
+    return Scorrected
+
+
+===== CELL 8 code exec=5 =====
+import numpy as np
+from scipy.spatial.distance import cdist
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.utils import check_random_state
+from numba import njit
+from sklearn.cluster import KMeans 
+from scipy import sparse
+
+import pandas as pd
+import pickle
+
+
+class CustomKMeans:
+    def __init__(self, n_clusters, metric='euclidean', max_iter=300, tol=1e-4, random_state=None, n_init=20, init='k-means++', batch_size=None):
+        self.n_clusters = n_clusters
+        self.metric = metric
+        self.max_iter = max_iter
+        self.tol = tol
+        self.random_state = random_state
+        self.n_init = n_init
+        self.init = init
+        self.batch_size = batch_size  # Mini-batch size, if any
+
+    def calculate_distances(self, X, centroids):
+        """Optimized distance calculation for the specified metric."""
+        if self.metric == 'euclidean':
+            return cdist(X, centroids, metric='euclidean')
+        elif self.metric == 'manhattan':
+            return cdist(X, centroids, metric='cityblock')
+        elif self.metric == 'cosine':
+            return 1 - cosine_similarity(X, centroids)
+        elif self.metric == 'dot':
+            return -np.dot(X, centroids.T)
+        elif self.metric == 'geodesic':
+            # Calculate geodesic distance as arccos(cosine_similarity) for normalized data
+            cos_sim = cosine_similarity(X, centroids)
+            # Clip values to avoid out-of-domain errors in arccos
+            cos_sim = np.clip(cos_sim, -1.0, 1.0)
+            return np.arccos(cos_sim)
+        else:
+            raise ValueError(f"Unsupported metric: {self.metric}")
+
+    def _initialize_centroids(self, X, rng):
+        """Efficient k-means++ initialization."""
+        centroids = [X[rng.randint(X.shape[0])]]
+        closest_dist_sq = self.calculate_distances(X, np.array(centroids))[:, 0] ** 2
+
+        for _ in range(1, self.n_clusters):
+            probs = closest_dist_sq / closest_dist_sq.sum()
+            cumulative_probs = np.cumsum(probs)
+            r = rng.rand()
+            idx = np.searchsorted(cumulative_probs, r)
+            idx = min(idx, X.shape[0] - 1)
+            new_centroid = X[idx]
+            #new_centroid = X[np.searchsorted(cumulative_probs, r)]
+            centroids.append(new_centroid)
+            new_dist_sq = self.calculate_distances(X, np.array([new_centroid]))[:, 0] ** 2
+            closest_dist_sq = np.minimum(closest_dist_sq, new_dist_sq)
+        
+        return np.array(centroids)
+
+    @staticmethod
+    @njit
+    def _update_centroids(X, labels, n_clusters):
+        """Compute new centroids using JIT compilation for efficiency."""
+        new_centroids = np.zeros((n_clusters, X.shape[1]), dtype=X.dtype)
+        counts = np.zeros(n_clusters, dtype=np.int64)
+        
+        for i in range(X.shape[0]):
+            new_centroids[labels[i]] += X[i]
+            counts[labels[i]] += 1
+        
+        for j in range(n_clusters):
+            if counts[j] > 0:
+                new_centroids[j] /= counts[j]
+        
+        return new_centroids
+
+    def _run_kmeans(self, X, rng):
+        """Run a single instance of K-means clustering with optional mini-batch."""
+        centroids = self._initialize_centroids(X, rng)
+        n_samples = X.shape[0]
+
+        for i in range(self.max_iter):
+            if self.batch_size:
+                batch_indices = rng.choice(n_samples, self.batch_size, replace=False)
+                X_batch = X[batch_indices]
+                distances = self.calculate_distances(X_batch, centroids)
+                labels = np.argmin(distances, axis=1)
+            else:
+                distances = self.calculate_distances(X, centroids)
+                labels = np.argmin(distances, axis=1)
+            
+            new_centroids = self._update_centroids(X, labels, self.n_clusters)
+            
+            # Convergence check based on relative tolerance
+            centroid_shifts = np.linalg.norm(new_centroids - centroids, axis=1)
+            if np.all(centroid_shifts < self.tol * np.linalg.norm(centroids, axis=1)):
+                break
+            
+            centroids = new_centroids
+        
+        # Inertia calculation for this run
+        inertia = np.sum(np.min(distances, axis=1) ** 2)
+        return centroids, labels, inertia
+
+    def fit(self, X):
+        """Run KMeans with multiple initializations to get the best clustering."""
+        best_inertia = np.inf
+        best_centroids = None
+        best_labels = None
+        rng = check_random_state(self.random_state)
+
+        for _ in range(self.n_init):
+            centroids, labels, inertia = self._run_kmeans(X, rng)
+            
+            if inertia < best_inertia:
+                best_inertia = inertia
+                best_centroids = centroids
+                best_labels = labels
+        
+        # Set final results
+        self.centroids_ = best_centroids
+        self.labels_ = best_labels
+        self.inertia_ = best_inertia
+        return self
+
+    def predict(self, X):
+        """Predict the closest cluster each sample in X belongs to."""
+        distances = self.calculate_distances(X, self.centroids_)
+        return np.argmin(distances, axis=1)
+
+
+===== CELL 9 code exec=6 =====
+def clustering_method_values(net, community_table, emb, score_keys):
+    # Normalize the vector of each node to have unit length. This normalization improves clustering.
+    #X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+    #X = emb.copy()
+
+    def method_score(key): 
+        if key == "kmeans++":
+            kmeans = KMeans(n_clusters=len(set(community_table["community_id"])), init='k-means++').fit(emb)
+            return calc_esim(community_table["community_id"], kmeans.labels_)
+
+        elif key.startswith("kmeans_"):  # Parse metric and apply CustomKMeans with modified metrics
+            metric = key.split("_", 1)[1]
+            custom_kmeans = CustomKMeans(n_clusters=len(set(community_table["community_id"])), metric=metric).fit(emb)
+            return calc_esim(community_table["community_id"], custom_kmeans.labels_)
+
+    
+    # Calculate and store scores for each clustering method in score_keys
+    score_dictionary = {}
+    for key in score_keys:
+        score_dictionary[key] = method_score(key)
+
+    return score_dictionary
+
+===== CELL 10 markdown exec=None =====
+Before we parallelize and get results for all the LFR networks of varying mixing rates and varying network densities. We will start with an example of just one network. We load the network, community information, embeddings, and run the modified K-Means using Dot, Euclidean and Cosine similarities on the embedding vectors generated using Node2Vec using Dot, Euclidean and Cosine similarities.
+
+===== CELL 11 code exec=7 =====
+def load_net_and_embedding(net_filename, comm_filename, emb_filename):
+    net = sparse.load_npz(net_filename)
+    community_table = pd.read_csv(comm_filename)
+    
+    with open(emb_filename, 'rb') as f:  # open a text file
+        emb_dict = pickle.load(f) # deserialize using load()
+
+    return net, community_table, emb_dict
+
+===== CELL 12 code exec=9 =====
+N=10000
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+params = {
+    "N": N,
+    "k": 5,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+    }
+
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+
+k=5 # k = {5,10,50}
+mu = 0.1
+run_no = 1
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{k}_3.0_minc50_immutable/Run_{run_no}/" 
+emb_path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{k}_3.0_minc50/Run_{run_no}/"
+
+net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.npz"  # A = sp.load_npz(net_path)
+comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.csv" # pd.read_csv()
+emb_filename = emb_path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.pkl" # embeddings_dict
+
+#"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_0.1_k_50_mincomm_50.npz"
+
+net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+
+===== CELL 13 code exec=10 =====
+score_keys=['kmeans++','kmeans_euclidean','kmeans_dot','kmeans_cosine'] 
+for key in ['cosine']:
+    emb = emb_dict[key]
+    print(clustering_method_values(net, community_table, emb, score_keys))
+--- OUTPUT 0 stream ---
+{'kmeans++': 0.944595641262883, 'kmeans_euclidean': 0.9509154342060161, 'kmeans_dot': 0.8358522593412964, 'kmeans_cosine': 0.9840686954123496}
+
+
+===== CELL 14 markdown exec=None =====
+We go through 20 iterations of Kmeans, and use the best clustering of the them. The Kmeans++ (which is the standard optimized implementation) performs comparable to our Kmeans_euclidean which is our baseline for our modified version especially in the euclidean-euclidean case. When embeddings are generated using other methods, it does falter a bit. This is exciting news! Which means there could be more to uncover!
+
+===== CELL 15 markdown exec=None =====
+# Parallelization to get clustering
+
+===== CELL 16 code exec=None =====
+import os
+import numpy as np
+import pandas as pd
+import time
+import torch
+from tqdm import tqdm
+
+# Assuming these functions are defined elsewhere:
+# from your_module import load_net_and_embedding, clustering_method_values
+
+# Parameters
+N = 10000
+K = 10
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+params_template = {
+    "N": N,
+    "k": K,
+    "maxk": int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+}
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+score_keys = ['kmeans++', 'kmeans_euclidean', 'kmeans_dot', 'kmeans_cosine']
+
+# Output directory – one file per embedding type
+output_dir = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{K}_3.0_minc50/"
+os.makedirs(output_dir, exist_ok=True)
+
+# Function to process a single run and mu value
+def process_run(run_no, mu):
+    # Build file paths based on run and mu
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50_immutable/Run_{run_no}/"
+    emb_path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv"
+    emb_filename = emb_path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl"
+    
+    # Load network, community table, and the embedding dictionary
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    
+    # For each embedding in the dictionary, run clustering and prepare a result string
+    results = []
+    for emb_key, emb in emb_dict.items():
+        result = clustering_method_values(net, community_table, emb, score_keys)
+        result_values = [result[key] for key in score_keys]
+        # Format: run_no,mu,score1,score2,...
+        result_str = f"{run_no},{mu}," + ",".join(map(str, result_values))
+        results.append((emb_key, result_str))
+        print(f"Completed Run {run_no} with Mu {mu} for embedding '{emb_key}'")
+    return results
+
+# Function to process all run/mu combinations sequentially with tqdm and immediate file writing
+def process_all_combinations_sequential():
+    # Generate all combinations of run numbers and mu values (modify as needed)
+
+    runs_mu_combinations = [(run_no, mu) for run_no in range(1, 11) for mu in mu_values]
+    total_combinations = len(runs_mu_combinations)
+    start_time = time.time()
+    
+    # Process each combination sequentially with a tqdm progress bar
+    for run_no, mu in tqdm(runs_mu_combinations, total=total_combinations, desc="Processing combinations"):
+        run_results = process_run(run_no, mu)
+        for emb_key, result_str in run_results:
+            output_file = os.path.join(output_dir, f"n2v_{emb_key}_kmeans_clustering.txt")
+            # Write header if file doesn't exist
+            if not os.path.exists(output_file):
+                with open(output_file, "w") as f:
+                    header = "run_no,mu," + ",".join(score_keys) + "\n"
+                    f.write(header)
+            # Append result line and flush immediately
+            with open(output_file, "a") as f:
+                f.write(result_str + "\n")
+    
+    total_elapsed_time = time.time() - start_time
+    print(f"All combinations processed sequentially. Total elapsed time: {total_elapsed_time:.2f} seconds.")
+
+if __name__ == "__main__":
+    process_all_combinations_sequential()
+
+--- OUTPUT 0 stream ---
+Processing combinations:   0%|▎                                                             | 1/200 [00:40<2:14:41, 40.61s/it]
+--- OUTPUT 1 stream ---
+Completed Run 1 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 2 stream ---
+Processing combinations:   1%|▌                                                             | 2/200 [01:27<2:25:23, 44.06s/it]
+--- OUTPUT 3 stream ---
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 4 stream ---
+Processing combinations:   2%|▉                                                             | 3/200 [02:18<2:35:44, 47.43s/it]
+--- OUTPUT 5 stream ---
+Completed Run 1 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 6 stream ---
+Processing combinations:   2%|█▏                                                            | 4/200 [03:07<2:36:52, 48.02s/it]
+--- OUTPUT 7 stream ---
+Completed Run 1 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 8 stream ---
+Processing combinations:   2%|█▌                                                            | 5/200 [03:34<2:11:04, 40.33s/it]
+--- OUTPUT 9 stream ---
+Completed Run 1 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 10 stream ---
+Processing combinations:   3%|█▊                                                            | 6/200 [03:58<1:52:56, 34.93s/it]
+--- OUTPUT 11 stream ---
+Completed Run 1 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 12 stream ---
+Processing combinations:   4%|██▏                                                           | 7/200 [04:20<1:38:51, 30.73s/it]
+--- OUTPUT 13 stream ---
+Completed Run 1 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 14 stream ---
+Processing combinations:   4%|██▍                                                           | 8/200 [04:54<1:41:09, 31.61s/it]
+--- OUTPUT 15 stream ---
+Completed Run 1 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 16 stream ---
+Processing combinations:   4%|██▊                                                           | 9/200 [05:46<2:01:19, 38.11s/it]
+--- OUTPUT 17 stream ---
+Completed Run 1 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 18 stream ---
+Processing combinations:   5%|███                                                          | 10/200 [06:37<2:12:59, 42.00s/it]
+--- OUTPUT 19 stream ---
+Completed Run 1 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 20 stream ---
+Processing combinations:   6%|███▎                                                         | 11/200 [07:25<2:18:09, 43.86s/it]
+--- OUTPUT 21 stream ---
+Completed Run 1 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 22 stream ---
+Processing combinations:   6%|███▋                                                         | 12/200 [08:11<2:19:46, 44.61s/it]
+--- OUTPUT 23 stream ---
+Completed Run 1 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 24 stream ---
+Processing combinations:   6%|███▉                                                         | 13/200 [09:06<2:28:12, 47.55s/it]
+--- OUTPUT 25 stream ---
+Completed Run 1 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 26 stream ---
+Processing combinations:   7%|████▎                                                        | 14/200 [10:06<2:39:59, 51.61s/it]
+--- OUTPUT 27 stream ---
+Completed Run 1 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 28 stream ---
+Processing combinations:   8%|████▌                                                        | 15/200 [10:56<2:37:27, 51.07s/it]
+--- OUTPUT 29 stream ---
+Completed Run 1 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 30 stream ---
+Processing combinations:   8%|████▉                                                        | 16/200 [11:49<2:38:22, 51.65s/it]
+--- OUTPUT 31 stream ---
+Completed Run 1 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 32 stream ---
+Processing combinations:   8%|█████▏                                                       | 17/200 [12:40<2:36:15, 51.23s/it]
+--- OUTPUT 33 stream ---
+Completed Run 1 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 34 stream ---
+Processing combinations:   9%|█████▍                                                       | 18/200 [13:25<2:30:22, 49.57s/it]
+--- OUTPUT 35 stream ---
+Completed Run 1 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 36 stream ---
+Processing combinations:  10%|█████▊                                                       | 19/200 [14:16<2:30:30, 49.89s/it]
+--- OUTPUT 37 stream ---
+Completed Run 1 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 38 stream ---
+Processing combinations:  10%|██████                                                       | 20/200 [15:07<2:30:23, 50.13s/it]
+--- OUTPUT 39 stream ---
+Completed Run 1 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 40 stream ---
+Processing combinations:  10%|██████▍                                                      | 21/200 [15:48<2:21:17, 47.36s/it]
+--- OUTPUT 41 stream ---
+Completed Run 2 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 42 stream ---
+Processing combinations:  11%|██████▋                                                      | 22/200 [16:36<2:21:34, 47.72s/it]
+--- OUTPUT 43 stream ---
+Completed Run 2 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 44 stream ---
+Processing combinations:  12%|███████                                                      | 23/200 [17:25<2:21:29, 47.96s/it]
+--- OUTPUT 45 stream ---
+Completed Run 2 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 46 stream ---
+Processing combinations:  12%|███████▎                                                     | 24/200 [18:12<2:20:12, 47.80s/it]
+--- OUTPUT 47 stream ---
+Completed Run 2 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 48 stream ---
+Processing combinations:  12%|███████▋                                                     | 25/200 [18:47<2:08:09, 43.94s/it]
+--- OUTPUT 49 stream ---
+Completed Run 2 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 50 stream ---
+Processing combinations:  13%|███████▉                                                     | 26/200 [19:11<1:50:09, 37.99s/it]
+--- OUTPUT 51 stream ---
+Completed Run 2 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 52 stream ---
+Processing combinations:  14%|████████▏                                                    | 27/200 [19:37<1:39:11, 34.40s/it]
+--- OUTPUT 53 stream ---
+Completed Run 2 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 54 stream ---
+Processing combinations:  14%|████████▌                                                    | 28/200 [20:17<1:42:56, 35.91s/it]
+--- OUTPUT 55 stream ---
+Completed Run 2 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 56 stream ---
+Processing combinations:  14%|████████▊                                                    | 29/200 [21:12<1:58:55, 41.73s/it]
+--- OUTPUT 57 stream ---
+Completed Run 2 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 58 stream ---
+Processing combinations:  15%|█████████▏                                                   | 30/200 [22:08<2:10:06, 45.92s/it]
+--- OUTPUT 59 stream ---
+Completed Run 2 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 60 stream ---
+Processing combinations:  16%|█████████▍                                                   | 31/200 [23:02<2:16:39, 48.52s/it]
+--- OUTPUT 61 stream ---
+Completed Run 2 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 62 stream ---
+Processing combinations:  16%|█████████▊                                                   | 32/200 [23:51<2:15:45, 48.49s/it]
+--- OUTPUT 63 stream ---
+Completed Run 2 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 64 stream ---
+Processing combinations:  16%|██████████                                                   | 33/200 [24:37<2:13:36, 48.00s/it]
+--- OUTPUT 65 stream ---
+Completed Run 2 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 66 stream ---
+Processing combinations:  17%|██████████▎                                                  | 34/200 [25:28<2:14:46, 48.72s/it]
+--- OUTPUT 67 stream ---
+Completed Run 2 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 68 stream ---
+Processing combinations:  18%|██████████▋                                                  | 35/200 [26:19<2:15:40, 49.34s/it]
+--- OUTPUT 69 stream ---
+Completed Run 2 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 70 stream ---
+Processing combinations:  18%|██████████▉                                                  | 36/200 [27:11<2:17:06, 50.16s/it]
+--- OUTPUT 71 stream ---
+Completed Run 2 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 72 stream ---
+Processing combinations:  18%|███████████▎                                                 | 37/200 [28:01<2:16:19, 50.18s/it]
+--- OUTPUT 73 stream ---
+Completed Run 2 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 74 stream ---
+Processing combinations:  19%|███████████▌                                                 | 38/200 [28:52<2:15:57, 50.36s/it]
+--- OUTPUT 75 stream ---
+Completed Run 2 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 76 stream ---
+Processing combinations:  20%|███████████▉                                                 | 39/200 [29:42<2:14:52, 50.27s/it]
+--- OUTPUT 77 stream ---
+Completed Run 2 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 78 stream ---
+Processing combinations:  20%|████████████▏                                                | 40/200 [30:36<2:16:58, 51.36s/it]
+--- OUTPUT 79 stream ---
+Completed Run 2 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 80 stream ---
+Processing combinations:  20%|████████████▌                                                | 41/200 [31:22<2:12:29, 50.00s/it]
+--- OUTPUT 81 stream ---
+Completed Run 3 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 82 stream ---
+Processing combinations:  21%|████████████▊                                                | 42/200 [32:09<2:08:57, 48.97s/it]
+--- OUTPUT 83 stream ---
+Completed Run 3 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 84 stream ---
+Processing combinations:  22%|█████████████                                                | 43/200 [32:50<2:02:11, 46.70s/it]
+--- OUTPUT 85 stream ---
+Completed Run 3 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 86 stream ---
+Processing combinations:  22%|█████████████▍                                               | 44/200 [33:34<1:58:54, 45.74s/it]
+--- OUTPUT 87 stream ---
+Completed Run 3 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 88 stream ---
+Processing combinations:  22%|█████████████▋                                               | 45/200 [34:07<1:48:12, 41.89s/it]
+--- OUTPUT 89 stream ---
+Completed Run 3 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 90 stream ---
+Processing combinations:  23%|██████████████                                               | 46/200 [34:29<1:32:31, 36.05s/it]
+--- OUTPUT 91 stream ---
+Completed Run 3 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 92 stream ---
+Processing combinations:  24%|██████████████▎                                              | 47/200 [34:58<1:26:23, 33.88s/it]
+--- OUTPUT 93 stream ---
+Completed Run 3 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 94 stream ---
+Processing combinations:  24%|██████████████▋                                              | 48/200 [35:33<1:26:19, 34.07s/it]
+--- OUTPUT 95 stream ---
+Completed Run 3 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 96 stream ---
+Processing combinations:  24%|██████████████▉                                              | 49/200 [36:23<1:37:47, 38.86s/it]
+--- OUTPUT 97 stream ---
+Completed Run 3 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 98 stream ---
+Processing combinations:  25%|███████████████▎                                             | 50/200 [37:18<1:49:39, 43.86s/it]
+--- OUTPUT 99 stream ---
+Completed Run 3 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 100 stream ---
+Processing combinations:  26%|███████████████▌                                             | 51/200 [38:15<1:58:20, 47.66s/it]
+--- OUTPUT 101 stream ---
+Completed Run 3 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 102 stream ---
+Processing combinations:  26%|███████████████▊                                             | 52/200 [39:07<2:00:44, 48.95s/it]
+--- OUTPUT 103 stream ---
+Completed Run 3 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 104 stream ---
+Processing combinations:  26%|████████████████▏                                            | 53/200 [39:57<2:01:12, 49.47s/it]
+--- OUTPUT 105 stream ---
+Completed Run 3 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 106 stream ---
+Processing combinations:  27%|████████████████▍                                            | 54/200 [40:52<2:04:08, 51.02s/it]
+--- OUTPUT 107 stream ---
+Completed Run 3 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 108 stream ---
+Processing combinations:  28%|████████████████▊                                            | 55/200 [41:43<2:03:27, 51.09s/it]
+--- OUTPUT 109 stream ---
+Completed Run 3 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 110 stream ---
+Processing combinations:  28%|█████████████████                                            | 56/200 [42:35<2:03:13, 51.34s/it]
+--- OUTPUT 111 stream ---
+Completed Run 3 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 112 stream ---
+Processing combinations:  28%|█████████████████▍                                           | 57/200 [43:23<2:00:01, 50.36s/it]
+--- OUTPUT 113 stream ---
+Completed Run 3 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 114 stream ---
+Processing combinations:  29%|█████████████████▋                                           | 58/200 [44:18<2:02:10, 51.62s/it]
+--- OUTPUT 115 stream ---
+Completed Run 3 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 116 stream ---
+Processing combinations:  30%|█████████████████▉                                           | 59/200 [45:15<2:05:11, 53.27s/it]
+--- OUTPUT 117 stream ---
+Completed Run 3 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 118 stream ---
+Processing combinations:  30%|██████████████████▎                                          | 60/200 [46:09<2:05:06, 53.62s/it]
+--- OUTPUT 119 stream ---
+Completed Run 3 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 120 stream ---
+Processing combinations:  30%|██████████████████▌                                          | 61/200 [46:46<1:52:30, 48.56s/it]
+--- OUTPUT 121 stream ---
+Completed Run 4 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 122 stream ---
+Processing combinations:  31%|██████████████████▉                                          | 62/200 [47:29<1:48:07, 47.01s/it]
+--- OUTPUT 123 stream ---
+Completed Run 4 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 124 stream ---
+Processing combinations:  32%|███████████████████▏                                         | 63/200 [48:08<1:41:30, 44.46s/it]
+--- OUTPUT 125 stream ---
+Completed Run 4 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 126 stream ---
+Processing combinations:  32%|███████████████████▌                                         | 64/200 [48:58<1:44:30, 46.11s/it]
+--- OUTPUT 127 stream ---
+Completed Run 4 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 128 stream ---
+Processing combinations:  32%|███████████████████▊                                         | 65/200 [49:30<1:33:59, 41.77s/it]
+--- OUTPUT 129 stream ---
+Completed Run 4 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 130 stream ---
+Processing combinations:  33%|████████████████████▏                                        | 66/200 [49:50<1:19:15, 35.49s/it]
+--- OUTPUT 131 stream ---
+Completed Run 4 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 132 stream ---
+Processing combinations:  34%|████████████████████▍                                        | 67/200 [50:18<1:13:16, 33.06s/it]
+--- OUTPUT 133 stream ---
+Completed Run 4 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 134 stream ---
+Processing combinations:  34%|████████████████████▋                                        | 68/200 [50:49<1:11:36, 32.55s/it]
+--- OUTPUT 135 stream ---
+Completed Run 4 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 136 stream ---
+Processing combinations:  34%|█████████████████████                                        | 69/200 [51:39<1:22:16, 37.68s/it]
+--- OUTPUT 137 stream ---
+Completed Run 4 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 138 stream ---
+Processing combinations:  35%|█████████████████████▎                                       | 70/200 [52:39<1:36:08, 44.37s/it]
+--- OUTPUT 139 stream ---
+Completed Run 4 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 140 stream ---
+Processing combinations:  36%|█████████████████████▋                                       | 71/200 [53:31<1:40:33, 46.77s/it]
+--- OUTPUT 141 stream ---
+Completed Run 4 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 142 stream ---
+Processing combinations:  36%|█████████████████████▉                                       | 72/200 [54:21<1:41:40, 47.66s/it]
+--- OUTPUT 143 stream ---
+Completed Run 4 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 144 stream ---
+Processing combinations:  36%|██████████████████████▎                                      | 73/200 [55:09<1:41:09, 47.79s/it]
+--- OUTPUT 145 stream ---
+Completed Run 4 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 146 stream ---
+Processing combinations:  37%|██████████████████████▌                                      | 74/200 [56:06<1:45:58, 50.47s/it]
+--- OUTPUT 147 stream ---
+Completed Run 4 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 148 stream ---
+Processing combinations:  38%|██████████████████████▉                                      | 75/200 [57:03<1:49:29, 52.56s/it]
+--- OUTPUT 149 stream ---
+Completed Run 4 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 150 stream ---
+Processing combinations:  38%|███████████████████████▏                                     | 76/200 [57:56<1:48:37, 52.56s/it]
+--- OUTPUT 151 stream ---
+Completed Run 4 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 152 stream ---
+Processing combinations:  38%|███████████████████████▍                                     | 77/200 [58:50<1:48:56, 53.14s/it]
+--- OUTPUT 153 stream ---
+Completed Run 4 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 154 stream ---
+Processing combinations:  39%|███████████████████████▊                                     | 78/200 [59:38<1:44:55, 51.60s/it]
+--- OUTPUT 155 stream ---
+Completed Run 4 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 156 stream ---
+Processing combinations:  40%|███████████████████████▎                                   | 79/200 [1:00:30<1:44:24, 51.77s/it]
+--- OUTPUT 157 stream ---
+Completed Run 4 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 158 stream ---
+Processing combinations:  40%|███████████████████████▌                                   | 80/200 [1:01:28<1:46:58, 53.49s/it]
+--- OUTPUT 159 stream ---
+Completed Run 4 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 160 stream ---
+Processing combinations:  40%|███████████████████████▉                                   | 81/200 [1:02:15<1:42:15, 51.56s/it]
+--- OUTPUT 161 stream ---
+Completed Run 5 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 162 stream ---
+Processing combinations:  41%|████████████████████████▏                                  | 82/200 [1:03:00<1:37:30, 49.58s/it]
+--- OUTPUT 163 stream ---
+Completed Run 5 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 164 stream ---
+Processing combinations:  42%|████████████████████████▍                                  | 83/200 [1:03:57<1:41:21, 51.98s/it]
+--- OUTPUT 165 stream ---
+Completed Run 5 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 166 stream ---
+Processing combinations:  42%|████████████████████████▊                                  | 84/200 [1:04:38<1:33:45, 48.50s/it]
+--- OUTPUT 167 stream ---
+Completed Run 5 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 168 stream ---
+Processing combinations:  42%|█████████████████████████                                  | 85/200 [1:05:14<1:25:40, 44.70s/it]
+--- OUTPUT 169 stream ---
+Completed Run 5 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 170 stream ---
+Processing combinations:  43%|█████████████████████████▎                                 | 86/200 [1:05:45<1:17:06, 40.58s/it]
+--- OUTPUT 171 stream ---
+Completed Run 5 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 172 stream ---
+Processing combinations:  44%|█████████████████████████▋                                 | 87/200 [1:06:10<1:07:56, 36.07s/it]
+--- OUTPUT 173 stream ---
+Completed Run 5 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 174 stream ---
+Processing combinations:  44%|█████████████████████████▉                                 | 88/200 [1:06:47<1:07:52, 36.37s/it]
+--- OUTPUT 175 stream ---
+Completed Run 5 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 176 stream ---
+Processing combinations:  44%|██████████████████████████▎                                | 89/200 [1:07:38<1:15:06, 40.60s/it]
+--- OUTPUT 177 stream ---
+Completed Run 5 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 178 stream ---
+Processing combinations:  45%|██████████████████████████▌                                | 90/200 [1:08:37<1:24:54, 46.32s/it]
+--- OUTPUT 179 stream ---
+Completed Run 5 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 180 stream ---
+Processing combinations:  46%|██████████████████████████▊                                | 91/200 [1:09:29<1:27:04, 47.93s/it]
+--- OUTPUT 181 stream ---
+Completed Run 5 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 182 stream ---
+Processing combinations:  46%|███████████████████████████▏                               | 92/200 [1:10:21<1:28:29, 49.16s/it]
+--- OUTPUT 183 stream ---
+Completed Run 5 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 184 stream ---
+Processing combinations:  46%|███████████████████████████▍                               | 93/200 [1:11:15<1:30:25, 50.70s/it]
+--- OUTPUT 185 stream ---
+Completed Run 5 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 186 stream ---
+Processing combinations:  47%|███████████████████████████▋                               | 94/200 [1:12:05<1:29:01, 50.39s/it]
+--- OUTPUT 187 stream ---
+Completed Run 5 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 188 stream ---
+Processing combinations:  48%|████████████████████████████                               | 95/200 [1:12:54<1:27:19, 49.90s/it]
+--- OUTPUT 189 stream ---
+Completed Run 5 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 190 stream ---
+Processing combinations:  48%|████████████████████████████▎                              | 96/200 [1:13:43<1:26:14, 49.75s/it]
+--- OUTPUT 191 stream ---
+Completed Run 5 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 192 stream ---
+Processing combinations:  48%|████████████████████████████▌                              | 97/200 [1:14:34<1:26:07, 50.17s/it]
+--- OUTPUT 193 stream ---
+Completed Run 5 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 194 stream ---
+Processing combinations:  49%|████████████████████████████▉                              | 98/200 [1:15:29<1:27:37, 51.54s/it]
+--- OUTPUT 195 stream ---
+Completed Run 5 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 196 stream ---
+Processing combinations:  50%|█████████████████████████████▏                             | 99/200 [1:16:19<1:26:03, 51.13s/it]
+--- OUTPUT 197 stream ---
+Completed Run 5 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 198 stream ---
+Processing combinations:  50%|█████████████████████████████                             | 100/200 [1:17:17<1:28:18, 52.98s/it]
+--- OUTPUT 199 stream ---
+Completed Run 5 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 200 stream ---
+Processing combinations:  50%|█████████████████████████████▎                            | 101/200 [1:17:52<1:18:45, 47.73s/it]
+--- OUTPUT 201 stream ---
+Completed Run 6 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 202 stream ---
+Processing combinations:  51%|█████████████████████████████▌                            | 102/200 [1:18:38<1:17:06, 47.21s/it]
+--- OUTPUT 203 stream ---
+Completed Run 6 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 204 stream ---
+Processing combinations:  52%|█████████████████████████████▊                            | 103/200 [1:19:19<1:13:13, 45.29s/it]
+--- OUTPUT 205 stream ---
+Completed Run 6 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 206 stream ---
+Processing combinations:  52%|██████████████████████████████▏                           | 104/200 [1:20:09<1:14:52, 46.79s/it]
+--- OUTPUT 207 stream ---
+Completed Run 6 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 208 stream ---
+Processing combinations:  52%|██████████████████████████████▍                           | 105/200 [1:20:37<1:05:12, 41.18s/it]
+--- OUTPUT 209 stream ---
+Completed Run 6 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 210 stream ---
+Processing combinations:  53%|███████████████████████████████▊                            | 106/200 [1:21:03<57:16, 36.55s/it]
+--- OUTPUT 211 stream ---
+Completed Run 6 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 212 stream ---
+Processing combinations:  54%|████████████████████████████████                            | 107/200 [1:21:27<50:54, 32.84s/it]
+--- OUTPUT 213 stream ---
+Completed Run 6 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 214 stream ---
+Processing combinations:  54%|████████████████████████████████▍                           | 108/200 [1:21:55<48:00, 31.31s/it]
+--- OUTPUT 215 stream ---
+Completed Run 6 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 216 stream ---
+Processing combinations:  55%|████████████████████████████████▋                           | 109/200 [1:22:46<56:20, 37.15s/it]
+--- OUTPUT 217 stream ---
+Completed Run 6 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 218 stream ---
+Processing combinations:  55%|███████████████████████████████▉                          | 110/200 [1:23:44<1:05:20, 43.56s/it]
+--- OUTPUT 219 stream ---
+Completed Run 6 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 220 stream ---
+Processing combinations:  56%|████████████████████████████████▏                         | 111/200 [1:24:39<1:09:43, 47.01s/it]
+--- OUTPUT 221 stream ---
+Completed Run 6 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 222 stream ---
+Processing combinations:  56%|████████████████████████████████▍                         | 112/200 [1:25:32<1:11:20, 48.64s/it]
+--- OUTPUT 223 stream ---
+Completed Run 6 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 224 stream ---
+Processing combinations:  56%|████████████████████████████████▊                         | 113/200 [1:26:25<1:12:40, 50.12s/it]
+--- OUTPUT 225 stream ---
+Completed Run 6 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 226 stream ---
+Processing combinations:  57%|█████████████████████████████████                         | 114/200 [1:27:18<1:12:53, 50.86s/it]
+--- OUTPUT 227 stream ---
+Completed Run 6 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 228 stream ---
+Processing combinations:  57%|█████████████████████████████████▎                        | 115/200 [1:28:11<1:12:51, 51.43s/it]
+--- OUTPUT 229 stream ---
+Completed Run 6 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 230 stream ---
+Processing combinations:  58%|█████████████████████████████████▋                        | 116/200 [1:29:07<1:14:09, 52.97s/it]
+--- OUTPUT 231 stream ---
+Completed Run 6 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 232 stream ---
+Processing combinations:  58%|█████████████████████████████████▉                        | 117/200 [1:29:56<1:11:24, 51.62s/it]
+--- OUTPUT 233 stream ---
+Completed Run 6 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 234 stream ---
+Processing combinations:  59%|██████████████████████████████████▏                       | 118/200 [1:30:53<1:12:43, 53.21s/it]
+--- OUTPUT 235 stream ---
+Completed Run 6 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 236 stream ---
+Processing combinations:  60%|██████████████████████████████████▌                       | 119/200 [1:31:43<1:10:42, 52.38s/it]
+--- OUTPUT 237 stream ---
+Completed Run 6 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 238 stream ---
+Processing combinations:  60%|██████████████████████████████████▊                       | 120/200 [1:32:31<1:08:13, 51.16s/it]
+--- OUTPUT 239 stream ---
+Completed Run 6 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 240 stream ---
+Processing combinations:  60%|███████████████████████████████████                       | 121/200 [1:33:06<1:00:50, 46.21s/it]
+--- OUTPUT 241 stream ---
+Completed Run 7 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 242 stream ---
+Processing combinations:  61%|████████████████████████████████████▌                       | 122/200 [1:33:49<58:43, 45.18s/it]
+--- OUTPUT 243 stream ---
+Completed Run 7 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 244 stream ---
+Processing combinations:  62%|████████████████████████████████████▉                       | 123/200 [1:34:36<58:38, 45.70s/it]
+--- OUTPUT 245 stream ---
+Completed Run 7 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 246 stream ---
+Processing combinations:  62%|█████████████████████████████████████▏                      | 124/200 [1:35:25<59:04, 46.64s/it]
+--- OUTPUT 247 stream ---
+Completed Run 7 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 248 stream ---
+Processing combinations:  62%|█████████████████████████████████████▌                      | 125/200 [1:36:02<54:54, 43.93s/it]
+--- OUTPUT 249 stream ---
+Completed Run 7 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 250 stream ---
+Processing combinations:  63%|█████████████████████████████████████▊                      | 126/200 [1:36:24<45:53, 37.21s/it]
+--- OUTPUT 251 stream ---
+Completed Run 7 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 252 stream ---
+Processing combinations:  64%|██████████████████████████████████████                      | 127/200 [1:36:49<40:47, 33.53s/it]
+--- OUTPUT 253 stream ---
+Completed Run 7 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 254 stream ---
+Processing combinations:  64%|██████████████████████████████████████▍                     | 128/200 [1:37:21<39:54, 33.25s/it]
+--- OUTPUT 255 stream ---
+Completed Run 7 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 256 stream ---
+Processing combinations:  64%|██████████████████████████████████████▋                     | 129/200 [1:38:09<44:24, 37.53s/it]
+--- OUTPUT 257 stream ---
+Completed Run 7 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 258 stream ---
+Processing combinations:  65%|███████████████████████████████████████                     | 130/200 [1:39:11<52:28, 44.98s/it]
+--- OUTPUT 259 stream ---
+Completed Run 7 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 260 stream ---
+Processing combinations:  66%|███████████████████████████████████████▎                    | 131/200 [1:40:08<55:51, 48.57s/it]
+--- OUTPUT 261 stream ---
+Completed Run 7 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 262 stream ---
+Processing combinations:  66%|███████████████████████████████████████▌                    | 132/200 [1:41:02<56:59, 50.28s/it]
+--- OUTPUT 263 stream ---
+Completed Run 7 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 264 stream ---
+Processing combinations:  66%|███████████████████████████████████████▉                    | 133/200 [1:41:53<56:24, 50.51s/it]
+--- OUTPUT 265 stream ---
+Completed Run 7 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 266 stream ---
+Processing combinations:  67%|████████████████████████████████████████▏                   | 134/200 [1:42:41<54:30, 49.55s/it]
+--- OUTPUT 267 stream ---
+Completed Run 7 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 268 stream ---
+Processing combinations:  68%|████████████████████████████████████████▌                   | 135/200 [1:43:34<54:48, 50.60s/it]
+--- OUTPUT 269 stream ---
+Completed Run 7 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 270 stream ---
+Processing combinations:  68%|████████████████████████████████████████▊                   | 136/200 [1:44:21<53:02, 49.73s/it]
+--- OUTPUT 271 stream ---
+Completed Run 7 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 272 stream ---
+Processing combinations:  68%|█████████████████████████████████████████                   | 137/200 [1:45:10<51:50, 49.37s/it]
+--- OUTPUT 273 stream ---
+Completed Run 7 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 274 stream ---
+Processing combinations:  69%|█████████████████████████████████████████▍                  | 138/200 [1:46:03<52:00, 50.33s/it]
+--- OUTPUT 275 stream ---
+Completed Run 7 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 276 stream ---
+Processing combinations:  70%|█████████████████████████████████████████▋                  | 139/200 [1:46:52<50:50, 50.00s/it]
+--- OUTPUT 277 stream ---
+Completed Run 7 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 278 stream ---
+Processing combinations:  70%|██████████████████████████████████████████                  | 140/200 [1:47:43<50:22, 50.37s/it]
+--- OUTPUT 279 stream ---
+Completed Run 7 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 280 stream ---
+Processing combinations:  70%|██████████████████████████████████████████▎                 | 141/200 [1:48:29<48:12, 49.02s/it]
+--- OUTPUT 281 stream ---
+Completed Run 8 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 282 stream ---
+Processing combinations:  71%|██████████████████████████████████████████▌                 | 142/200 [1:49:20<48:03, 49.72s/it]
+--- OUTPUT 283 stream ---
+Completed Run 8 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 284 stream ---
+Processing combinations:  72%|██████████████████████████████████████████▉                 | 143/200 [1:50:13<48:06, 50.63s/it]
+--- OUTPUT 285 stream ---
+Completed Run 8 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 286 stream ---
+Processing combinations:  72%|███████████████████████████████████████████▏                | 144/200 [1:51:07<48:18, 51.76s/it]
+--- OUTPUT 287 stream ---
+Completed Run 8 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 288 stream ---
+Processing combinations:  72%|███████████████████████████████████████████▌                | 145/200 [1:51:48<44:30, 48.55s/it]
+--- OUTPUT 289 stream ---
+Completed Run 8 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 290 stream ---
+Processing combinations:  73%|███████████████████████████████████████████▊                | 146/200 [1:52:29<41:37, 46.24s/it]
+--- OUTPUT 291 stream ---
+Completed Run 8 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 292 stream ---
+Processing combinations:  74%|████████████████████████████████████████████                | 147/200 [1:53:03<37:26, 42.40s/it]
+--- OUTPUT 293 stream ---
+Completed Run 8 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 294 stream ---
+Processing combinations:  74%|████████████████████████████████████████████▍               | 148/200 [1:53:31<33:00, 38.09s/it]
+--- OUTPUT 295 stream ---
+Completed Run 8 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 296 stream ---
+Processing combinations:  74%|████████████████████████████████████████████▋               | 149/200 [1:54:17<34:26, 40.52s/it]
+--- OUTPUT 297 stream ---
+Completed Run 8 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 298 stream ---
+Processing combinations:  75%|█████████████████████████████████████████████               | 150/200 [1:55:19<39:09, 46.99s/it]
+--- OUTPUT 299 stream ---
+Completed Run 8 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 300 stream ---
+Processing combinations:  76%|█████████████████████████████████████████████▎              | 151/200 [1:56:15<40:30, 49.61s/it]
+--- OUTPUT 301 stream ---
+Completed Run 8 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 302 stream ---
+Processing combinations:  76%|█████████████████████████████████████████████▌              | 152/200 [1:57:06<40:07, 50.15s/it]
+--- OUTPUT 303 stream ---
+Completed Run 8 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 304 stream ---
+Processing combinations:  76%|█████████████████████████████████████████████▉              | 153/200 [1:58:03<40:52, 52.18s/it]
+--- OUTPUT 305 stream ---
+Completed Run 8 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 306 stream ---
+Processing combinations:  77%|██████████████████████████████████████████████▏             | 154/200 [1:58:56<40:10, 52.41s/it]
+--- OUTPUT 307 stream ---
+Completed Run 8 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 308 stream ---
+Processing combinations:  78%|██████████████████████████████████████████████▌             | 155/200 [1:59:49<39:24, 52.55s/it]
+--- OUTPUT 309 stream ---
+Completed Run 8 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 310 stream ---
+Processing combinations:  78%|██████████████████████████████████████████████▊             | 156/200 [2:00:40<38:18, 52.23s/it]
+--- OUTPUT 311 stream ---
+Completed Run 8 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 312 stream ---
+Processing combinations:  78%|███████████████████████████████████████████████             | 157/200 [2:01:27<36:17, 50.65s/it]
+--- OUTPUT 313 stream ---
+Completed Run 8 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 314 stream ---
+Processing combinations:  79%|███████████████████████████████████████████████▍            | 158/200 [2:02:21<36:04, 51.54s/it]
+--- OUTPUT 315 stream ---
+Completed Run 8 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 316 stream ---
+Processing combinations:  80%|███████████████████████████████████████████████▋            | 159/200 [2:03:08<34:17, 50.19s/it]
+--- OUTPUT 317 stream ---
+Completed Run 8 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 318 stream ---
+Processing combinations:  80%|████████████████████████████████████████████████            | 160/200 [2:04:01<34:01, 51.05s/it]
+--- OUTPUT 319 stream ---
+Completed Run 8 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 320 stream ---
+Processing combinations:  80%|████████████████████████████████████████████████▎           | 161/200 [2:04:41<31:05, 47.82s/it]
+--- OUTPUT 321 stream ---
+Completed Run 9 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 322 stream ---
+Processing combinations:  81%|████████████████████████████████████████████████▌           | 162/200 [2:05:26<29:37, 46.79s/it]
+--- OUTPUT 323 stream ---
+Completed Run 9 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 324 stream ---
+Processing combinations:  82%|████████████████████████████████████████████████▉           | 163/200 [2:06:22<30:36, 49.63s/it]
+--- OUTPUT 325 stream ---
+Completed Run 9 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 326 stream ---
+Processing combinations:  82%|█████████████████████████████████████████████████▏          | 164/200 [2:07:18<30:52, 51.45s/it]
+--- OUTPUT 327 stream ---
+Completed Run 9 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 328 stream ---
+Processing combinations:  82%|█████████████████████████████████████████████████▌          | 165/200 [2:07:39<24:46, 42.48s/it]
+--- OUTPUT 329 stream ---
+Completed Run 9 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 330 stream ---
+Processing combinations:  83%|█████████████████████████████████████████████████▊          | 166/200 [2:08:18<23:28, 41.44s/it]
+--- OUTPUT 331 stream ---
+Completed Run 9 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 332 stream ---
+Processing combinations:  84%|██████████████████████████████████████████████████          | 167/200 [2:08:41<19:38, 35.70s/it]
+--- OUTPUT 333 stream ---
+Completed Run 9 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 334 stream ---
+Processing combinations:  84%|██████████████████████████████████████████████████▍         | 168/200 [2:09:16<18:57, 35.56s/it]
+--- OUTPUT 335 stream ---
+Completed Run 9 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 336 stream ---
+Processing combinations:  84%|██████████████████████████████████████████████████▋         | 169/200 [2:10:05<20:30, 39.68s/it]
+--- OUTPUT 337 stream ---
+Completed Run 9 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 338 stream ---
+Processing combinations:  85%|███████████████████████████████████████████████████         | 170/200 [2:11:08<23:22, 46.74s/it]
+--- OUTPUT 339 stream ---
+Completed Run 9 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 340 stream ---
+Processing combinations:  86%|███████████████████████████████████████████████████▎        | 171/200 [2:12:00<23:15, 48.14s/it]
+--- OUTPUT 341 stream ---
+Completed Run 9 with Mu 0.55 for embedding 'cosine'
+
+--- OUTPUT 342 stream ---
+Processing combinations:  86%|███████████████████████████████████████████████████▌        | 172/200 [2:12:50<22:48, 48.86s/it]
+--- OUTPUT 343 stream ---
+Completed Run 9 with Mu 0.6 for embedding 'cosine'
+
+--- OUTPUT 344 stream ---
+Processing combinations:  86%|███████████████████████████████████████████████████▉        | 173/200 [2:13:37<21:45, 48.35s/it]
+--- OUTPUT 345 stream ---
+Completed Run 9 with Mu 0.65 for embedding 'cosine'
+
+--- OUTPUT 346 stream ---
+Processing combinations:  87%|████████████████████████████████████████████████████▏       | 174/200 [2:14:30<21:28, 49.56s/it]
+--- OUTPUT 347 stream ---
+Completed Run 9 with Mu 0.7 for embedding 'cosine'
+
+--- OUTPUT 348 stream ---
+Processing combinations:  88%|████████████████████████████████████████████████████▌       | 175/200 [2:15:18<20:30, 49.23s/it]
+--- OUTPUT 349 stream ---
+Completed Run 9 with Mu 0.75 for embedding 'cosine'
+
+--- OUTPUT 350 stream ---
+Processing combinations:  88%|████████████████████████████████████████████████████▊       | 176/200 [2:16:07<19:39, 49.15s/it]
+--- OUTPUT 351 stream ---
+Completed Run 9 with Mu 0.8 for embedding 'cosine'
+
+--- OUTPUT 352 stream ---
+Processing combinations:  88%|█████████████████████████████████████████████████████       | 177/200 [2:16:56<18:45, 48.95s/it]
+--- OUTPUT 353 stream ---
+Completed Run 9 with Mu 0.85 for embedding 'cosine'
+
+--- OUTPUT 354 stream ---
+Processing combinations:  89%|█████████████████████████████████████████████████████▍      | 178/200 [2:17:44<17:50, 48.66s/it]
+--- OUTPUT 355 stream ---
+Completed Run 9 with Mu 0.9 for embedding 'cosine'
+
+--- OUTPUT 356 stream ---
+Processing combinations:  90%|█████████████████████████████████████████████████████▋      | 179/200 [2:18:42<18:01, 51.49s/it]
+--- OUTPUT 357 stream ---
+Completed Run 9 with Mu 0.95 for embedding 'cosine'
+
+--- OUTPUT 358 stream ---
+Processing combinations:  90%|██████████████████████████████████████████████████████      | 180/200 [2:19:33<17:05, 51.27s/it]
+--- OUTPUT 359 stream ---
+Completed Run 9 with Mu 1.0 for embedding 'cosine'
+
+--- OUTPUT 360 stream ---
+Processing combinations:  90%|██████████████████████████████████████████████████████▎     | 181/200 [2:20:09<14:47, 46.70s/it]
+--- OUTPUT 361 stream ---
+Completed Run 10 with Mu 0.05 for embedding 'cosine'
+
+--- OUTPUT 362 stream ---
+Processing combinations:  91%|██████████████████████████████████████████████████████▌     | 182/200 [2:20:45<13:07, 43.77s/it]
+--- OUTPUT 363 stream ---
+Completed Run 10 with Mu 0.1 for embedding 'cosine'
+
+--- OUTPUT 364 stream ---
+Processing combinations:  92%|██████████████████████████████████████████████████████▉     | 183/200 [2:21:37<13:05, 46.18s/it]
+--- OUTPUT 365 stream ---
+Completed Run 10 with Mu 0.15 for embedding 'cosine'
+
+--- OUTPUT 366 stream ---
+Processing combinations:  92%|███████████████████████████████████████████████████████▏    | 184/200 [2:22:21<12:09, 45.57s/it]
+--- OUTPUT 367 stream ---
+Completed Run 10 with Mu 0.2 for embedding 'cosine'
+
+--- OUTPUT 368 stream ---
+Processing combinations:  92%|███████████████████████████████████████████████████████▌    | 185/200 [2:22:53<10:18, 41.23s/it]
+--- OUTPUT 369 stream ---
+Completed Run 10 with Mu 0.25 for embedding 'cosine'
+
+--- OUTPUT 370 stream ---
+Processing combinations:  93%|███████████████████████████████████████████████████████▊    | 186/200 [2:23:20<08:39, 37.09s/it]
+--- OUTPUT 371 stream ---
+Completed Run 10 with Mu 0.3 for embedding 'cosine'
+
+--- OUTPUT 372 stream ---
+Processing combinations:  94%|████████████████████████████████████████████████████████    | 187/200 [2:23:55<07:53, 36.39s/it]
+--- OUTPUT 373 stream ---
+Completed Run 10 with Mu 0.35 for embedding 'cosine'
+
+--- OUTPUT 374 stream ---
+Processing combinations:  94%|████████████████████████████████████████████████████████▍   | 188/200 [2:24:22<06:43, 33.67s/it]
+--- OUTPUT 375 stream ---
+Completed Run 10 with Mu 0.4 for embedding 'cosine'
+
+--- OUTPUT 376 stream ---
+Processing combinations:  94%|████████████████████████████████████████████████████████▋   | 189/200 [2:25:12<07:05, 38.66s/it]
+--- OUTPUT 377 stream ---
+Completed Run 10 with Mu 0.45 for embedding 'cosine'
+
+--- OUTPUT 378 stream ---
+Processing combinations:  95%|█████████████████████████████████████████████████████████   | 190/200 [2:26:14<07:36, 45.65s/it]
+--- OUTPUT 379 stream ---
+Completed Run 10 with Mu 0.5 for embedding 'cosine'
+
+--- OUTPUT 380 stream ---
+Processing combinations:  96%|█████████████████████████████████████████████████████████▎  | 191/200 [2:27:10<07:16, 48.54s/it]
+--- OUTPUT 381 stream ---
+Completed Run 10 with Mu 0.55 for embedding 'cosine'
+
+
+===== CELL 17 code exec=85 =====
+
+--- OUTPUT 0 execute_result ---
+text/plain: array([0.8 , 0.85, 0.9 , 0.95, 1.  ])
+
+===== CELL 18 code exec=79 =====
+# Instead of using ProcessPoolExecutor, run the function directly:
+
+import time
+start = time.time()
+results = process_run(1, 0.1)
+print("Direct call results:", results)
+print(time.time()-start)
+--- OUTPUT 0 stream ---
+Completed Run 1 with Mu 0.1 for embedding 'dot'
+Completed Run 1 with Mu 0.1 for embedding 'euclidean'
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+Direct call results: [('dot', '1,0.1,0.930774835825718,0.9078791558988919,0.8109024487542578,0.8850640546357088'), ('euclidean', '1,0.1,1.0,1.0,0.47745189633168655,1.0'), ('cosine', '1,0.1,0.9577367930235333,0.9694957803036819,0.7632839896711154,1.0')]
+72.08514332771301
+
+
+===== CELL 19 code exec=None =====

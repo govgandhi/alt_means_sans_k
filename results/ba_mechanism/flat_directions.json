@@ -1,0 +1,38 @@
+{
+ "reproduces_fig1_run": true,
+ "0.025": {
+  "parallel_median_range": [
+   1.3068011119708227,
+   1.3112017200977135
+  ],
+  "orthogonal_median_range": [
+   0.9353323996708222,
+   1.40876945954096
+  ],
+  "total_median_range": [
+   1.6070997565780702,
+   1.9204526210109019
+  ],
+  "a_pass": true,
+  "b_pass": true,
+  "share_of_norm2_in_orthogonal_median": 0.3768805015461332
+ },
+ "0.0125": {
+  "parallel_median_range": [
+   1.304263320780697,
+   1.3076292727022119
+  ],
+  "orthogonal_median_range": [
+   0.20196623888911178,
+   1.5669556715064248
+  ],
+  "total_median_range": [
+   1.3205892221592772,
+   2.0419951463210664
+  ],
+  "a_pass": true,
+  "b_pass": true,
+  "share_of_norm2_in_orthogonal_median": 0.030118239812646518
+ },
+ "pass": true
+}

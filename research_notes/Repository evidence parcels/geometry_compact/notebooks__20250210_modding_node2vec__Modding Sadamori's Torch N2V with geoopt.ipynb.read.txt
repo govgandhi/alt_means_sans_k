@@ -1,0 +1,155 @@
+notebooks/20250210_modding_node2vec/Modding Sadamori's Torch N2V with geoopt.ipynb
+CELL 0 exec=5
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell0
+OUTPUT 0
+The autoreload extension is already loaded. To reload it, use:
+  %reload_ext autoreload
+CELL 1 exec=1
+import node2vecs
+import lfr
+import cProfile
+import networkx as nx
+import numpy as np
+import pandas as pd
+import umap.umap_ as umap
+import matplotlib.pyplot as plt
+import numpy as np
+import geoopt
+from sklearn.metrics.pairwise import cosine_similarity
+CELL 2 exec=2
+import importlib
+importlib.reload(node2vecs)
+PLAIN <module 'node2vecs' from '/nfs/nfs9/home/nobackup/gogandhi/alt_means_sans_k/libs/node2vec/node2vecs/__init__.py'>
+CELL 3 exec=3
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell3
+CELL 4 exec=4
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell4
+PLAIN      node_id  community_id
+0          0             7
+1          1             7
+2          2             6
+3          3             2
+4          4             9
+..       ...           ...
+995      995             8
+996      996             6
+997      997             1
+998      998             6
+999      999             1
+[1000 rows x 2 columns]
+CELL 5 exec=5
+profiler = cProfile.Profile()
+profiler.enable()
+num_walks = 10
+walk_length = 80
+window_size = 10
+embedding_dim = 64
+negative_samples = 5
+num_epochs = 3
+sim_type = "cosine"
+similarity_measures = ["dot","euclidean","cosine"]
+embeddings = {}
+embedding_dim = 64
+for sim in similarity_measures:
+    print(f"Training model using {sim} similarity...")
+    model = node2vecs.TorchNode2Vec(vector_size=embedding_dim, similarity_metric=sim, device = 'cuda:1',num_workers=1)
+    model.fit(A)
+    embeddings[sim] = model.transform()
+profiler.disable()
+OUTPUT 0
+Training model using dot similarity...
+OUTPUT 2
+Training model using euclidean similarity...
+OUTPUT 4
+Training model using cosine similarity...
+CELL 6 exec=6
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell7
+OUTPUT 0
+         22469033 function calls (21840001 primitive calls) in 127.369 seconds
+   Ordered by: standard name
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.000    0.000 820604845.py:10(<module>)
+        1    0.000    0.000    0.000    0.000 820604845.py:11(<module>)
+        1    0.000    0.000    0.000    0.000 820604845.py:26(<module>)
+        1    0.000    0.000    0.000    0.000 820604845.py:27(<module>)
+        1    0.000    0.000    0.000    0.000 820604845.py:28(<module>)
+        1    0.000    0.000  127.375  127.375 820604845.py:30(<module>)
+        1    0.000    0.000    0.000    0.000 820604845.py:42(<module>)
+[7873 repetitive stream lines retained in full extract]
+      314    0.000    0.000    0.000    0.000 {method 'upper' of 'str' objects}
+    38057    0.020    0.000    0.020    0.000 {method 'values' of 'collections.OrderedDict' objects}
+80827/80825    0.022    0.000    0.022    0.000 {method 'values' of 'dict' objects}
+     1481    0.000    0.000    0.000    0.000 {method 'values' of 'mappingproxy' objects}
+       21    0.000    0.000    0.000    0.000 {method 'view' of 'numpy.ndarray' objects}
+     9375    0.512    0.000    0.512    0.000 {method 'view' of 'torch._C.TensorBase' objects}
+      846    0.000    0.000    0.000    0.000 {method 'with_traceback' of 'BaseException' objects}
+        1    0.000    0.000    0.000    0.000 {method 'write' of '_io.FileIO' objects}
+   117740    0.016    0.000    0.016    0.000 {method 'write' of '_io.StringIO' objects}
+        1    0.000    0.000    0.000    0.000 {method 'write' of '_io.TextIOWrapper' objects}
+CELL 7 exec=None
+Moment of truth, does cosine have the norm =1 condition satisfied?
+CELL 8 exec=7
+(embeddings['euclidean'].shape)
+PLAIN (1000, 64)
+CELL 9 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+CELL 10 exec=8
+community_labels_sorted = community_labels.sort_values('node_id')
+community_ids = community_labels_sorted['community_id'].values
+reducer = umap.UMAP(n_components=2, random_state=42)
+fig, axes = plt.subplots(1, len(embeddings), figsize=(5 * len(embeddings), 5))
+if len(embeddings) == 1:
+    axes = [axes]
+for ax, (sim_type, emb) in zip(axes, embeddings.items()):
+    emb_2d = reducer.fit_transform(emb)
+    sc = ax.scatter(emb_2d[:, 0], emb_2d[:, 1], c=community_ids, cmap='viridis', s=10, alpha=0.7)
+    ax.set_title(f"UMAP Projection ({sim_type})")
+    ax.set_xlabel("UMAP 1")
+    ax.set_ylabel("UMAP 2")
+fig.colorbar(sc, ax=axes, label='Community ID')
+plt.tight_layout()
+plt.show()
+OUTPUT 0
+/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/sklearn/utils/deprecation.py:151: FutureWarning: 'force_all_finite' was renamed to 'ensure_all_finite' in 1.6 and will be removed in 1.8.
+  warnings.warn(
+/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/umap/umap_.py:1952: UserWarning: n_jobs value 1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(
+/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/numba/np/ufunc/parallel.py:371: NumbaWarning: The TBB threading layer requires TBB version 2021 update 6 or later i.e., TBB_INTERFACE_VERSION >= 12060. Found TBB_INTERFACE_VERSION = 12050. The TBB threading layer is disabled.
+  warnings.warn(problem)
+/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/sklearn/utils/deprecation.py:151: FutureWarning: 'force_all_finite' was renamed to 'ensure_all_finite' in 1.6 and will be removed in 1.8.
+  warnings.warn(
+/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/sklearn/utils/deprecation.py:151: FutureWarning: 'force_all_finite' was renamed to 'ensure_all_finite' in 1.6 and will be removed in 1.8.
+  warnings.warn(
+/tmp/ipykernel_104604/1705631321.py:27: UserWarning: This figure includes Axes that are not compatible with tight_layout, so results might be incorrect.
+  plt.tight_layout()
+PLAIN <Figure size 1500x500 with 4 Axes>
+IMAGE c10 o1
+CELL 11 exec=8
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell9
+CELL 12 exec=9
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell10
+OUTPUT 0
+Upper Triangle Matrix of Normalized Embedding Losses:
+           dot  euclidean    cosine
+dot        NaN   0.292847  0.185235
+euclidean  NaN        NaN  0.376181
+cosine     NaN        NaN       NaN
+CELL 13 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+OUTPUT 0
+Upper Triangle Matrix of Normalized Embedding Losses:
+           dot    cosine  euclidean
+dot        NaN  0.136078   0.261833
+cosine     NaN       NaN   0.172999
+euclidean  NaN       NaN        NaN
+CELL 14 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+CELL 15 exec=10
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell13
+OUTPUT 0
+Ignore this message if you do not use Glove. Otherwise, install glove python package by 'pip install glove_python_binary' 
+CELL 16 exec=11
+EXACT SOURCE DUPLICATE notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb cell14
+PLAIN 0.10057194109776645
+CELL 17 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

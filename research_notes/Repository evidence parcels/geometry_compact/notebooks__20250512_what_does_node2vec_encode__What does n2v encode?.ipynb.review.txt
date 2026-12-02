@@ -1,0 +1,115 @@
+notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb
+CELL 0 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell0
+CELL 1 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell1
+CELL 2 exec=40
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell2
+OUTPUT 0
+AUC (dot       ): 0.9998
+AUC (cosine    ): 1.0000
+AUC (norm_diff ): 0.8201
+AUC (euc_on_norm): 1.0000
+CELL 3 exec=21
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+OUTPUT 0
+<Figure size 640x480 with 1 Axes>
+IMAGE
+CELL 4 exec=110
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell4
+OUTPUT 1
+<Figure size 800x1200 with 3 Axes>
+IMAGE
+CELL 5 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+CELL 6 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell6
+OUTPUT 0
+/tmp/ipykernel_4175289/3539133199.py:18: DeprecationWarning:
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+/tmp/ipykernel_4175289/3539133199.py:18: DeprecationWarning:
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+/tmp/ipykernel_4175289/3539133199.py:18: DeprecationWarning:
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+OUTPUT 1
+<Figure size 1800x500 with 4 Axes>
+IMAGE
+CELL 7 exec=108
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell7
+OUTPUT 1
+<Figure size 800x1200 with 3 Axes>
+IMAGE
+CELL 8 exec=101
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell8
+OUTPUT 0
+{5:       mu trained_on  eval_metric      mean       std
+ 0    0.1     cosine       cosine  0.999691  0.000046
+ 1    0.1     cosine          dot  0.999691  0.000046
+ 2    0.1     cosine  euc_on_norm  0.999691  0.000046
+ 3    0.1     cosine    norm_diff  0.498187  0.003682
+ 4    0.1        dot       cosine  0.999677  0.000055
+ ..   ...        ...          ...       ...       ...
+ 223  1.0        dot    norm_diff  0.498992  0.005327
+ 224  1.0  euclidean       cosine  0.498946  0.003684
+ 225  1.0  euclidean          dot  0.498946  0.003684
+[long output retained in full extract]
+ 2    0.1     cosine  euc_on_norm  1.000000  0.000000
+ 3    0.1     cosine    norm_diff  0.501030  0.002484
+ 4    0.1        dot       cosine  1.000000  0.000000
+ ..   ...        ...          ...       ...       ...
+ 223  1.0        dot    norm_diff  0.500974  0.002930
+ 224  1.0  euclidean       cosine  0.499290  0.001100
+ 225  1.0  euclidean          dot  0.499289  0.001101
+ 226  1.0  euclidean  euc_on_norm  0.499288  0.001099
+ 227  1.0  euclidean    norm_diff  0.499081  0.000391
+ [228 rows x 5 columns]}
+CELL 9 exec=106
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell9
+OUTPUT 0
+/tmp/ipykernel_4175289/3392199515.py:18: DeprecationWarning:
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+/tmp/ipykernel_4175289/3392199515.py:18: DeprecationWarning:
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+/tmp/ipykernel_4175289/3392199515.py:18: DeprecationWarning:
+DataFrameGroupBy.apply operated on the grouping columns. This behavior is deprecated, and in a future version of pandas the grouping columns will be excluded from the operation. Either pass `include_groups=False` to exclude the groupings or explicitly select the grouping columns after groupby to silence this warning.
+OUTPUT 1
+<Figure size 1800x500 with 4 Axes>
+IMAGE
+CELL 10 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell10
+CELL 11 exec=116
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell11
+OUTPUT 0
+Saved interactive plot to: community_auc_compare.html
+CELL 12 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell12
+CELL 13 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell13
+CELL 14 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell14
+OUTPUT 0
+Mean norm: 1.3751396 Std norm: 0.1641878
+Spearman ρ between dot and cosine: 0.9761 (p=0.00e+00)
+AUC(dot):   0.9998
+AUC(cosine):1.0000
+CELL 15 exec=128
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell15
+OUTPUT 0
+<Figure size 800x400 with 1 Axes>
+IMAGE
+OUTPUT 1
+<Figure size 1500x500 with 3 Axes>
+IMAGE
+CELL 16 exec=138
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell16
+OUTPUT 1
+dfs_norm computed for normalized embeddings: dict_keys([5, 10, 50])
+CELL 17 exec=150
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell17
+ERROR Exception: The (row, col) pair sent is out of range. Use Figure.print_grid to view the subplot grid. 
+CELL 18 exec=151
+EXACT SOURCE DUPLICATE notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb cell18
+OUTPUT 0
+Saved interactive plot to unconstrained_vs_spherical.html
+CELL 19 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

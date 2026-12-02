@@ -1,0 +1,102 @@
+{
+  "counterexample": "K=2 disconnected population blocks; connected realizations within blocks",
+  "first_order_normalization_is_radial": "passed",
+  "max_direction_error": 0.0,
+  "numpy_version": "2.4.1",
+  "parameter_translation": "passed",
+  "raw_rows": [
+    {
+      "community": 0,
+      "direction_error": 0.0,
+      "node": 0,
+      "observed_degree": 1,
+      "proxy_expected_degree": 0.25,
+      "relative_squared_radius_error": 1.7763568394002505e-15,
+      "theta": 0.5
+    },
+    {
+      "community": 0,
+      "direction_error": 0.0,
+      "node": 1,
+      "observed_degree": 3,
+      "proxy_expected_degree": 0.375,
+      "relative_squared_radius_error": 0.9999999999999984,
+      "theta": 0.75
+    },
+    {
+      "community": 0,
+      "direction_error": 0.0,
+      "node": 2,
+      "observed_degree": 2,
+      "proxy_expected_degree": 0.5,
+      "relative_squared_radius_error": 1.5543122344752192e-15,
+      "theta": 1.0
+    },
+    {
+      "community": 0,
+      "direction_error": 0.0,
+      "node": 3,
+      "observed_degree": 3,
+      "proxy_expected_degree": 0.625,
+      "relative_squared_radius_error": 0.2000000000000013,
+      "theta": 1.25
+    },
+    {
+      "community": 0,
+      "direction_error": 0.0,
+      "node": 4,
+      "observed_degree": 1,
+      "proxy_expected_degree": 0.75,
+      "relative_squared_radius_error": 0.6666666666666663,
+      "theta": 1.5
+    },
+    {
+      "community": 1,
+      "direction_error": 0.0,
+      "node": 5,
+      "observed_degree": 1,
+      "proxy_expected_degree": 0.30000000000000004,
+      "relative_squared_radius_error": 1.7763568394002505e-15,
+      "theta": 0.5
+    },
+    {
+      "community": 1,
+      "direction_error": 0.0,
+      "node": 6,
+      "observed_degree": 3,
+      "proxy_expected_degree": 0.45,
+      "relative_squared_radius_error": 0.9999999999999984,
+      "theta": 0.75
+    },
+    {
+      "community": 1,
+      "direction_error": 0.0,
+      "node": 7,
+      "observed_degree": 2,
+      "proxy_expected_degree": 0.6000000000000001,
+      "relative_squared_radius_error": 1.5543122344752192e-15,
+      "theta": 1.0
+    },
+    {
+      "community": 1,
+      "direction_error": 0.0,
+      "node": 8,
+      "observed_degree": 3,
+      "proxy_expected_degree": 0.7499999999999999,
+      "relative_squared_radius_error": 0.2000000000000013,
+      "theta": 1.25
+    },
+    {
+      "community": 1,
+      "direction_error": 0.0,
+      "node": 9,
+      "observed_degree": 1,
+      "proxy_expected_degree": 0.9,
+      "relative_squared_radius_error": 0.6666666666666663,
+      "theta": 1.5
+    }
+  ],
+  "scope": "Deterministic algebra checks and synthetic counterexample only",
+  "symbolic_identities": "passed",
+  "sympy_version": "1.14.0"
+}

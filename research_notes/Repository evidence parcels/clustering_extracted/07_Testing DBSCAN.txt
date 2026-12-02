@@ -1,0 +1,195 @@
+notebooks/20231209_debugging_parallelizaton/Testing DBSCAN.ipynb
+
+=== CELL 0 [code] execution=1 ===
+import sys
+!{sys.executable} -m pip install fast_hdbscan
+OUTPUT 0 stream
+Collecting fast_hdbscan
+  Downloading fast_hdbscan-0.1.3.tar.gz (15 kB)
+  Installing build dependencies ... [?25ldone
+[?25h  Getting requirements to build wheel ... [?25ldone
+[?25h  Preparing metadata (pyproject.toml) ... [?25ldone
+[?25hRequirement already satisfied: numpy>=1.21 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from fast_hdbscan) (1.24.3)
+Requirement already satisfied: numba>=0.56 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from fast_hdbscan) (0.57.1)
+Requirement already satisfied: scikit-learn>=1.1 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from fast_hdbscan) (1.3.1)
+Requirement already satisfied: llvmlite<0.41,>=0.40.0dev0 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from numba>=0.56->fast_hdbscan) (0.40.1)
+Requirement already satisfied: scipy>=1.5.0 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from scikit-learn>=1.1->fast_hdbscan) (1.11.3)
+Requirement already satisfied: joblib>=1.1.1 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from scikit-learn>=1.1->fast_hdbscan) (1.2.0)
+Requirement already satisfied: threadpoolctl>=2.0.0 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages (from scikit-learn>=1.1->fast_hdbscan) (2.2.0)
+Building wheels for collected packages: fast_hdbscan
+  Building wheel for fast_hdbscan (pyproject.toml) ... [?25ldone
+[?25h  Created wheel for fast_hdbscan: filename=fast_hdbscan-0.1.3-py3-none-any.whl size=15269 sha256=82cbbc82426df878a0ce25bf5dcf57d0444544876b2db55891aa0cdb5eeb8462
+  Stored in directory: /nfs/nfs2/home/gogandhi/.cache/pip/wheels/bb/e6/e0/ae91ad36a8d1496382103a64c3086c8e2fb02a3bf7406f933d
+Successfully built fast_hdbscan
+Installing collected packages: fast_hdbscan
+Successfully installed fast_hdbscan-0.1.3
+
+
+=== CELL 1 [code] execution=1 ===
+import fast_hdbscan
+from sklearn.datasets import make_blobs
+
+data, _ = make_blobs(1000)
+
+clusterer = fast_hdbscan.HDBSCAN(min_cluster_size=10)
+cluster_labels = clusterer.fit_predict(data)
+
+import matplotlib.pyplot as plt
+
+# Visualize the clusters
+plt.scatter(data[:, 0], data[:, 1], c=cluster_labels, cmap='viridis', s=10)
+plt.title('HDBSCAN Clustering')
+plt.xlabel('Feature 1')
+plt.ylabel('Feature 2')
+plt.show()
+
+OUTPUT 0 display_data
+IMAGE 07_cell1_out0.png
+text/plain: <Figure size 640x480 with 1 Axes>
+
+=== CELL 2 [code] execution=6 ===
+# But does it work well with our data, or does it still need parameter tuning?
+# Continue in X Means et alia.ipynb (Update: It works fast enough for low dimensions)
+
+=== CELL 3 [code] execution=14 ===
+import sys
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+from scripts.similarity_scores import *
+from scripts.nets_and_embeddings import *
+
+params = {
+    "N": 1000,
+    "k": 50,
+    "maxk": 100,
+    "minc": 5,
+    "maxc": 100,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.6,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+net, community_table, emb = create_and_save_network_and_embedding(params,emb_params,path_name=None, save_file=False)
+
+
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+X = emb.copy()
+
+clusterer = fast_hdbscan.HDBSCAN(min_cluster_size=len(set(community_table["community_id"])))
+dbscan_labels = clusterer.fit_predict(X)
+calc_esim(community_table["community_id"], dbscan_labels)
+OUTPUT 0 execute_result
+text/plain: 0.30325284278874465
+
+=== CELL 4 [code] execution=18 ===
+import infomap
+
+r, c, v = sparse.find(net + net.T)
+im = infomap.Infomap(silent=True)
+for i in range(len(r)):
+    im.add_link(r[i], c[i], 1)
+    
+im.run()
+    
+
+cids = np.zeros(net.shape[0])
+for node in im.tree:
+    if node.is_leaf:
+        cids[node.node_id] = node.module_id
+
+infomap_labels = np.unique(cids, return_inverse=True)[1]
+
+calc_esim(community_table["community_id"], infomap_labels)
+OUTPUT 0 execute_result
+text/plain: 0.0
+
+=== CELL 5 [code] execution=21 ===
+from sklearn.cluster import OPTICS
+optics = OPTICS().fit(X)
+calc_esim(community_table["community_id"], optics.labels_)
+OUTPUT 0 execute_result
+text/plain: 0.43376577991546256
+
+=== CELL 6 [code] execution=22 ===
+import belief_propagation
+
+belief_prop_labels = belief_propagation.detect(net, q=len(set(community_table['community_id'])), init_memberships=community_table["community_id"]) 
+calc_esim(community_table["community_id"], belief_prop_labels)
+
+OUTPUT 0 stream
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/scipy/sparse/_index.py:143: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+
+OUTPUT 1 error
+[0;31m---------------------------------------------------------------------------[0m[0;31mFileNotFoundError[0m                         Traceback (most recent call last)Cell [0;32mIn[22], line 3[0m
+[1;32m      1[0m [38;5;28;01mimport[39;00m [38;5;21;01mbelief_propagation[39;00m
+[0;32m----> 3[0m belief_prop_labels [38;5;241m=[39m [43mbelief_propagation[49m[38;5;241;43m.[39;49m[43mdetect[49m[43m([49m[43mnet[49m[43m,[49m[43m [49m[43mq[49m[38;5;241;43m=[39;49m[38;5;28;43mlen[39;49m[43m([49m[38;5;28;43mset[39;49m[43m([49m[43mcommunity_table[49m[43m[[49m[38;5;124;43m'[39;49m[38;5;124;43mcommunity_id[39;49m[38;5;124;43m'[39;49m[43m][49m[43m)[49m[43m)[49m[43m,[49m[43m [49m[43minit_memberships[49m[38;5;241;43m=[39;49m[43mcommunity_table[49m[43m[[49m[38;5;124;43m"[39;49m[38;5;124;43mcommunity_id[39;49m[38;5;124;43m"[39;49m[43m][49m[43m)[49m 
+[1;32m      4[0m calc_esim(community_table[[38;5;124m"[39m[38;5;124mcommunity_id[39m[38;5;124m"[39m], belief_prop_labels)
+File [0;32m/nfs/nfs9/home/nobackup/gogandhi/alt_means_sans_k/libs/BeliefPropagation/belief_propagation/BP.py:96[0m, in [0;36mdetect[0;34m(A, q, iters, dumping_rate, init_memberships, params_sbm, mute)[0m
+[1;32m     92[0m [38;5;28;01mfor[39;00m _ [38;5;129;01min[39;00m [38;5;28mrange[39m(iters):
+[1;32m     93[0m     os[38;5;241m.[39msystem(
+[1;32m     94[0m         [38;5;124mf[39m[38;5;124m"[39m[38;5;132;01m{[39;00mroot[38;5;132;01m}[39;00m[38;5;124m/sbm learn -q [39m[38;5;132;01m{[39;00mq[38;5;132;01m}[39;00m[38;5;124m -R [39m[38;5;132;01m{[39;00mdumping_rate[38;5;132;01m}[39;00m[38;5;124m -l [39m[38;5;132;01m{[39;00mgraph_file_name[38;5;132;01m}[39;00m[38;5;124m -w [39m[38;5;132;01m{[39;00moutput_file_name[38;5;132;01m}[39;00m[38;5;124m [39m[38;5;132;01m{[39;00mparams_sbm[38;5;132;01m}[39;00m[38;5;124m [39m[38;5;132;01m{[39;00mmute[38;5;132;01m}[39;00m[38;5;124m"[39m
+[1;32m     95[0m     )
+[0;32m---> 96[0m     df [38;5;241m=[39m [43mpd[49m[38;5;241;43m.[39;49m[43mread_csv[49m[43m([49m[43moutput_file_name[49m[43m)[49m
+[1;32m     97[0m     energy_t [38;5;241m=[39m df[[38;5;124m"[39m[38;5;124menergy[39m[38;5;124m"[39m][38;5;241m.[39mvalues[[38;5;241m0[39m]
+[1;32m     98[0m     [38;5;28;01mif[39;00m energy [38;5;241m>[39m energy_t:
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:948[0m, in [0;36mread_csv[0;34m(filepath_or_buffer, sep, delimiter, header, names, index_col, usecols, dtype, engine, converters, true_values, false_values, skipinitialspace, skiprows, skipfooter, nrows, na_values, keep_default_na, na_filter, verbose, skip_blank_lines, parse_dates, infer_datetime_format, keep_date_col, date_parser, date_format, dayfirst, cache_dates, iterator, chunksize, compression, thousands, decimal, lineterminator, quotechar, quoting, doublequote, escapechar, comment, encoding, encoding_errors, dialect, on_bad_lines, delim_whitespace, low_memory, memory_map, float_precision, storage_options, dtype_backend)[0m
+[1;32m    935[0m kwds_defaults [38;5;241m=[39m _refine_defaults_read(
+[1;32m    936[0m     dialect,
+[1;32m    937[0m     delimiter,
+[0;32m   (...)[0m
+[1;32m    944[0m     dtype_backend[38;5;241m=[39mdtype_backend,
+[1;32m    945[0m )
+[1;32m    946[0m kwds[38;5;241m.[39mupdate(kwds_defaults)
+[0;32m--> 948[0m [38;5;28;01mreturn[39;00m [43m_read[49m[43m([49m[43mfilepath_or_buffer[49m[43m,[49m[43m [49m[43mkwds[49m[43m)[49m
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:611[0m, in [0;36m_read[0;34m(filepath_or_buffer, kwds)[0m
+[1;32m    608[0m _validate_names(kwds[38;5;241m.[39mget([38;5;124m"[39m[38;5;124mnames[39m[38;5;124m"[39m, [38;5;28;01mNone[39;00m))
+[1;32m    610[0m [38;5;66;03m# Create the parser.[39;00m
+[0;32m--> 611[0m parser [38;5;241m=[39m [43mTextFileReader[49m[43m([49m[43mfilepath_or_buffer[49m[43m,[49m[43m [49m[38;5;241;43m*[39;49m[38;5;241;43m*[39;49m[43mkwds[49m[43m)[49m
+[1;32m    613[0m [38;5;28;01mif[39;00m chunksize [38;5;129;01mor[39;00m iterator:
+[1;32m    614[0m     [38;5;28;01mreturn[39;00m parser
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:1448[0m, in [0;36mTextFileReader.__init__[0;34m(self, f, engine, **kwds)[0m
+[1;32m   1445[0m     [38;5;28mself[39m[38;5;241m.[39moptions[[38;5;124m"[39m[38;5;124mhas_index_names[39m[38;5;124m"[39m] [38;5;241m=[39m kwds[[38;5;124m"[39m[38;5;124mhas_index_names[39m[38;5;124m"[39m]
+[1;32m   1447[0m [38;5;28mself[39m[38;5;241m.[39mhandles: IOHandles [38;5;241m|[39m [38;5;28;01mNone[39;00m [38;5;241m=[39m [38;5;28;01mNone[39;00m
+[0;32m-> 1448[0m [38;5;28mself[39m[38;5;241m.[39m_engine [38;5;241m=[39m [38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43m_make_engine[49m[43m([49m[43mf[49m[43m,[49m[43m [49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43mengine[49m[43m)[49m
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/parsers/readers.py:1705[0m, in [0;36mTextFileReader._make_engine[0;34m(self, f, engine)[0m
+[1;32m   1703[0m     [38;5;28;01mif[39;00m [38;5;124m"[39m[38;5;124mb[39m[38;5;124m"[39m [38;5;129;01mnot[39;00m [38;5;129;01min[39;00m mode:
+[1;32m   1704[0m         mode [38;5;241m+[39m[38;5;241m=[39m [38;5;124m"[39m[38;5;124mb[39m[38;5;124m"[39m
+[0;32m-> 1705[0m [38;5;28mself[39m[38;5;241m.[39mhandles [38;5;241m=[39m [43mget_handle[49m[43m([49m
+[1;32m   1706[0m [43m    [49m[43mf[49m[43m,[49m
+[1;32m   1707[0m [43m    [49m[43mmode[49m[43m,[49m
+[1;32m   1708[0m [43m    [49m[43mencoding[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mencoding[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1709[0m [43m    [49m[43mcompression[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mcompression[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1710[0m [43m    [49m[43mmemory_map[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mmemory_map[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mFalse[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1711[0m [43m    [49m[43mis_text[49m[38;5;241;43m=[39;49m[43mis_text[49m[43m,[49m
+[1;32m   1712[0m [43m    [49m[43merrors[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mencoding_errors[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;124;43m"[39;49m[38;5;124;43mstrict[39;49m[38;5;124;43m"[39;49m[43m)[49m[43m,[49m
+[1;32m   1713[0m [43m    [49m[43mstorage_options[49m[38;5;241;43m=[39;49m[38;5;28;43mself[39;49m[38;5;241;43m.[39;49m[43moptions[49m[38;5;241;43m.[39;49m[43mget[49m[43m([49m[38;5;124;43m"[39;49m[38;5;124;43mstorage_options[39;49m[38;5;124;43m"[39;49m[43m,[49m[43m [49m[38;5;28;43;01mNone[39;49;00m[43m)[49m[43m,[49m
+[1;32m   1714[0m [43m[49m[43m)[49m
+[1;32m   1715[0m [38;5;28;01massert[39;00m [38;5;28mself[39m[38;5;241m.[39mhandles [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m
+[1;32m   1716[0m f [38;5;241m=[39m [38;5;28mself[39m[38;5;241m.[39mhandles[38;5;241m.[39mhandle
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/pandas/io/common.py:863[0m, in [0;36mget_handle[0;34m(path_or_buf, mode, encoding, compression, memory_map, is_text, errors, storage_options)[0m
+[1;32m    858[0m [38;5;28;01melif[39;00m [38;5;28misinstance[39m(handle, [38;5;28mstr[39m):
+[1;32m    859[0m     [38;5;66;03m# Check whether the filename is to be opened in binary mode.[39;00m
+[1;32m    860[0m     [38;5;66;03m# Binary mode does not support 'encoding' and 'newline'.[39;00m
+[1;32m    861[0m     [38;5;28;01mif[39;00m ioargs[38;5;241m.[39mencoding [38;5;129;01mand[39;00m [38;5;124m"[39m[38;5;124mb[39m[38;5;124m"[39m [38;5;129;01mnot[39;00m [38;5;129;01min[39;00m ioargs[38;5;241m.[39mmode:
+[1;32m    862[0m         [38;5;66;03m# Encoding[39;00m
+[0;32m--> 863[0m         handle [38;5;241m=[39m [38;5;28;43mopen[39;49m[43m([49m
+[1;32m    864[0m [43m            [49m[43mhandle[49m[43m,[49m
+[1;32m    865[0m [43m            [49m[43mioargs[49m[38;5;241;43m.[39;49m[43mmode[49m[43m,[49m
+[1;32m    866[0m [43m            [49m[43mencoding[49m[38;5;241;43m=[39;49m[43mioargs[49m[38;5;241;43m.[39;49m[43mencoding[49m[43m,[49m
+[1;32m    867[0m [43m            [49m[43merrors[49m[38;5;241;43m=[39;49m[43merrors[49m[43m,[49m
+[1;32m    868[0m [43m            [49m[43mnewline[49m[38;5;241;43m=[39;49m[38;5;124;43m"[39;49m[38;5;124;43m"[39;49m[43m,[49m
+[1;32m    869[0m [43m        [49m[43m)[49m
+[1;32m    870[0m     [38;5;28;01melse[39;00m:
+[1;32m    871[0m         [38;5;66;03m# Binary mode[39;00m
+[1;32m    872[0m         handle [38;5;241m=[39m [38;5;28mopen[39m(handle, ioargs[38;5;241m.[39mmode)
+[0;31mFileNotFoundError[0m: [Errno 2] No such file or directory: '/tmp/tmpc8dw5gv2/tmp.csv'
+
+=== CELL 7 [code] execution=None ===

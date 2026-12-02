@@ -1,0 +1,4647 @@
+{
+  "notebooks": [
+    {
+      "path": "notebooks/20231030_result_replication/result_replication.ipynb",
+      "sha256": "b330c64259c49e7076cd5009e98ae1bbb8d792259179acf8b3eb4df8420d320d",
+      "cells": 42,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/00_result_replication.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/00_cell17_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/00_cell33_out2.png"
+      ],
+      "disposition": "Implementation and example with nonmonotone execution counts/mixed outputs; archive source duplicate.",
+      "notebook_index": 0,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4,
+        11,
+        16,
+        17,
+        18,
+        19,
+        22,
+        25,
+        28,
+        31,
+        33,
+        34,
+        35,
+        36,
+        38,
+        39
+      ],
+      "saved_execution_counts": [
+        1,
+        null,
+        2,
+        8,
+        7,
+        16,
+        17,
+        6,
+        35,
+        7,
+        null,
+        17,
+        null,
+        null,
+        18,
+        9,
+        19,
+        18,
+        12,
+        13,
+        null,
+        20,
+        21,
+        null,
+        12,
+        28,
+        13,
+        30,
+        14,
+        15,
+        16,
+        18,
+        null,
+        37,
+        32,
+        34,
+        35,
+        46,
+        47,
+        48,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C01",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+      "sha256": "0ff80f017c489787b4f43f0cb62740d377452c73b4095ca7cd7bbc9050b8f897",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/01_Changing the mixing parameter.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/01_cell2_out0.png"
+      ],
+      "disposition": "Historical mixing sweep, external data; trace archive text separately.",
+      "notebook_index": 1,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2
+      ],
+      "saved_execution_counts": [
+        1,
+        null,
+        31,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C02",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/creating and embedding LFR nets.ipynb",
+      "sha256": "54381f3f63ae33f0329fba2e6bb24c1ff8c5e60eef85fab931fba7219fc26799",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/02_creating and embedding LFR nets.txt",
+      "images": [],
+      "disposition": "Generation/loading prototype; no independent scientific result.",
+      "notebook_index": 2,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved_output_available": false,
+      "cells_with_saved_outputs": [],
+      "saved_execution_counts": [
+        10,
+        2,
+        7,
+        19,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+      "sha256": "3ef84314fa210703b1fc17c6c59f85d0895daf3c5640bf2ab7c6fe7998d1d54d",
+      "cells": 25,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/03_Adding Methods for Comparison.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/03_cell4_out0.png"
+      ],
+      "disposition": "Method additions; method loop comparison uses == not assignment; broad benchmarking unfair oracle/default choices.",
+      "notebook_index": 3,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4,
+        9,
+        11,
+        16,
+        17,
+        19,
+        20,
+        21,
+        23
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        1,
+        2,
+        null,
+        null,
+        9,
+        4,
+        5,
+        6,
+        7,
+        18,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        1,
+        155,
+        null,
+        159,
+        null
+      ],
+      "parcel_ids": [
+        "C01",
+        "C02",
+        "C10",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+      "sha256": "23aaceb3188e9e90a2e8795bab0c255deb1e24ff22666f87f21e76851a0ba7cc",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/04_Testing DBSCAN.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/04_cell1_out0.png"
+      ],
+      "disposition": "HDBSCAN smoke test on make_blobs, no transferable result.",
+      "notebook_index": 4,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        1,
+        3
+      ],
+      "saved_execution_counts": [
+        1,
+        4,
+        6,
+        7,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+      "sha256": "469a25695aff8f43067b9a683520d56f3bf70f6c5d7a829f37db77fe30b24a6d",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/05_testing_similarity_scores_scripts.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/05_cell4_out0.png"
+      ],
+      "disposition": "Parallel scoring pipeline logs and plots; mutable external dependencies.",
+      "notebook_index": 5,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        null,
+        55
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/LFR_network_creation_error.ipynb",
+      "sha256": "423d6cd2c30367a66b7f9949483c1485ab034897820bd5395346d99231021cdb",
+      "cells": 4,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/06_LFR_network_creation_error.txt",
+      "images": [],
+      "disposition": "LFR generation failed with missing network.dat; no result on cause.",
+      "notebook_index": 6,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        2
+      ],
+      "saved_execution_counts": [
+        1,
+        1,
+        23,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/Testing DBSCAN.ipynb",
+      "sha256": "6c2ef1acb88774667fc9f1da761bf5ceabcd347ef9e11dd4fc10f78ff1c0722f",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/07_Testing DBSCAN.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/07_cell1_out0.png"
+      ],
+      "disposition": "Single density-method smoke comparison; no tuned benchmark.",
+      "notebook_index": 7,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        1,
+        1,
+        6,
+        14,
+        18,
+        21,
+        22,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+            2
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+      "sha256": "758386358c0269976024f7a799058a72d8959a08a75306de887dfd03ce33010a",
+      "cells": 7,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/08_experiment_2.1_10.txt",
+      "images": [],
+      "disposition": "Interrupted generation/scoring; filename not source parameters.",
+      "notebook_index": 8,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        4,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+      "sha256": "11d4563631598a5e4ee0669b41c85a80793c4e068a1dd94f375952a6429044c2",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/09_experiment_2.1_5.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/09_cell5_out0.png"
+      ],
+      "disposition": "Current parameters/output-folder/table disagree; retain only provenance warning.",
+      "notebook_index": 9,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        2,
+        null,
+        33,
+        18,
+        null
+      ],
+      "parcel_ids": [
+        "C02",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+      "sha256": "d2e712fcf04fb0b5704c0abb3d55c4d0b0ae5caf11a84fdbab2fa24348afa775",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/10_experiment_3_10.txt",
+      "images": [],
+      "disposition": "Normalized embedding re-evaluation; missing CSV and stale result table.",
+      "notebook_index": 10,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        11,
+        null
+      ],
+      "parcel_ids": [
+        "C05",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+            6
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_5.ipynb",
+      "sha256": "f409e824a3be5443184e63b5a78137785a57f67908e8b2ef51d6809a2def5163",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/11_experiment_3_5.txt",
+      "images": [],
+      "disposition": "Variant of normalized re-evaluation; source k5; missing CSV and stale table.",
+      "notebook_index": 11,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        11,
+        null
+      ],
+      "parcel_ids": [
+        "C05",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+            5
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+            6
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_50.ipynb",
+      "sha256": "c2851677ae7cf803d4d06b8d051afb8b25208222264420dd500254d7dfe0a4ec",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/12_experiment_3_50.txt",
+      "images": [],
+      "disposition": "Variant of normalized re-evaluation; source k50; missing CSV and stale table.",
+      "notebook_index": 12,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        8,
+        null,
+        null,
+        11,
+        null
+      ],
+      "parcel_ids": [
+        "C05",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+            5
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+            6
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_no_parallel.ipynb",
+      "sha256": "feb9238a0b13b8209b94264843784db23a6e8feb36b3090b3c302c78b81e8309",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/13_testing_similarity_scores_scripts_no_parallel.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/13_cell5_out0.png"
+      ],
+      "disposition": "Serial debugging; parameters/output folder and returned status disagree.",
+      "notebook_index": 13,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        1,
+        null,
+        43,
+        47,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_parallel.ipynb",
+      "sha256": "e6924cb6fe32cffa6f17835e0c8508813ae4eee0176c3fb907312f13b4d7a2cc",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/14_testing_similarity_scores_scripts_parallel.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/14_cell5_out0.png"
+      ],
+      "disposition": "Parallel debugging; no controlled serial/parallel scientific comparison.",
+      "notebook_index": 14,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        null,
+        3,
+        43,
+        47,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            4
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+      "sha256": "522c1839801393cbeb95ca1b86b1da0c22dda7b7367daea54e6ee3516aef9add",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/15_Changing Embedding Dim.txt",
+      "images": [],
+      "disposition": "Dimension design and surviving artifact, external CSV absent.",
+      "notebook_index": 15,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        null,
+        null,
+        null,
+        35,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Methods.ipynb",
+      "sha256": "0ac7df7ac7f08ce905a1af651a7da4a771066397870b5efdefae18705ac2394f",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/16_Changing Embedding Methods.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/16_cell6_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/16_cell7_out0.png"
+      ],
+      "disposition": "Later embedding family dispatch; artifact survives, CSV absent.",
+      "notebook_index": 16,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        4,
+        5,
+        6,
+        7,
+        9
+      ],
+      "saved_execution_counts": [
+        2,
+        15,
+        20,
+        null,
+        27,
+        56,
+        87,
+        86,
+        52,
+        57,
+        null
+      ],
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+            0
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Walk Length.ipynb",
+      "sha256": "0ac5f26bedc20c14adacca9fa4ef23f2397832d3211d424801f630ba10e46b30",
+      "cells": 9,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/17_Changing Embedding Walk Length.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/17_cell7_out0.png"
+      ],
+      "disposition": "Walk-length design; parameter-specific graph draws; incomplete run.",
+      "notebook_index": 17,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2,
+        4,
+        5,
+        7
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        null,
+        25,
+        null
+      ],
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 4,
+          "same_source_as": [
+            "notebooks/20231210_varying_embeddings/Changing Embedding Methods.ipynb",
+            4
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Window Length.ipynb",
+      "sha256": "cb2bff330ec70b27b4389b4ddc1445ffa7426c248e5bfa5ac32cbe5ca81ec89a",
+      "cells": 10,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/18_Changing Embedding Window Length.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/18_cell8_out0.png"
+      ],
+      "disposition": "Window design; parameter-specific graph draws; no causal fixed-graph test.",
+      "notebook_index": 18,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2,
+        5,
+        8
+      ],
+      "saved_execution_counts": [
+        2,
+        3,
+        7,
+        null,
+        8,
+        13,
+        null,
+        null,
+        30,
+        null
+      ],
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+            0
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231222_understanding_code/Varying_tau2.ipynb",
+      "sha256": "d97c3d6fa3494427288199124b2fda55434237bdf7e68fc978b00b402c3bb877",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/19_Varying_tau2.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/19_cell4_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/19_cell5_out0.png"
+      ],
+      "disposition": "Three explicit tau2 score pairs; fresh graph each, no replications.",
+      "notebook_index": 19,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4,
+        5
+      ],
+      "saved_execution_counts": [
+        115,
+        116,
+        117,
+        118,
+        136,
+        123
+      ],
+      "parcel_ids": [
+        "C02"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20231222_understanding_code/modifying the algorithm.ipynb",
+      "sha256": "555b2b8d9434f7af91164c7638e709e53f9a49389d4ce7235dc156b937f3dea4",
+      "cells": 14,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/20_modifying the algorithm.txt",
+      "images": [],
+      "disposition": "Annotated implementation; no additional independent experiment.",
+      "notebook_index": 20,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3
+      ],
+      "saved_execution_counts": [
+        4,
+        10,
+        11,
+        14,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C01",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 4,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            24
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            26
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            28
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            29
+          ]
+        },
+        {
+          "cell": 8,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            30
+          ]
+        },
+        {
+          "cell": 9,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            31
+          ]
+        },
+        {
+          "cell": 10,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            33
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Changing Number of Negative Samples.ipynb",
+      "sha256": "f9b1a9a4547d2f9ff238e113d682625d403e90ca1ddb728ca19b785f3bb56751",
+      "cells": 39,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/21_Changing Number of Negative Samples.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell3_out2.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell12_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell29_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell32_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell33_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell36_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell37_out1.png"
+      ],
+      "disposition": "Negative classifier ratio table and split-centroid diagnostics retained.",
+      "notebook_index": 21,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        16,
+        17,
+        19,
+        22,
+        23,
+        24,
+        25,
+        27,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        36,
+        37
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        3,
+        15,
+        null,
+        498,
+        null,
+        15,
+        480,
+        335,
+        8,
+        24,
+        10,
+        13,
+        null,
+        17,
+        499,
+        500,
+        501,
+        458,
+        null,
+        502,
+        503,
+        504,
+        496,
+        497,
+        null,
+        165,
+        468,
+        470,
+        478,
+        197,
+        202,
+        211,
+        86,
+        null,
+        29,
+        46,
+        null
+      ],
+      "parcel_ids": [
+        "C03",
+        "C04"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Figure 1 for Abstract.ipynb",
+      "sha256": "9fb05e04983ed280cea08a207fe4f5826a5c0327053feb4e73f7a35ff7bfecb5",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/22_Figure 1 for Abstract.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell0_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell1_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell2_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell3_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell4_out0.png"
+      ],
+      "disposition": "Abstract composition of earlier external CSVs; no independent replication.",
+      "notebook_index": 22,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved_execution_counts": [
+        2,
+        2,
+        21,
+        2,
+        26,
+        null
+      ],
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Properties of misclassified clusters.ipynb",
+      "sha256": "2a4ea0e8c2c73be022e84ea4d97f5f4c53535bbebceaf216680407b1f21bfa3f",
+      "cells": 13,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/23_Properties of misclassified clusters.txt",
+      "images": [],
+      "disposition": "Split diagnostics largely repeat N21 with inconsistent current graph parameters.",
+      "notebook_index": 23,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        15,
+        6,
+        43,
+        44,
+        45,
+        48,
+        32,
+        26,
+        52,
+        51,
+        null
+      ],
+      "parcel_ids": [
+        "C04"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20240102_visualizing_different_embeddings/Changing Number of Negative Samples.ipynb",
+            9
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240109_netsci_abstract_figures/Plots from sadamori data.ipynb",
+      "sha256": "cc42d060d014b84fdcf02e5b3194e4824a702ca6d28608dc676aec33457b605d",
+      "cells": 14,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/24_Plots from sadamori data.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/24_cell8_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/24_cell12_out0.png"
+      ],
+      "disposition": "57 scores each proposed and kmeans survive; exact dictionaries extracted.",
+      "notebook_index": 24,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        11,
+        5,
+        10,
+        null,
+        15,
+        16,
+        12,
+        9,
+        9,
+        14,
+        15,
+        null
+      ],
+      "parcel_ids": [
+        "C02"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240110_multiplex_reconstruction/Reconstructing Multiplex networks without prior information.ipynb",
+      "sha256": "8ee44850f0781bd449be445949e645507bb3d46e85ef049f5f274f3f126d0409",
+      "cells": 20,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/25_Reconstructing Multiplex networks without prior information.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/25_cell17_out2.png"
+      ],
+      "disposition": "Line-graph multiplex prototype; no retained quantitative recovery score.",
+      "notebook_index": 25,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        8,
+        11,
+        17
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        2,
+        35,
+        null,
+        56,
+        null,
+        123,
+        null,
+        85,
+        null,
+        126,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C11"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240215_snakemake/Investigating underperformance for 10000N nets.ipynb",
+      "sha256": "1ea754b1896d87173a3d4a458582684a40e39e390c6433f92d846e8df575a0cd",
+      "cells": 29,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/26_Investigating underperformance for 10000N nets.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell18_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell19_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell20_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell21_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell22_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell26_out0.png"
+      ],
+      "disposition": "25-condition resolution grid survives; execution-state graph parameters uncertain.",
+      "notebook_index": 26,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        2,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        25,
+        26,
+        27
+      ],
+      "saved_execution_counts": [
+        null,
+        1,
+        2,
+        40,
+        1,
+        49,
+        null,
+        50,
+        51,
+        39,
+        36,
+        33,
+        8,
+        null,
+        7,
+        null,
+        9,
+        10,
+        15,
+        230,
+        128,
+        20,
+        209,
+        null,
+        null,
+        191,
+        18,
+        16,
+        null
+      ],
+      "parcel_ids": [
+        "C03"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20240102_visualizing_different_embeddings/Properties of misclassified clusters.ipynb",
+            1
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240215_snakemake/generating_nets.ipynb",
+      "sha256": "aa46a45715e09c6df7ea0a867ed711271b1c61097b2d1c09cd66114eda112606",
+      "cells": 2,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/27_generating_nets.txt",
+      "images": [],
+      "disposition": "Unexecuted generation scaffold, not completed workflow.",
+      "notebook_index": 27,
+      "cells_inspected": [
+        0,
+        1
+      ],
+      "saved_output_available": false,
+      "cells_with_saved_outputs": [],
+      "saved_execution_counts": [
+        1,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240226_image_embeddings/Doggo Data.ipynb",
+      "sha256": "7b2d1f5fde70661c21b5b99fdfeb412247e44bdf593faa34682e3b1b6d4be9a0",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/28_Doggo Data.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/28_cell1_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/28_cell3_out0.png"
+      ],
+      "disposition": "Dog image loading/inspection, no clustering claim.",
+      "notebook_index": 28,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        3
+      ],
+      "saved_execution_counts": [
+        22,
+        23,
+        24,
+        27,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C11"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240226_image_embeddings/Doggo Embeddings.ipynb",
+      "sha256": "734bee50a0b47d4f589918344edd4be4f75516ffc890ebc3b80e0e99fcf012a5",
+      "cells": 16,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/29_Doggo Embeddings.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/29_cell2_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/29_cell9_out1.png"
+      ],
+      "disposition": "Dog image embedding prototype; label alignment and normalization unresolved.",
+      "notebook_index": 29,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        1,
+        2,
+        3,
+        5,
+        6,
+        8,
+        9,
+        13
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        null,
+        12,
+        25,
+        26,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C11"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240227_text_embedding_sos/Getting Embedding Data of papers.ipynb",
+      "sha256": "7ff907a45d97cd6e41bc20fc7077fe7ba26b667f61b4562b6fc053af79786992",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/30_Getting Embedding Data of papers.txt",
+      "images": [],
+      "disposition": "Text pilot blocked by missing embeddings and invalid sparse labels.",
+      "notebook_index": 30,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        9
+      ],
+      "saved_execution_counts": [
+        1,
+        2,
+        null,
+        13,
+        14,
+        16,
+        23,
+        27,
+        30,
+        31,
+        null
+      ],
+      "parcel_ids": [
+        "C11"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+      "sha256": "7327be7532983a448c9d15860b53598a3779c431a54ae9d92ac6a3af62c6ac43",
+      "cells": 37,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/31_Testing Heuristic.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell21_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell23_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell24_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell25_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell27_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell28_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell29_out0.png"
+      ],
+      "disposition": "Heuristic pair-purity and score observations; plot sweep but not threshold theorem.",
+      "notebook_index": 31,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        14,
+        16,
+        18,
+        19,
+        21,
+        23,
+        24,
+        25,
+        27,
+        28,
+        29,
+        31
+      ],
+      "saved_execution_counts": [
+        null,
+        1,
+        null,
+        null,
+        2,
+        3,
+        4,
+        null,
+        null,
+        5,
+        6,
+        null,
+        7,
+        8,
+        10,
+        11,
+        12,
+        17,
+        23,
+        null,
+        null,
+        null,
+        null,
+        null,
+        24,
+        null,
+        null,
+        null,
+        22,
+        null,
+        null,
+        61,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C08"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell24_out0.png"
+      ],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240322_testing_heuristic/Testing Potts Model.ipynb",
+      "sha256": "d2868f33c932d6070ad118cefe49f90c3a86b4e48e51006954dc76518bac0bf2",
+      "cells": 22,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/32_Testing Potts Model.txt",
+      "images": [],
+      "disposition": "Copy of heuristic analysis, no distinct implemented Potts objective.",
+      "notebook_index": 32,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        14,
+        16
+      ],
+      "saved_execution_counts": [
+        null,
+        1,
+        null,
+        null,
+        2,
+        3,
+        4,
+        null,
+        null,
+        6,
+        7,
+        null,
+        19,
+        14,
+        15,
+        16,
+        17,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C08"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 4,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            4
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            5
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            6
+          ]
+        },
+        {
+          "cell": 8,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            8
+          ]
+        },
+        {
+          "cell": 9,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            9
+          ]
+        },
+        {
+          "cell": 10,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            10
+          ]
+        },
+        {
+          "cell": 11,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            11
+          ]
+        },
+        {
+          "cell": 13,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            13
+          ]
+        },
+        {
+          "cell": 16,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            16
+          ]
+        },
+        {
+          "cell": 17,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            30
+          ]
+        },
+        {
+          "cell": 18,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            32
+          ]
+        },
+        {
+          "cell": 19,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            33
+          ]
+        },
+        {
+          "cell": 20,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            34
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240426_kmeans_faults/Ways kmeans fails.ipynb",
+      "sha256": "90a7840af3f51bbc9e08eb8c4a9ea6acb8b37a02aefa9744408eccb635305c1b",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/33_Ways kmeans fails.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/33_cell3_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/33_cell6_out1.png"
+      ],
+      "disposition": "Unseeded sphere/ring examples; ring failure visually inspected.",
+      "notebook_index": 33,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        6
+      ],
+      "saved_execution_counts": [
+        null,
+        7,
+        null,
+        8,
+        null,
+        null,
+        23,
+        null
+      ],
+      "parcel_ids": [
+        "C09"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [
+        "research_notes/Repository evidence parcels/clustering_extracted/33_cell6_out1.png"
+      ],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240426_kmeans_faults/alt_means_ootb.ipynb",
+      "sha256": "0a696e17ce36ccdcfcf87ac7a61be54f7a3457eeb9819f1076fe2931e8fa959c",
+      "cells": 18,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/34_alt_means_ootb.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/34_cell12_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/34_cell16_out0.png"
+      ],
+      "disposition": "Out-of-box helper import/global-state failures; one proposed score but no matched comparator.",
+      "notebook_index": 34,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        12,
+        15,
+        16
+      ],
+      "saved_execution_counts": [
+        null,
+        1,
+        24,
+        2,
+        3,
+        null,
+        null,
+        5,
+        null,
+        null,
+        null,
+        21,
+        22,
+        26,
+        null,
+        29,
+        49,
+        null
+      ],
+      "parcel_ids": [
+        "C02"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            4
+          ]
+        },
+        {
+          "cell": 3,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            5
+          ]
+        },
+        {
+          "cell": 4,
+          "same_source_as": [
+            "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+            6
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240513_changing_binary_classifier/Modifying Logistic Regression.ipynb",
+      "sha256": "14992dcf130c03f1cc2113b854a474453d9eccc6dab255cd4ab2c0985841ecda",
+      "cells": 20,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/35_Modifying Logistic Regression.txt",
+      "images": [],
+      "disposition": "Fixed-intercept/custom-gradient unsuccessful; no validated classifier improvement.",
+      "notebook_index": 35,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        15,
+        16,
+        17,
+        18
+      ],
+      "saved_execution_counts": [
+        4,
+        5,
+        null,
+        null,
+        6,
+        57,
+        58,
+        42,
+        null,
+        43,
+        null,
+        59,
+        44,
+        45,
+        null,
+        21,
+        8,
+        12,
+        14,
+        null
+      ],
+      "parcel_ids": [
+        "C03"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 18,
+          "same_source_as": [
+            "notebooks/20240227_text_embedding_sos/Getting Embedding Data of papers.ipynb",
+            4
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Changing Alt-Means Metric.ipynb",
+      "sha256": "71b96f68ad6cfddc7e1894ed20ac7879c93ba489e1ebb8e55e3ab57919fe5926",
+      "cells": 15,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/36_Changing Alt-Means Metric.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell8_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell9_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell10_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell12_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell13_out0.png"
+      ],
+      "disposition": "200 explicit paired cosine-normalized/raw-dot scores; good narrow comparison, final composite mislabels raw dot as Euclidean.",
+      "notebook_index": 36,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13
+      ],
+      "saved_execution_counts": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        11,
+        null,
+        7,
+        8,
+        32,
+        7,
+        null,
+        27,
+        39,
+        null
+      ],
+      "parcel_ids": [
+        "C05"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell8_out0.png"
+      ],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Changing K-Means Metric.ipynb",
+      "sha256": "977a54fd7bfb051113327283a25b22067368e0ccddc4a486f9e5f8a827c064fa",
+      "cells": 7,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/37_Changing K-Means Metric.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/37_cell2_out2.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/37_cell4_out0.png"
+      ],
+      "disposition": "Custom metric kmeans violates some update objectives; toy plot inspected.",
+      "notebook_index": 37,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2,
+        4
+      ],
+      "saved_execution_counts": [
+        null,
+        2,
+        3,
+        4,
+        9,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C09"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [
+        "research_notes/Repository evidence parcels/clustering_extracted/37_cell4_out0.png"
+      ],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+      "sha256": "10329cb21b9e9be022e7d85b2c6394f700a3fc175dcc0fd129f48f317a0c94d8",
+      "cells": 14,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/38_Correlation of distances when calculating metrics.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell2_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell6_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell11_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell12_out0.png"
+      ],
+      "disposition": "Metric correlations/distributions; overlap-support error; no raw arrays.",
+      "notebook_index": 38,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        2,
+        6,
+        8,
+        11,
+        12
+      ],
+      "saved_execution_counts": [
+        1,
+        4,
+        null,
+        null,
+        2,
+        3,
+        22,
+        4,
+        3,
+        null,
+        9,
+        12,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C07"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+      "sha256": "d84579b2263123ddf01492fff8f4c4843fdcd6620dd7e44656954c9909ffe458",
+      "cells": 40,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/39_How does the pairwise distribution of distance scores look.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell3_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell9_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell9_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell14_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell14_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell15_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell15_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell17_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell17_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell19_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell19_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell22_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell22_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell25_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell25_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell26_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell26_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell28_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell28_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell29_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell29_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell32_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell32_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell33_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell33_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell35_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell35_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell38_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell38_out1.png"
+      ],
+      "disposition": "SBM size/dimension/family distribution exploration; stale labels in later cells.",
+      "notebook_index": 39,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        9,
+        12,
+        14,
+        15,
+        17,
+        19,
+        22,
+        25,
+        26,
+        28,
+        29,
+        32,
+        33,
+        35,
+        38
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        1,
+        2,
+        null,
+        3,
+        null,
+        31,
+        32,
+        33,
+        null,
+        34,
+        37,
+        null,
+        38,
+        41,
+        null,
+        42,
+        null,
+        10,
+        null,
+        null,
+        43,
+        null,
+        null,
+        44,
+        45,
+        null,
+        46,
+        47,
+        null,
+        null,
+        48,
+        49,
+        null,
+        50,
+        null,
+        null,
+        51,
+        null
+      ],
+      "parcel_ids": [
+        "C07"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 26,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            22
+          ]
+        },
+        {
+          "cell": 27,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            18
+          ]
+        },
+        {
+          "cell": 28,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            19
+          ]
+        },
+        {
+          "cell": 29,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            22
+          ]
+        },
+        {
+          "cell": 31,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            24
+          ]
+        },
+        {
+          "cell": 33,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            22
+          ]
+        },
+        {
+          "cell": 34,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            18
+          ]
+        },
+        {
+          "cell": 35,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+            19
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Making plot to show different metric neighbors.ipynb",
+      "sha256": "da6d07a6c842ffa8d77b57ab54afa21258d8772e5938254b54ebbb0835ecb882",
+      "cells": 13,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/40_Making plot to show different metric neighbors.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell0_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell3_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell6_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell8_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell10_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell11_out2.png"
+      ],
+      "disposition": "Fixed-seed nearest-neighbor example rerun; dimensional projection saved matrices audited.",
+      "notebook_index": 40,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        0,
+        3,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11
+      ],
+      "saved_execution_counts": [
+        47,
+        44,
+        null,
+        186,
+        null,
+        123,
+        153,
+        188,
+        203,
+        null,
+        202,
+        180,
+        null
+      ],
+      "parcel_ids": [
+        "C06"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Pairwise distance distribution for modified kmeans.ipynb",
+      "sha256": "3eaf103b49a624b98e0640203269f448e285014c012a69384d1a24227b3bb046",
+      "cells": 1,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/41_Pairwise distance distribution for modified kmeans.txt",
+      "images": [],
+      "disposition": "Single empty cell; no result.",
+      "notebook_index": 41,
+      "cells_inspected": [
+        0
+      ],
+      "saved_output_available": false,
+      "cells_with_saved_outputs": [],
+      "saved_execution_counts": [
+        null
+      ],
+      "parcel_ids": [],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Testing Outliers of Dot Similarity.ipynb",
+      "sha256": "bfad7aaf6f3ec9fa0244eb925a7bab341e5e299ae8ca7a1f3788fd98c55e4063",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/42_Testing Outliers of Dot Similarity.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out2.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out3.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out4.png"
+      ],
+      "disposition": "Custom metric comparison; outlier classification uses arbitrary label IDs.",
+      "notebook_index": 42,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        4,
+        5,
+        8
+      ],
+      "saved_execution_counts": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        19,
+        null,
+        null,
+        35,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C09"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does embedding behave weirdly for cosine sim.ipynb",
+      "sha256": "d8891446aa0b5cbe3906339bab98cda3584830de8c25ac931e48eae760b95e5e",
+      "cells": 15,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/43_Why does embedding behave weirdly for cosine sim.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell3_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell7_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell12_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell13_out0.png"
+      ],
+      "disposition": "Correlation/distribution duplicate lineage; source/output size conflict.",
+      "notebook_index": 43,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        1,
+        2,
+        3,
+        7,
+        9,
+        12,
+        13
+      ],
+      "saved_execution_counts": [
+        11,
+        15,
+        5,
+        null,
+        null,
+        2,
+        3,
+        22,
+        4,
+        3,
+        null,
+        9,
+        12,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C07"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 3,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 4,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            4
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            5
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            6
+          ]
+        },
+        {
+          "cell": 8,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            7
+          ]
+        },
+        {
+          "cell": 9,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            8
+          ]
+        },
+        {
+          "cell": 10,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            9
+          ]
+        },
+        {
+          "cell": 11,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            10
+          ]
+        },
+        {
+          "cell": 12,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+            11
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+      "sha256": "d90dacf6f23c2d963cca52a52fb72045681c331b748721fb96fc0fd578f7b907",
+      "cells": 29,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/44_Why does metric mismatch matter - Alt-Means.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/44_cell19_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/44_cell21_out0.png"
+      ],
+      "disposition": "Invalid aggregate cosine matrix indexing; no fair metric conclusion.",
+      "notebook_index": 44,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        13,
+        14,
+        15,
+        16,
+        19,
+        21,
+        23,
+        25
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        1,
+        2,
+        null,
+        3,
+        20,
+        18,
+        6,
+        null,
+        1,
+        null,
+        8,
+        9,
+        22,
+        20,
+        12,
+        null,
+        null,
+        13,
+        null,
+        14,
+        null,
+        15,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C09"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 16,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+            15
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter.ipynb",
+      "sha256": "a2ae6200867e9d4fe3d1fea569d7c9ad4a1865de5b35bfa15484639b421584ed",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/45_Why does metric mismatch matter.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/45_cell7_out1.png"
+      ],
+      "disposition": "Custom metric SBM illustration; no raw numerical result beyond plot.",
+      "notebook_index": 45,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        7
+      ],
+      "saved_execution_counts": [
+        null,
+        null,
+        121,
+        null,
+        122,
+        null,
+        123,
+        124,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C09"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+            9
+          ]
+        },
+        {
+          "cell": 3,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+            11
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+            25
+          ]
+        },
+        {
+          "cell": 8,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+            26
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/modified kmeans lfr testing.ipynb",
+      "sha256": "95e411facc4765a2617d710bd2609ff0e2b56d417b1f2986ef1796e9548b2339",
+      "cells": 16,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/46_modified kmeans lfr testing.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell4_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell11_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell13_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell14_out0.png"
+      ],
+      "disposition": "Metric-kmeans sweeps executed per logs; missing external result CSV; objective/selection bugs.",
+      "notebook_index": 46,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4,
+        5,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14
+      ],
+      "saved_execution_counts": [
+        1,
+        9,
+        7,
+        8,
+        9,
+        10,
+        null,
+        null,
+        11,
+        12,
+        51,
+        58,
+        56,
+        null,
+        8,
+        null
+      ],
+      "parcel_ids": [
+        "C09"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Testing Outliers of Dot Similarity.ipynb",
+            3
+          ]
+        },
+        {
+          "cell": 14,
+          "same_source_as": [
+            "notebooks/20240809_changing_clustering_metric/Changing Alt-Means Metric.ipynb",
+            8
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "notebooks/20250114_inhomogeneity_of_clusters/Showing Inhomogeneity of Clusters.ipynb",
+      "sha256": "6aeb61881374c522e87cb348ca3cda48143133421e776c49ed63d9aa831a9b89",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/47_Showing Inhomogeneity of Clusters.txt",
+      "images": [],
+      "disposition": "Incomplete broken plot, no saved result.",
+      "notebook_index": 47,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "saved_output_available": false,
+      "cells_with_saved_outputs": [],
+      "saved_execution_counts": [
+        null,
+        2,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "archive/kmeans/Changing the mixing parameter.ipynb",
+      "sha256": "51d03040eb1910873bf5fda3558afad945886108a3cdca33edfe3a1c013fc2da",
+      "cells": 4,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/48_Changing the mixing parameter.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/48_cell2_out0.png"
+      ],
+      "disposition": "Older implementation/path variant of mixing sweep, not extra replication.",
+      "notebook_index": 48,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        2
+      ],
+      "saved_execution_counts": [
+        1,
+        null,
+        31,
+        14
+      ],
+      "parcel_ids": [
+        "C01",
+        "C02",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+            2
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "archive/kmeans/creating and embedding LFR nets.ipynb",
+      "sha256": "364a70a6ffd3faeef7fca465391429a32e046523786e65df7a30ff536993b067",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/49_creating and embedding LFR nets.txt",
+      "images": [],
+      "disposition": "Older generation/path variant, no independent result.",
+      "notebook_index": 49,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "saved_output_available": false,
+      "cells_with_saved_outputs": [],
+      "saved_execution_counts": [
+        1,
+        2,
+        9,
+        null,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231108_changing_mu/creating and embedding LFR nets.ipynb",
+            1
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    },
+    {
+      "path": "archive/kmeans/result_replication.ipynb",
+      "sha256": "32636808efeb79cce2414bdacbff9ada4ca0f4f3d524471aca3253f74837386a",
+      "cells": 42,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/50_result_replication.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/50_cell17_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/50_cell33_out2.png"
+      ],
+      "disposition": "Cell sources identical to N00, not independent evidence.",
+      "notebook_index": 50,
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41
+      ],
+      "saved_output_available": true,
+      "cells_with_saved_outputs": [
+        3,
+        4,
+        11,
+        16,
+        17,
+        18,
+        19,
+        22,
+        25,
+        28,
+        31,
+        33,
+        34,
+        35,
+        36,
+        38,
+        39
+      ],
+      "saved_execution_counts": [
+        1,
+        null,
+        2,
+        8,
+        7,
+        16,
+        17,
+        6,
+        35,
+        7,
+        null,
+        17,
+        null,
+        null,
+        18,
+        9,
+        19,
+        18,
+        12,
+        13,
+        null,
+        20,
+        21,
+        null,
+        12,
+        28,
+        13,
+        30,
+        14,
+        15,
+        16,
+        18,
+        null,
+        37,
+        32,
+        34,
+        35,
+        46,
+        47,
+        48,
+        null,
+        null
+      ],
+      "parcel_ids": [
+        "C01",
+        "C12"
+      ],
+      "inspection_depth": "All cell sources and saved text/error outputs extracted; substantive source and output review, repeated helper/plotting cells traced by source lineage. Only selected figures visually verified; full notebook not rerun.",
+      "source_duplicate_cells": [
+        {
+          "cell": 0,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            0
+          ]
+        },
+        {
+          "cell": 1,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            1
+          ]
+        },
+        {
+          "cell": 2,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            2
+          ]
+        },
+        {
+          "cell": 3,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            3
+          ]
+        },
+        {
+          "cell": 5,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            5
+          ]
+        },
+        {
+          "cell": 6,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            6
+          ]
+        },
+        {
+          "cell": 7,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            7
+          ]
+        },
+        {
+          "cell": 8,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            8
+          ]
+        },
+        {
+          "cell": 9,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            9
+          ]
+        },
+        {
+          "cell": 10,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            10
+          ]
+        },
+        {
+          "cell": 11,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            11
+          ]
+        },
+        {
+          "cell": 12,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            12
+          ]
+        },
+        {
+          "cell": 13,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            13
+          ]
+        },
+        {
+          "cell": 14,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            14
+          ]
+        },
+        {
+          "cell": 15,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            15
+          ]
+        },
+        {
+          "cell": 17,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            17
+          ]
+        },
+        {
+          "cell": 18,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            18
+          ]
+        },
+        {
+          "cell": 19,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            19
+          ]
+        },
+        {
+          "cell": 20,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            20
+          ]
+        },
+        {
+          "cell": 21,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            21
+          ]
+        },
+        {
+          "cell": 22,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            22
+          ]
+        },
+        {
+          "cell": 23,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            23
+          ]
+        },
+        {
+          "cell": 24,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            24
+          ]
+        },
+        {
+          "cell": 25,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            25
+          ]
+        },
+        {
+          "cell": 26,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            26
+          ]
+        },
+        {
+          "cell": 27,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            27
+          ]
+        },
+        {
+          "cell": 28,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            28
+          ]
+        },
+        {
+          "cell": 29,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            29
+          ]
+        },
+        {
+          "cell": 30,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            30
+          ]
+        },
+        {
+          "cell": 31,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            31
+          ]
+        },
+        {
+          "cell": 32,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            32
+          ]
+        },
+        {
+          "cell": 33,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            33
+          ]
+        },
+        {
+          "cell": 34,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            34
+          ]
+        },
+        {
+          "cell": 35,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            35
+          ]
+        },
+        {
+          "cell": 36,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            36
+          ]
+        },
+        {
+          "cell": 37,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            37
+          ]
+        },
+        {
+          "cell": 38,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            38
+          ]
+        },
+        {
+          "cell": 39,
+          "same_source_as": [
+            "notebooks/20231030_result_replication/result_replication.ipynb",
+            39
+          ]
+        }
+      ],
+      "images_visually_inspected": [],
+      "training_reproduced": false
+    }
+  ],
+  "excluded": [
+    {
+      "path": "notebooks/20240513_changing_binary_classifier/Logistic-Regression-From-Scratch-main",
+      "reason": "Vendored demonstration package internals excluded; notebook use and failure audited."
+    },
+    {
+      "path": "archive/kmeans vendored git submodules",
+      "reason": "External/vendor internals excluded from original-work scope."
+    },
+    {
+      "path": "results/{norm_frequency_simulation,exact_center_exposure,negative_sampling_control,gensim_threshold_sweep,turnover_surface,prospective_validation}",
+      "reason": "Modern theory/training investigation assigned to parent/other audit agents."
+    },
+    {
+      "path": "/nobackup/gogandhi/alt_means_sans_k/data and /data/sg/authordynamics",
+      "reason": "External HPC inputs referenced by notebooks, not available locally for rerun."
+    }
+  ],
+  "scope": "51 notebook files: 48 in date interval 20231030\u201320250114 inclusive, 3 archive copies/variants; excludes modern results assigned to other audit agents.",
+  "scope_counts": {
+    "notebooks": 51,
+    "cells": 703
+  },
+  "files": [
+    {
+      "path": "archive/kmeans/mixing_parameter_testrun.png",
+      "sha256": "1584ec63ef694ad42b58b605c8a2d1b24dfe1a1719def8b09a16acb5519a7ae4",
+      "bytes": 47407,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "archive/kmeans/mixing_parameter_testrun.txt",
+      "sha256": "4507c496dafd719765cf1ab6a4458447151ec2c9b3c1a884a9ae2c8cc5e8edc2",
+      "bytes": 1338,
+      "parcel_ids": [
+        "C02"
+      ],
+      "inspection_depth": "All 21 rows read and machine-extracted; provenance provisional."
+    },
+    {
+      "path": "archive/kmeans/mu_change_test.py",
+      "sha256": "933ddc951be3062e35e1ff40f3c449fbaed7d1cdbc130ee319d93eaa540f00ab",
+      "bytes": 14404,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "archive/kmeans/output/cluster_dist_LFR.png",
+      "sha256": "8f98f5b6991f83a7ff2ad95994893a52bd48e224d9e806d163134f8925394046",
+      "bytes": 18058,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/Figure_Part1 copy.png",
+      "sha256": "273b279ae6556c981e59502365d8f45c7fb0072124d3ca0649556cea898a3837",
+      "bytes": 133760,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/Figure_Part1.jpeg",
+      "sha256": "b463a2353ceb3b385d483ade6787af0505ad2e5146c45128ae90d87095a8c8e8",
+      "bytes": 124880,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/Figure_Part1.png",
+      "sha256": "cf6d9036245dd2d7cab6f555b9feadd6df0896b4d153c9cad7c32cdb24adc7cd",
+      "bytes": 153542,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/Figure_Part1_nobackground.png",
+      "sha256": "4eac402608bf6dc7bd4ffeecc3a950212753657579c03f88e9f8ded70da45d10",
+      "bytes": 44766,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/figure_abstract.png",
+      "sha256": "389fdce881228661869e3bd43d71a0bdf88620678786c3a459b56e1d34f38359",
+      "bytes": 1591078,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Visual artifact inspected; source lineage discussed in C10."
+    },
+    {
+      "path": "figs/Abstract/figure_abstract_scaled_plot.svg",
+      "sha256": "66c54fe5c84646dabcca3d7d2ba5c819bfa7b16a6032cb5846c54a0928cfe8df",
+      "bytes": 824747,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/figure_abstract_scaled_results.png",
+      "sha256": "9730fef9dede1764d76df1b1203ad59ed0e8e2bf0c3a5cacc29cefbee5048b4f",
+      "bytes": 1516492,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/figure_abstract_tranposed_plot.svg",
+      "sha256": "c8a89533c3bc4a3b1cfbd18b9838f6b34e33a53ac46c9f3f5fc0cfb29820a65e",
+      "bytes": 751704,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Abstract/workflow_figure.png",
+      "sha256": "1689a2bd7762fe81d5740ee6e154b7319e96703f8e76210f7059ac96f8d91186",
+      "bytes": 127034,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "figs/Draft/heatmaps.png",
+      "sha256": "9a7d84a6d243ea2612c9aa5e74e5b5a8b975373a72461ecab950d717c1acf678",
+      "bytes": 394607,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/mu_change_test.py",
+      "sha256": "933ddc951be3062e35e1ff40f3c449fbaed7d1cdbc130ee319d93eaa540f00ab",
+      "bytes": 14404,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/experiment_mu_change.py",
+      "sha256": "6fde701fb5f536299c353cc8e612c5154ce88fbc8d714c49743d07e132c307a4",
+      "bytes": 4953,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/experiment_mu_change_2.py",
+      "sha256": "ff339f9f74ba3f19b6d0186e98690a5ab9a4c1a28deb5a66814da525331828e5",
+      "bytes": 4908,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_mu_change_no_parallel.py",
+      "sha256": "2aeb578b171156109d977dfdf041119639927cbe67b6cbe1678b4203f5b06582",
+      "bytes": 3816,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/changing_alt_means_metric.py",
+      "sha256": "9d89b40f10f4556867f4e2b98c74cd9103461b9971f72622f6d666fb3fcd147b",
+      "bytes": 14276,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "results/Changing Embedding Dimension/nodes_1000_mu_3.0_k_50.png",
+      "sha256": "08d4146be9f46822207144bae1da2ba30de1d8c23a23fa44d8fc683b1f5083d7",
+      "bytes": 83259,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Visual artifact inspected; source lineage discussed in C10."
+    },
+    {
+      "path": "results/Changing Embedding Method/nodes_1000_mu_3.0_k_50.png",
+      "sha256": "c3483ab798f7eb9d30ae99906fb3f44544f76be5d4824598d9ba7f2596ff73b6",
+      "bytes": 446175,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Visual artifact inspected; source lineage discussed in C10."
+    },
+    {
+      "path": "results/Changing Mixing Parameter/mixing_parameter_testrun.png",
+      "sha256": "1584ec63ef694ad42b58b605c8a2d1b24dfe1a1719def8b09a16acb5519a7ae4",
+      "bytes": 47407,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing Mixing Parameter/nodes_1000_mu_2.1_k_50.png",
+      "sha256": "42172b807ff1717c75f7fddc2c557da8bc22b886a959b5f44db0d633609cd467",
+      "bytes": 90824,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing Mixing Parameter/nodes_1000_mu_3.0_k_10.png",
+      "sha256": "f4308e4a1f37cdfa85946b91a0b0b1e9d4c38a55cfbc5e22c24ad1beea82dacd",
+      "bytes": 81055,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing Mixing Parameter/nodes_1000_mu_3.0_k_50.png",
+      "sha256": "9e8c87a287c2c68833720ef58aabcaaa3564f666ac9567e629a74272f8e3168d",
+      "bytes": 83298,
+      "parcel_ids": [
+        "C10"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/alt_means_metric_change.png",
+      "sha256": "fa0612398e88d57da13bde4addfdea75d69b9bc5b0e52e18bea1d93ef78e54e2",
+      "bytes": 1734699,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/changing_altmeans_metric_v1.png",
+      "sha256": "deedf2c30fc9c596e441f2eaf97d707bc680618a4133b8190016c69b68c17fff",
+      "bytes": 141956,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/changing_kmeans_metric_across_dimensions.png",
+      "sha256": "e879fe6750501b009c8fb4da038484658360bf3772ec99b699b5167b0c3bd148",
+      "bytes": 670179,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/combined_kmeans_altmeans_metric_across_dimensions.png",
+      "sha256": "14a1c83e5be4241c56f5fabc14fa0b550a45906ce2a0b4be69f7f574922578cf",
+      "bytes": 757329,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/comparing_neighbors_metric.png",
+      "sha256": "1bfd29559217560f2ad7fcc10d24768045787077cf17021da07b796fac658da5",
+      "bytes": 344445,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/only_alt_means_metric_change.png",
+      "sha256": "6c02b19e458d63e506fef57afa1abaa63f82f5acfcbc792f3ff5cff58dec736b",
+      "bytes": 795342,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/pairwise_dist_dist.png",
+      "sha256": "b351cdb0e5217b6769bda4e373dc76cb1e50684402c5f775c1e1512652cba121",
+      "bytes": 303524,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/pairwise_dist_dist_edges.png",
+      "sha256": "ef2453b1435fa7b9f4eae4d7b95cc22c0972987f740fbd50aa95cad755542903",
+      "bytes": 286557,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/pairwise_dist_dist_edges_mixed.png",
+      "sha256": "282d43c16a31f69e3f946bffacc9a7f39f896047f51ac8bbd03d3d4258b05ca2",
+      "bytes": 323958,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/random_clusters_2d_metric.png",
+      "sha256": "f465048c4abff5cc1abb691bfe6ec395200d764a584cb25ca98ebcdccaeb1812",
+      "bytes": 239359,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "results/Changing clustering metric/random_clusters_64d_metric.png",
+      "sha256": "0d1282b5061de739df8212538c00575e48fdb00857c518a4a67387138b8c02f1",
+      "bytes": 335619,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Associated figure inventoried and linked to producing notebook; not independently digitized/visually verified."
+    },
+    {
+      "path": "scripts/clustering_method_metric_change.py",
+      "sha256": "381b8b0f5991e62b26a9d8bf91aad3318663f7aa32db043d57ad41c4fdf78588",
+      "bytes": 15810,
+      "parcel_ids": [
+        "C05",
+        "C06",
+        "C07",
+        "C09"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "scripts/clustering_methods.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "scripts/nets_and_embeddings.py",
+      "sha256": "020d65c74ed78223f8f0908d76e8d9ed907fbfe35334d212f728b3327328521f",
+      "bytes": 5160,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "scripts/plotting.py",
+      "sha256": "78f78ec4333a3923641b6064d2bcb6bfc020a7840fe094808fa8828f98fc5a50",
+      "bytes": 1314,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "scripts/similarity_scores.py",
+      "sha256": "a05d47fd5f491b3b3738bf720612246677540d681a1f5d13b203a293f787a748",
+      "bytes": 17215,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Source inspected; helper/variant lineage traced; findings covered by referenced parcels."
+    },
+    {
+      "path": "workflow/LICENSE",
+      "sha256": "b8f9988b30907ebb42d43555c7c34b023716ded336b33764981b72cc02d03d8d",
+      "bytes": 1070,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/Makefile",
+      "sha256": "4a859111808d5513fee25d5a667703d863e49ace7543df37ec2b2ac2819b0ec6",
+      "bytes": 661,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/README.md",
+      "sha256": "7242c45303c5fd8483180aa69a3b970d505f53a8e1d49408ac6781e4f1a7c281",
+      "bytes": 2070,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/Snakefile",
+      "sha256": "0272eda95675e62e5fcc83755b24937f3a6e40ff2b33723d2f278b560c33dedf",
+      "bytes": 495,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/config.template.yaml",
+      "sha256": "8a97b7a83bf17102b4ef0e148e9528947b230d05eba52724dc136479d5be53b7",
+      "bytes": 85,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/data/README.md",
+      "sha256": "b18ad6f1651c60f088722269988a9bfce981db2518bb638efafc963a5d87fe51",
+      "bytes": 2101,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/install.sh",
+      "sha256": "e63d733a26c4379d347fd37a04dc7bd22b48e017d0595effa5ddb52968db8ac0",
+      "bytes": 30,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/libs/README.md",
+      "sha256": "4a9953c5328604e422ca9407446c3c357f01994fb148dd8926987ebd88169f1e",
+      "bytes": 272,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/libs/project_package_name/project_package_name/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/libs/project_package_name/project_package_name/tests/README.md",
+      "sha256": "540784fb64456d0f84edc384d336f03c11f5b737cfcd3991fef7f974635c704b",
+      "bytes": 84,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/libs/project_package_name/project_package_name/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/libs/project_package_name/setup.py",
+      "sha256": "3fdf1a1ae3a3d7ccdd12ba697e88480cbb366a9d46ce4315ecbf6deb88ba359e",
+      "bytes": 252,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/logs/README.md",
+      "sha256": "09325104608fb2641bbf5bea5ed58fc85d8a16b4f138bafb9ab7c17dabd3f419",
+      "bytes": 31,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/models/README.md",
+      "sha256": "42d292a0cc35f47a035ce3dcd8c5a2c65600ae58cb17d1e51530c7a8ec3c7acb",
+      "bytes": 23,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/notebooks/README.md",
+      "sha256": "d946db1df883122f5af0f636d88844201113414cc6b856dfe3e49b03d4498c46",
+      "bytes": 648,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/paper/README.md",
+      "sha256": "774fd380d7a43e60b67d36c894ae99c582ce53e5ca63b8de943d1d16f4aa24d6",
+      "bytes": 569,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/paper/current/Makefile",
+      "sha256": "346ec821fd81fc8c83070b4073c759648c4f952b9ad2f08f661c0d4d6a872e09",
+      "bytes": 436,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/paper/current/README.md",
+      "sha256": "9db8e999b3ff3f61eabc3863b4e1c361efa38370fd3894ec4a1506a1db47fc31",
+      "bytes": 181,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/paper/current/main.tex",
+      "sha256": "0e43a7d7fc09b16c97413a5067253fd147ec9aea0ae2307f9bed2a19f9500ea9",
+      "bytes": 1380,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/paper/current/supp.tex",
+      "sha256": "821dc152e575209fe2ba5274ca730d592f4d5d7eb1210493e510c743378cad44",
+      "bytes": 1213,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/results/README.md",
+      "sha256": "d7ac7cdde450f764376e686ad4ffaeec4689c395130211b29f88b288ddb1d0e9",
+      "bytes": 35,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    },
+    {
+      "path": "workflow/scripts/README.md",
+      "sha256": "e57c3e7c0a0b88f02945cab5ac65f213a92de5d66424ead18cce8bc965b3667e",
+      "bytes": 28,
+      "parcel_ids": [
+        "C12"
+      ],
+      "inspection_depth": "Template/metadata, no independent research result."
+    }
+  ]
+}

@@ -1,0 +1,568 @@
+{
+  "notebooks": [
+    {
+      "path": "notebooks/20231030_result_replication/result_replication.ipynb",
+      "sha256": "b330c64259c49e7076cd5009e98ae1bbb8d792259179acf8b3eb4df8420d320d",
+      "cells": 42,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/00_result_replication.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/00_cell17_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/00_cell33_out2.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+      "sha256": "0ff80f017c489787b4f43f0cb62740d377452c73b4095ca7cd7bbc9050b8f897",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/01_Changing the mixing parameter.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/01_cell2_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/creating and embedding LFR nets.ipynb",
+      "sha256": "54381f3f63ae33f0329fba2e6bb24c1ff8c5e60eef85fab931fba7219fc26799",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/02_creating and embedding LFR nets.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+      "sha256": "3ef84314fa210703b1fc17c6c59f85d0895daf3c5640bf2ab7c6fe7998d1d54d",
+      "cells": 25,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/03_Adding Methods for Comparison.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/03_cell4_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+      "sha256": "23aaceb3188e9e90a2e8795bab0c255deb1e24ff22666f87f21e76851a0ba7cc",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/04_Testing DBSCAN.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/04_cell1_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+      "sha256": "469a25695aff8f43067b9a683520d56f3bf70f6c5d7a829f37db77fe30b24a6d",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/05_testing_similarity_scores_scripts.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/05_cell4_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/LFR_network_creation_error.ipynb",
+      "sha256": "423d6cd2c30367a66b7f9949483c1485ab034897820bd5395346d99231021cdb",
+      "cells": 4,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/06_LFR_network_creation_error.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/Testing DBSCAN.ipynb",
+      "sha256": "6c2ef1acb88774667fc9f1da761bf5ceabcd347ef9e11dd4fc10f78ff1c0722f",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/07_Testing DBSCAN.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/07_cell1_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+      "sha256": "758386358c0269976024f7a799058a72d8959a08a75306de887dfd03ce33010a",
+      "cells": 7,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/08_experiment_2.1_10.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+      "sha256": "11d4563631598a5e4ee0669b41c85a80793c4e068a1dd94f375952a6429044c2",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/09_experiment_2.1_5.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/09_cell5_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+      "sha256": "d2e712fcf04fb0b5704c0abb3d55c4d0b0ae5caf11a84fdbab2fa24348afa775",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/10_experiment_3_10.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_5.ipynb",
+      "sha256": "f409e824a3be5443184e63b5a78137785a57f67908e8b2ef51d6809a2def5163",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/11_experiment_3_5.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_50.ipynb",
+      "sha256": "c2851677ae7cf803d4d06b8d051afb8b25208222264420dd500254d7dfe0a4ec",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/12_experiment_3_50.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_no_parallel.ipynb",
+      "sha256": "feb9238a0b13b8209b94264843784db23a6e8feb36b3090b3c302c78b81e8309",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/13_testing_similarity_scores_scripts_no_parallel.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/13_cell5_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_parallel.ipynb",
+      "sha256": "e6924cb6fe32cffa6f17835e0c8508813ae4eee0176c3fb907312f13b4d7a2cc",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/14_testing_similarity_scores_scripts_parallel.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/14_cell5_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+      "sha256": "522c1839801393cbeb95ca1b86b1da0c22dda7b7367daea54e6ee3516aef9add",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/15_Changing Embedding Dim.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Methods.ipynb",
+      "sha256": "0ac7df7ac7f08ce905a1af651a7da4a771066397870b5efdefae18705ac2394f",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/16_Changing Embedding Methods.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/16_cell6_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/16_cell7_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Walk Length.ipynb",
+      "sha256": "0ac5f26bedc20c14adacca9fa4ef23f2397832d3211d424801f630ba10e46b30",
+      "cells": 9,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/17_Changing Embedding Walk Length.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/17_cell7_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Window Length.ipynb",
+      "sha256": "cb2bff330ec70b27b4389b4ddc1445ffa7426c248e5bfa5ac32cbe5ca81ec89a",
+      "cells": 10,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/18_Changing Embedding Window Length.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/18_cell8_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231222_understanding_code/Varying_tau2.ipynb",
+      "sha256": "d97c3d6fa3494427288199124b2fda55434237bdf7e68fc978b00b402c3bb877",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/19_Varying_tau2.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/19_cell4_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/19_cell5_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20231222_understanding_code/modifying the algorithm.ipynb",
+      "sha256": "555b2b8d9434f7af91164c7638e709e53f9a49389d4ce7235dc156b937f3dea4",
+      "cells": 14,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/20_modifying the algorithm.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Changing Number of Negative Samples.ipynb",
+      "sha256": "f9b1a9a4547d2f9ff238e113d682625d403e90ca1ddb728ca19b785f3bb56751",
+      "cells": 39,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/21_Changing Number of Negative Samples.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell3_out2.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell12_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell29_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell32_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell33_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell36_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/21_cell37_out1.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Figure 1 for Abstract.ipynb",
+      "sha256": "9fb05e04983ed280cea08a207fe4f5826a5c0327053feb4e73f7a35ff7bfecb5",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/22_Figure 1 for Abstract.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell0_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell1_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell2_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell3_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/22_cell4_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Properties of misclassified clusters.ipynb",
+      "sha256": "2a4ea0e8c2c73be022e84ea4d97f5f4c53535bbebceaf216680407b1f21bfa3f",
+      "cells": 13,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/23_Properties of misclassified clusters.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240109_netsci_abstract_figures/Plots from sadamori data.ipynb",
+      "sha256": "cc42d060d014b84fdcf02e5b3194e4824a702ca6d28608dc676aec33457b605d",
+      "cells": 14,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/24_Plots from sadamori data.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/24_cell8_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/24_cell12_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240110_multiplex_reconstruction/Reconstructing Multiplex networks without prior information.ipynb",
+      "sha256": "8ee44850f0781bd449be445949e645507bb3d46e85ef049f5f274f3f126d0409",
+      "cells": 20,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/25_Reconstructing Multiplex networks without prior information.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/25_cell17_out2.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240215_snakemake/Investigating underperformance for 10000N nets.ipynb",
+      "sha256": "1ea754b1896d87173a3d4a458582684a40e39e390c6433f92d846e8df575a0cd",
+      "cells": 29,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/26_Investigating underperformance for 10000N nets.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell18_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell19_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell20_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell21_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell22_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/26_cell26_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240215_snakemake/generating_nets.ipynb",
+      "sha256": "aa46a45715e09c6df7ea0a867ed711271b1c61097b2d1c09cd66114eda112606",
+      "cells": 2,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/27_generating_nets.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240226_image_embeddings/Doggo Data.ipynb",
+      "sha256": "7b2d1f5fde70661c21b5b99fdfeb412247e44bdf593faa34682e3b1b6d4be9a0",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/28_Doggo Data.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/28_cell1_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/28_cell3_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240226_image_embeddings/Doggo Embeddings.ipynb",
+      "sha256": "734bee50a0b47d4f589918344edd4be4f75516ffc890ebc3b80e0e99fcf012a5",
+      "cells": 16,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/29_Doggo Embeddings.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/29_cell2_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/29_cell9_out1.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240227_text_embedding_sos/Getting Embedding Data of papers.ipynb",
+      "sha256": "7ff907a45d97cd6e41bc20fc7077fe7ba26b667f61b4562b6fc053af79786992",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/30_Getting Embedding Data of papers.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+      "sha256": "7327be7532983a448c9d15860b53598a3779c431a54ae9d92ac6a3af62c6ac43",
+      "cells": 37,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/31_Testing Heuristic.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell21_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell23_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell24_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell25_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell27_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell28_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/31_cell29_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240322_testing_heuristic/Testing Potts Model.ipynb",
+      "sha256": "d2868f33c932d6070ad118cefe49f90c3a86b4e48e51006954dc76518bac0bf2",
+      "cells": 22,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/32_Testing Potts Model.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240426_kmeans_faults/Ways kmeans fails.ipynb",
+      "sha256": "90a7840af3f51bbc9e08eb8c4a9ea6acb8b37a02aefa9744408eccb635305c1b",
+      "cells": 8,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/33_Ways kmeans fails.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/33_cell3_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/33_cell6_out1.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240426_kmeans_faults/alt_means_ootb.ipynb",
+      "sha256": "0a696e17ce36ccdcfcf87ac7a61be54f7a3457eeb9819f1076fe2931e8fa959c",
+      "cells": 18,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/34_alt_means_ootb.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/34_cell12_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/34_cell16_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240513_changing_binary_classifier/Modifying Logistic Regression.ipynb",
+      "sha256": "14992dcf130c03f1cc2113b854a474453d9eccc6dab255cd4ab2c0985841ecda",
+      "cells": 20,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/35_Modifying Logistic Regression.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Changing Alt-Means Metric.ipynb",
+      "sha256": "71b96f68ad6cfddc7e1894ed20ac7879c93ba489e1ebb8e55e3ab57919fe5926",
+      "cells": 15,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/36_Changing Alt-Means Metric.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell8_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell9_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell10_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell12_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/36_cell13_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Changing K-Means Metric.ipynb",
+      "sha256": "977a54fd7bfb051113327283a25b22067368e0ccddc4a486f9e5f8a827c064fa",
+      "cells": 7,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/37_Changing K-Means Metric.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/37_cell2_out2.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/37_cell4_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+      "sha256": "10329cb21b9e9be022e7d85b2c6394f700a3fc175dcc0fd129f48f317a0c94d8",
+      "cells": 14,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/38_Correlation of distances when calculating metrics.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell2_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell6_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell11_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/38_cell12_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+      "sha256": "d84579b2263123ddf01492fff8f4c4843fdcd6620dd7e44656954c9909ffe458",
+      "cells": 40,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/39_How does the pairwise distribution of distance scores look.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell3_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell9_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell9_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell14_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell14_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell15_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell15_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell17_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell17_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell19_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell19_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell22_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell22_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell25_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell25_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell26_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell26_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell28_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell28_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell29_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell29_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell32_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell32_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell33_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell33_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell35_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell35_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell38_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/39_cell38_out1.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Making plot to show different metric neighbors.ipynb",
+      "sha256": "da6d07a6c842ffa8d77b57ab54afa21258d8772e5938254b54ebbb0835ecb882",
+      "cells": 13,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/40_Making plot to show different metric neighbors.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell0_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell3_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell6_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell8_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell10_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/40_cell11_out2.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Pairwise distance distribution for modified kmeans.ipynb",
+      "sha256": "3eaf103b49a624b98e0640203269f448e285014c012a69384d1a24227b3bb046",
+      "cells": 1,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/41_Pairwise distance distribution for modified kmeans.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Testing Outliers of Dot Similarity.ipynb",
+      "sha256": "bfad7aaf6f3ec9fa0244eb925a7bab341e5e299ae8ca7a1f3788fd98c55e4063",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/42_Testing Outliers of Dot Similarity.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out2.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out3.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/42_cell8_out4.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does embedding behave weirdly for cosine sim.ipynb",
+      "sha256": "d8891446aa0b5cbe3906339bab98cda3584830de8c25ac931e48eae760b95e5e",
+      "cells": 15,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/43_Why does embedding behave weirdly for cosine sim.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell3_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell7_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell12_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/43_cell13_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+      "sha256": "d90dacf6f23c2d963cca52a52fb72045681c331b748721fb96fc0fd578f7b907",
+      "cells": 29,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/44_Why does metric mismatch matter - Alt-Means.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/44_cell19_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/44_cell21_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter.ipynb",
+      "sha256": "a2ae6200867e9d4fe3d1fea569d7c9ad4a1865de5b35bfa15484639b421584ed",
+      "cells": 11,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/45_Why does metric mismatch matter.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/45_cell7_out1.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/modified kmeans lfr testing.ipynb",
+      "sha256": "95e411facc4765a2617d710bd2609ff0e2b56d417b1f2986ef1796e9548b2339",
+      "cells": 16,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/46_modified kmeans lfr testing.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell4_out1.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell11_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell13_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/46_cell14_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "notebooks/20250114_inhomogeneity_of_clusters/Showing Inhomogeneity of Clusters.ipynb",
+      "sha256": "6aeb61881374c522e87cb348ca3cda48143133421e776c49ed63d9aa831a9b89",
+      "cells": 5,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/47_Showing Inhomogeneity of Clusters.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "archive/kmeans/Changing the mixing parameter.ipynb",
+      "sha256": "51d03040eb1910873bf5fda3558afad945886108a3cdca33edfe3a1c013fc2da",
+      "cells": 4,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/48_Changing the mixing parameter.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/48_cell2_out0.png"
+      ],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "archive/kmeans/creating and embedding LFR nets.ipynb",
+      "sha256": "364a70a6ffd3faeef7fca465391429a32e046523786e65df7a30ff536993b067",
+      "cells": 6,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/49_creating and embedding LFR nets.txt",
+      "images": [],
+      "disposition": "pending full review"
+    },
+    {
+      "path": "archive/kmeans/result_replication.ipynb",
+      "sha256": "32636808efeb79cce2414bdacbff9ada4ca0f4f3d524471aca3253f74837386a",
+      "cells": 42,
+      "dump": "research_notes/Repository evidence parcels/clustering_extracted/50_result_replication.txt",
+      "images": [
+        "research_notes/Repository evidence parcels/clustering_extracted/50_cell17_out0.png",
+        "research_notes/Repository evidence parcels/clustering_extracted/50_cell33_out2.png"
+      ],
+      "disposition": "pending full review"
+    }
+  ],
+  "excluded": [
+    "vendored Logistic-Regression-From-Scratch-main internals",
+    "archive/kmeans vendored submodule internals"
+  ]
+}

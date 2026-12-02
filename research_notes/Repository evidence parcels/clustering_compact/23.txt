@@ -1,0 +1,326 @@
+CELL 0 exec 1 
+import numpy as np
+import umap.umap_ as umap
+from collections import Counter
+import matplotlib.pyplot as plt
+
+from sklearn.cluster import DBSCAN
+
+import sys
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+from scripts.nets_and_embeddings import *
+
+params = {
+    "N": 10000,
+    "k": 5,
+    "maxk": 1000,
+    "minc": 20,
+    "maxc": 1000,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+}
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+#path_name = "/nobackup/gogandhi/alt_means_sans_k/data/experiment_changing_negative_samples"
+net, community_table, emb = create_and_save_network_and_embedding(params, emb_params, path_name=None, save_file=False)
+print(len(set(community_table['community_id'])))
+34
+
+CELL 1 exec 2 
+# We are visualising how different the communities produced by
+# Kmeans and the algorithm are compared to the ground truth
+
+# First get clusters for both methods,
+
+from scripts.similarity_scores import *
+from sklearn.cluster import KMeans 
+
+
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+X = emb.copy()
+kmeans = KMeans(n_clusters= len(set(community_table["community_id"])), random_state=0).fit(X)
+kmeans_labels = kmeans.labels_
+esim_k = calc_esim(community_table["community_id"], kmeans_labels)
+print(esim_k)
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:1416: FutureWarning: The default value of `n_init` will change from 10 to 'auto' in 1.4. Set the value of `n_init` explicitly to suppress the warning
+  super()._check_params_vs_input(X, default_n_init=10)
+
+0.8977837361873756
+
+CELL 2 exec 15 DUPLICATE 21 cell9
+(0.9865913017586591, array([[0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0],
+       ...,
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0],
+       [0, 0, 0, ..., 0, 0, 0]]))
+
+CELL 3 exec 6 
+import numpy as np
+from scipy import sparse
+import copy
+
+def calc_esim(y, ypred):
+    ylab, y = np.unique(y, return_inverse=True)
+    ypredlab, ypred = np.unique(ypred, return_inverse=True)
+    
+    Ka, Kb = len(ylab), len(ypredlab)
+    K = np.maximum(Ka, Kb)
+    N = len(y)
+    
+    UA = sparse.csr_matrix((np.ones_like(y), (np.arange(y.size), y)), shape=(N,K))
+    UB = sparse.csr_matrix((np.ones_like(ypred), (np.arange(ypred.size), ypred)), shape=(N, K))    
+    
+    nA = np.array(UA.sum(axis=0)).reshape(-1)
+    nB = np.array(UB.sum(axis=0)).reshape(-1)
+    nAB = (UA.T @ UB).toarray()
+    nAB_rand = np.outer(nA, nB) / N
+    
+    Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    Q = 1 / np.maximum(Q, 1)
+    S = np.sum(np.multiply(Q, (nAB**2))) / N
+   
+    #Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    #Q = 1 / np.maximum(Q, 1)
+    Srand = np.sum(np.multiply(Q, (nAB_rand**2))) / N
+    Scorrected = (S - Srand) / (1 - Srand)
+    return Scorrected, nAB
+
+# Example usage:
+#y_true = np.array([59, 59, 101, 10, 101, 101])
+#y_pred = np.array([1, 1, 2, 3, 2, 3])
+
+y_true= copy.deepcopy(community_table['community_id'])
+y_pred = copy.deepcopy(kmeans_labels)
+y_prop = copy.deepcopy(proposed_labels)
+
+esim_score, nAB = calc_esim(y_true, y_pred)
+esim_p = calc_esim(community_table["community_id"], proposed_labels)
+
+print("Element-centric similarity:", esim_score)
+Element-centric similarity: 0.8977837361873756
+
+CELL 4 exec 43 
+# y_true= copy.deepcopy(community_table['community_id'])
+# y_pred = copy.deepcopy(kmeans_labels)
+# y_prop = copy.deepcopy(proposed_labels)
+
+from scipy.spatial.distance import cosine
+
+def metric(arrays ,metric):
+    if len(arrays) ==2:
+        vector1 = arrays[0]
+        vector2 = arrays[1]
+
+    if metric=='centroid':
+        stacked_arrays = np.vstack(arrays)
+        centroid = np.mean(stacked_arrays, axis=0)
+        return centroid
+    
+    if metric=='euclidean':
+        euclidean_distance = np.linalg.norm(vector1 - vector2)
+        return euclidean_distance
+    
+    if metric=='cosine':
+        return  1 - cosine(vector1, vector2)
+    
+    if metric == 'dot':
+        return np.dot(vector1, vector2) / (np.linalg.norm(vector1) * np.linalg.norm(vector2))
+    
+    
+
+def misclassification(net, community_table, emb,y_true, y_pred, algorithm_labels, nAB):
+
+    yclab, yc = np.unique(y_true, return_inverse=True)
+    ypclab, ypc = np.unique(y_pred, return_inverse=True)
+    print(len(yclab),len(ypclab))
+    misclass_dict = {} # Key is ground truth label, values are predicted labels which were classified as given ground truth
+    for i in range(len(nAB)):
+        x = np.where(nAB[i]!=0)[0]
+        if len(x)!=1:
+            misclass_dict[yclab[i]] = ypclab[x]
+            print(yclab[i],ypclab[x])
+    #         set_combined = ()
+    #         for j in ypclab[x]:
+    #             set_combined = set(set_combined).union(set(list(kmeans_cluster_nodes[j][0])))
+    #         print(yclab[i],ypclab[x], set(list(ground_truth_cluster_nodes[yclab[i]]))==set_combined )
+    
+    # For each key in dict, we take the centroid of that vectors in that cluster.
+    # we do the same for each of the values. The difference comes from the nodes belonging to that cluster.
+    # Once done, we can calculate euclidean distances, cosine, degree etc,
+    ground_truth_cluster_nodes={}
+    for key in misclass_dict.keys():
+        ground_truth_cluster_nodes[key] = list(community_table[community_table['community_id']==key]['node_id'])
+
+    algorithm_cluster_nodes={}
+    for values in misclass_dict.values():
+        for value in values:
+            algorithm_cluster_nodes[value] = (np.where(algorithm_labels==value))
+            
+
+    ground_truth_centroids = {}
+    for key in ground_truth_cluster_nodes.keys():
+        vectors_of_nodes = [emb[i] for i in ground_truth_cluster_nodes[key]]
+        ground_truth_centroids[key] = metric(vectors_of_nodes, 'centroid')
+
+
+    algorithm_centroids={}
+
+    for key in algorithm_cluster_nodes.keys():
+        vectors_of_nodes = [emb[i] for i in algorithm_cluster_nodes[key]]
+        algorithm_centroids[key] = metric(vectors_of_nodes, 'centroid')
+
+
+
+    # Distance between the misclassified kmeans and ground truth:
+    distances_mis={'euclidean':[], 'cosine':[], 'dot':[]}
+    for key, values in misclass_dict.items():
+        for metrics in ['euclidean','cosine','dot']:
+            dists_temp = []
+            for value in values:
+                dists_temp.append(round(metric([ground_truth_centroids[key],algorithm_centroids[value]],metrics),4))
+            distances_mis[metrics].append(dists_temp)
+    for key,values in distances_mis.items():
+        print(key)
+        for value in values:
+            print(value)
+        
+    for key, values in misclass_dict.items():
+        temp_gt=[]
+        temp_algo = []
+        avg_deg_gt = round(np.mean([np.sum(net[node]) - 1 for node in ground_truth_cluster_nodes[key]]),2)
+        nodes = [algorithm_cluster_nodes[value][0] for value in values]
+        avg_deg_km = []
+        for nodeclus in nodes:
+            arr=[]
+            for node in nodeclus:
+                arr.append(np.sum(net[node])-1)
+            avg_deg_km.append(round(np.mean(arr),2))
+        #avg_deg_km = 
+        print("gt: ", avg_deg_gt , "algo: ", avg_deg_km)
+        temp_gt = temp_gt.append(avg_deg_gt)
+        temp_algo = temp_algo.append(np.mean(avg_deg_km))
+
+    for key, values in misclass_dict.items():
+        print("gt: ", len(ground_truth_cluster_nodes[key]), "algo: ", [len(algorithm_cluster_nodes[elm][0]) for elm in values])        
+    
+    return distances_mis
+CELL 5 exec 44 
+y_true= copy.deepcopy(community_table['community_id'])
+y_pred = copy.deepcopy(proposed_labels)
+esim_score, nAB = calc_esim(y_true, y_pred)
+distances = misclassification(net, community_table, emb, y_true, y_pred, proposed_labels, nAB)
+[full stream in extraction]
+7 algo:  [287, 712, 54, 576]
+gt:  59 algo:  [545, 429, 56, 615]
+gt:  68 algo:  [123, 284]
+gt:  53 algo:  [154, 544]
+gt:  61 algo:  [284, 60]
+gt:  59 algo:  [675, 229, 54, 418, 310]
+gt:  68 algo:  [544, 67]
+gt:  72 algo:  [551, 310, 70]
+gt:  62 algo:  [408, 60, 291]
+gt:  67 algo:  [445, 163]
+gt:  53 algo:  [653, 346, 297, 166, 833, 47]
+gt:  65 algo:  [282, 187]
+gt:  60 algo:  [722, 264, 113]
+gt:  58 algo:  [123, 282]
+gt:  50 algo:  [284, 48, 487]
+gt:  63 algo:  [594, 61]
+gt:  59 algo:  [58, 544]
+
+CELL 6 exec 45 
+y_true= copy.deepcopy(community_table['community_id'])
+y_pred = copy.deepcopy(kmeans_labels)
+esim_score, nAB = calc_esim(y_true, y_pred)
+distances_km= misclassification(net, community_table, emb, y_true, y_pred, kmeans_labels, nAB)
+[full stream in extraction]
+go:  [340, 476]
+gt:  758 algo:  [357, 401]
+gt:  668 algo:  [254, 414]
+gt:  705 algo:  [330, 375]
+gt:  673 algo:  [316, 357]
+gt:  53 algo:  [252, 252]
+gt:  825 algo:  [347, 478]
+gt:  706 algo:  [354, 352]
+gt:  683 algo:  [318, 365]
+gt:  442 algo:  [141, 301]
+gt:  461 algo:  [201, 260]
+gt:  290 algo:  [112, 178]
+gt:  627 algo:  [218, 409]
+gt:  575 algo:  [242, 335]
+gt:  586 algo:  [274, 312]
+gt:  424 algo:  [226, 198]
+gt:  72 algo:  [419, 238]
+gt:  911 algo:  [316, 595]
+gt:  835 algo:  [377, 458]
+
+CELL 7 exec 48 
+for key in ['euclidean','cosine']:
+    temp1=[]
+    temp2=[]
+    for value1 in (distances[key]):
+        temp1.append(np.mean(value1))
+    for value2 in distances_km[key]:
+        temp2.append(np.mean(value2))
+    print(f"Average {key} distance from ground truth for misclassified belonging to \n alt_means = {round(np.mean(temp1),3)} and kmeans = {round(np.mean(temp2),3)}")
+Average euclidean distance from ground truth for misclassified belonging to 
+ alt_means = 2.521 and kmeans = 0.521
+Average cosine distance from ground truth for misclassified belonging to 
+ alt_means = 0.639 and kmeans = 0.952
+
+CELL 8 exec 32 
+for value1 in distances['dot']:
+    print(value1)
+[0.9974, 0.9973]
+[0.9939, 0.9986]
+[0.996, 0.9983]
+[0.5343, 0.5968, 0.4447, 0.4937, 0.5232, 0.3591]
+[0.9918, 0.9992]
+[0.9982, 0.9964]
+[0.9862, 0.9995]
+[0.9968, 0.9977]
+[0.9974, 0.9974]
+[0.9964, 0.9969]
+[0.9962, 0.998]
+[0.9961, 0.998]
+[0.9971, 0.9977]
+[0.9961, 0.9985]
+[0.997, 0.9977]
+[0.997, 0.9976]
+[0.6831, 0.4525]
+[0.9964, 0.9981]
+[0.9974, 0.9973]
+[0.997, 0.9977]
+[0.9939, 0.9987]
+[0.9963, 0.9978]
+[0.9953, 0.9981]
+[0.9949, 0.9985]
+[0.9961, 0.9981]
+[0.9971, 0.9978]
+[0.9974, 0.9966]
+[0.6403, 0.5223]
+[0.9954, 0.9987]
+[0.9969, 0.9979]
+
+CELL 9 exec 26 
+
+ERROR TypeError: 'list' object cannot be interpreted as an integer
+CELL 10 exec 52 
+# Why does Kmeans not work? Let's look at GT:  34 Kmeans: [ 65 258]
+# let's visualize the vectors belonging to gt cluster 34
+ground_truth_cluster_nodes[34]
+ERROR NameError: name 'ground_truth_cluster_nodes' is not defined
+CELL 11 exec 51 
+print("wdwd")
+wdwd
+
+CELL 12 exec None 

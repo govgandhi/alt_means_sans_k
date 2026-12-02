@@ -1,0 +1,48 @@
+archive/kmeans/creating and embedding LFR nets.ipynb
+
+=== CELL 0 [code] execution=1 ===
+import lfr
+import embcom
+
+=== CELL 1 [code] execution=2 ===
+params = {
+    "N": 1000,     # number of nodes
+    "k": 25,       # average degree
+    "maxk": 100,   # maximum degree sqrt(10*N)
+    "minc": 5,    # minimum community size
+    "maxc": 100,   # maximum community size sqrt(10*N)
+    "tau": 3.0,    # degree exponent
+    "tau2": 1.0,   # community size exponent
+    "mu": 0.2,     # mixing rate
+}
+
+ng = lfr.NetworkGenerator()
+data = ng.generate(**params)
+
+net = data["net"]                  # scipy.csr_sparse matrix
+community_table = data["community_table"]  # pandas DataFrame
+seed = data["seed"]                # Seed value
+
+=== CELL 2 [code] execution=9 ===
+model = embcom.embeddings.Node2Vec(window_length = 10, walk_length=80, num_walks=10)
+
+model.fit(net)
+
+emb = model.transform(dim=64)
+
+=== CELL 3 [code] execution=None ===
+file_name = f"LFR_n_{params['N']}_tau1_{params['tau']}_tau2_{params['tau2']}_mu_{params['mu']}_k_{params['k']}_mincomm_{params['minc']}_seed_{data['seed']}"
+path_name = "/nobackup/gogandhi/kmeans/data/"
+embedding_name = f"sadamori_node2vec_window_length_{window_length}_dim_{dim}"
+sparse.save_npz(path_name+"net_"+file_name + ".npz" ,net) 
+#np.savez_compressed(path_name+"community_table"+file_name+ ".npz",community_table)
+community_table.to_csv(path_name+"community_table"+file_name+ ".npz",index=False)
+np.savez_compressed(path_name+"emb"+file_name + embedding_name+ ".npz",emb = emb)
+
+
+=== CELL 4 [code] execution=None ===
+net = sparse.load_npz(path_name+"net_"+file_name + ".npz")
+community_table = pd.read_csv(path_name+"community_table"+file_name+ ".npz")
+emb = np.load(path_name+"emb"+file_name + embedding_name+ ".npz")['emb']
+
+=== CELL 5 [code] execution=None ===

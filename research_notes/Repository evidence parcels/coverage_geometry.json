@@ -1,0 +1,2862 @@
+{
+  "scope": "36 notebooks from 20250210 onward plus are_angles_important and theory/helper scripts; zero-based cells. Other notebook families audited separately.",
+  "notebook_count": 36,
+  "cell_count": 475,
+  "notebooks": [
+    {
+      "path": "are_angles_important/Angular Synchronization.ipynb",
+      "sha256": "7eac70024d3c098a6ca9477208e5f0674cb842a80939649a9f978ad6f236ac3c",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cell_count": 4,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2
+        ],
+        "cells_with_images": [
+          2
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G11"
+      ],
+      "disposition": "Angular-sync method or saved node2vec/Mercator comparison; signed/unsigned phase distinction and missing inputs stated.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/are_angles_important__Angular Synchronization.ipynb.txt"
+    },
+    {
+      "path": "are_angles_important/LFR Testing.ipynb",
+      "sha256": "bfccbdca7e7221b8d2f4d22a79c70ae64a50620351f4a6cd8dde105698bf5311",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "cell_count": 31,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          14,
+          15,
+          16,
+          17,
+          19,
+          20,
+          23,
+          24,
+          26,
+          27,
+          28,
+          29
+        ],
+        "cells_with_images": [
+          0,
+          5,
+          6,
+          10,
+          16,
+          24,
+          27,
+          28
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G11"
+      ],
+      "disposition": "Angular-sync method or saved node2vec/Mercator comparison; signed/unsigned phase distinction and missing inputs stated.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/are_angles_important__LFR Testing.ipynb.txt"
+    },
+    {
+      "path": "are_angles_important/SBM testing.ipynb",
+      "sha256": "acaf636bbba2069ca8eca7054518c69222ecada53b28a748f58e4224e7951234",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "cell_count": 23,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1,
+          5,
+          6,
+          7,
+          10,
+          11,
+          14,
+          15,
+          18,
+          19,
+          21
+        ],
+        "cells_with_images": [
+          1,
+          6,
+          7,
+          11,
+          19,
+          21
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G11"
+      ],
+      "disposition": "Angular-sync method or saved node2vec/Mercator comparison; signed/unsigned phase distinction and missing inputs stated.",
+      "exact_source_duplicates": [
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 7
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 9
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 21
+          }
+        },
+        {
+          "cell": 17,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 22
+          }
+        },
+        {
+          "cell": 18,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 23
+          }
+        },
+        {
+          "cell": 19,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 24
+          }
+        },
+        {
+          "cell": 20,
+          "same_source_as": {
+            "path": "are_angles_important/LFR Testing.ipynb",
+            "cell": 25
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/are_angles_important__SBM testing.ipynb.txt"
+    },
+    {
+      "path": "are_angles_important/Untitled.ipynb",
+      "sha256": "e34271c0f38df9dcbbcfae05a702fbb52586271384997c94ebc70983b65265e8",
+      "cells_inspected": [
+        0
+      ],
+      "cell_count": 1,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [],
+      "disposition": "Empty notebook; no result.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/are_angles_important__Untitled.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+      "sha256": "cef65b0be92d6c768c031614b99b0ecc2e57cb81bafb4fd87d7737d184c0b836",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cell_count": 16,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          11,
+          14
+        ],
+        "cells_with_images": [
+          8
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__Final - Modding Sadamori's Torch N2V.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Modding Sadamori's Torch N2V with geoopt.ipynb",
+      "sha256": "89b934de8d71a005b0c798ddd7779e8a7ab477b561797899a5526103f35bf48b",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cell_count": 18,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          0,
+          2,
+          4,
+          5,
+          6,
+          8,
+          10,
+          12,
+          13,
+          15,
+          16
+        ],
+        "cells_with_images": [
+          10
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 7
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 9
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 15,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 14
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__Modding Sadamori's Torch N2V with geoopt.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/N2V on Spherical Manifold.ipynb",
+      "sha256": "bc349bb4d82fa98234bbb521b03c70a4bae4aa18bf083b4a4c008ddee3688f98",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cell_count": 11,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          3,
+          7,
+          8,
+          9
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+            "cell": 1
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__N2V on Spherical Manifold.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+      "sha256": "5b712514e432791c43bdda454a903152295570aded21ee4ee25551e7af3e88fd",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "cell_count": 8,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          0,
+          5,
+          6
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__Node2Vec - Pytorch  + C.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch - To Sadamori.ipynb",
+      "sha256": "9d4082733560fbf06f19b1c1bdc6d9f4bbfc4e778f9fd8ddd2e264a6590a3937",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "cell_count": 9,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+            "cell": 6
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__Node2Vec - Pytorch - To Sadamori.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb",
+      "sha256": "0061dbae4061b1b66a6f458c0ecdbb15f79db89ef4d2dea9b6afda8eb1894c36",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "cell_count": 10,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "cells_with_images": [
+          5
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+            "cell": 1
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch - To Sadamori.ipynb",
+            "cell": 6
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__Node2Vec - Pytorch Optimized.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec.ipynb",
+      "sha256": "9f66c87edd857710b3631f2685722fd64d3face6b3527a739e9eba5095bbb904",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "cell_count": 13,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          7,
+          9
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250210_modding_node2vec__Node2Vec.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+      "sha256": "9443317bb9d993ec2cd095c54389a961320ffb5671ef86ec7754df2d5ee7faa3",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cell_count": 5,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          3
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Creating modded N2V embeddings - cinder.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - ember.ipynb",
+      "sha256": "b7d30d03f94bcafa81cbdc85cfe54a01831bcd0086104e06ee0f91850abc639c",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cell_count": 4,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+            "cell": 1
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Creating modded N2V embeddings - ember.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings.ipynb",
+      "sha256": "62bbd83366fc1a3789d6fa5a55383f8aec21f2c7c7e3b99ca610446adf94913f",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cell_count": 4,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": [
+          {
+            "cell": 2,
+            "error": "KeyboardInterrupt"
+          }
+        ]
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+            "cell": 1
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Creating modded N2V embeddings.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+      "sha256": "d3fee8b1bebacdb673a578082bff1c331966de174d26004827a31885d6c51995",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cell_count": 18,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          9,
+          14,
+          15,
+          16
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded Alt-Means on Modded N2V-Copy1.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy2.ipynb",
+      "sha256": "180e904872bf811e4f2ecc679d67353bda89edc99198892c9fb2bf04e11992e7",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "cell_count": 17,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          9,
+          14,
+          15
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 7,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 7
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 15,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded Alt-Means on Modded N2V-Copy2.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+      "sha256": "aef4a045bcb767e2bdd868e1d04a4aedba7c259b67ed3e674177aa66b171e6bc",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "cell_count": 20,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          6,
+          9,
+          14,
+          15,
+          16,
+          17
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded Alt-Means on Modded N2V-ember-Copy1.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember.ipynb",
+      "sha256": "4a245595363e82e12b4ba0de6773d3b4f5557170162c58926f1f6a22830f0e6e",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "cell_count": 19,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          6,
+          9,
+          14,
+          15,
+          16
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 1
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 7,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 7
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 9
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        },
+        {
+          "cell": 17,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 18
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded Alt-Means on Modded N2V-ember.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V.ipynb",
+      "sha256": "431368021932be56750c70f14963dfd22cc33c45bef5e9a78ea0d48d59f5d084",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "cell_count": 18,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          9,
+          14,
+          15,
+          16
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 1
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 7,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 7
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 9
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded Alt-Means on Modded N2V.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+      "sha256": "10acc6469c28ec1716d45d712f4ff3106b5a5aaf967545c0b05144414de8e28d",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "cell_count": 19,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          12,
+          15,
+          17
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 14,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded K-Means on Modded N2V - ember final.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember.ipynb",
+      "sha256": "787ba8c314b12c94004d049ffd9d9cd10c3b8e956c8705e8cc973bc9e20f9792",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "cell_count": 19,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          12,
+          15,
+          16
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": [
+          {
+            "cell": 15,
+            "error": "KeyboardInterrupt"
+          }
+        ]
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 1
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 14,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded K-Means on Modded N2V - ember.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb",
+      "sha256": "9896b0433c26ae6905c3bbc3ac444b90d2e68102830dd33a49b3a4a557d09916",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "cell_count": 20,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          4,
+          13,
+          16,
+          17,
+          18
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 7,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 14,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 15,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 18,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded K-Means on Modded N2V-Copy1.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V.ipynb",
+      "sha256": "cb9a6352ca58372b3cc775a16e7ebace38a1bbd7db63b84cea73d089fb6e91e7",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "cell_count": 19,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          3,
+          12,
+          15,
+          16,
+          17
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+            "cell": 3
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 5,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 5
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 7,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 14,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 17,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+            "cell": 16
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Modded K-Means on Modded N2V.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Plotting Results - new.ipynb",
+      "sha256": "f09511b98eda836ed19ea1452e3f1c784ee1f4ca73cb88755ff02f004780c8c6",
+      "cells_inspected": [
+        0,
+        1,
+        2
+      ],
+      "cell_count": 3,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1
+        ],
+        "cells_with_images": [
+          1
+        ],
+        "image_cells_visually_inspected": [
+          1
+        ],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Plotting Results - new.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Plotting Results.ipynb",
+      "sha256": "91309a0dcb36a2dde16f924532b512cadb4a6ff0c5aaf02ea557e90febc04bfe",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "cell_count": 6,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "cells_with_images": [
+          1,
+          4
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G02",
+        "G03"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250219_changing_n2v_metric/Plotting Results - new.ipynb",
+            "cell": 0
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250219_changing_n2v_metric__Plotting Results.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250312_why_cosine/Effective rank hypothesis.ipynb",
+      "sha256": "dd6aec8b90d965438b9720a8c1a35e7c8046471b3eb843f899ea139a2d49ea36",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "cell_count": 12,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          4,
+          5,
+          9,
+          10
+        ],
+        "cells_with_images": [
+          5,
+          10
+        ],
+        "image_cells_visually_inspected": [
+          5,
+          10
+        ],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G04"
+      ],
+      "disposition": "Effective-rank/PCA diagnostic saved plots and example; Gaussian calculation reproduced, network embeddings missing.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250312_why_cosine__Effective rank hypothesis.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/Core-Periphery Example.ipynb",
+      "sha256": "766f030e28a1c978015fc0c83af147afb0095d8710d5ab1a028ba2d883710a51",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cell_count": 11,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "cells_with_images": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G07"
+      ],
+      "disposition": "Saved role/community partition example; unseeded and no isolated radial intervention.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__Core-Periphery Example.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/DSBM Example.ipynb",
+      "sha256": "2902eccfeb00f62907e30ddba8478152fe5e20eb81e8015280ecabe6823c0814",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "cell_count": 11,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "cells_with_images": [
+          1,
+          3,
+          5,
+          6,
+          8
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G08"
+      ],
+      "disposition": "Saved heterogeneous block example; clipped probability caveat and copied invalid stars t-test excluded.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__DSBM Example.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/N2v on Spherical Manifold K=5.ipynb",
+      "sha256": "4fe4cdd7f0744f9eefe8b2cf52fa21e7d45bdffe297da317eaff74d82b0800e1",
+      "cells_inspected": [
+        0,
+        1
+      ],
+      "cell_count": 2,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          0
+        ],
+        "cells_with_images": [],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Saved LFR pair-AUC and sphere comparison, or batch code; no independent training reproduction.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__N2v on Spherical Manifold K=5.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/Ring of Stars Example.ipynb",
+      "sha256": "3078486f477303fb800c6152b8ff1121f2920f375c9e6d871abd4e0d446032ce",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "cell_count": 7,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cells_with_images": [
+          1,
+          2,
+          4,
+          5
+        ],
+        "image_cells_visually_inspected": [
+          2
+        ],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G06"
+      ],
+      "disposition": "Saved structural-role norm observation, graph fixture; no independent training reproduction.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/Core-Periphery Example.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 3,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/DSBM Example.ipynb",
+            "cell": 4
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__Ring of Stars Example.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+      "sha256": "b1ca5ce080c1e20065f2eaeec5af7f926bd9b5dc255fffae88565d517056e722",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "cell_count": 20,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "cells_with_images": [
+          3,
+          4,
+          6,
+          7,
+          9,
+          15
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": [
+          {
+            "cell": 17,
+            "error": "Exception"
+          }
+        ]
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Saved LFR pair-AUC and sphere comparison, or batch code; no independent training reproduction.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode? copy.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb",
+      "sha256": "b1ca5ce080c1e20065f2eaeec5af7f926bd9b5dc255fffae88565d517056e722",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "cell_count": 20,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "cells_with_images": [
+          3,
+          4,
+          6,
+          7,
+          9,
+          15
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": [
+          {
+            "cell": 17,
+            "error": "Exception"
+          }
+        ]
+      },
+      "parcel_ids": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "disposition": "Saved LFR pair-AUC and sphere comparison, or batch code; no independent training reproduction.",
+      "exact_source_duplicates": [
+        {
+          "cell": 0,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 0
+          }
+        },
+        {
+          "cell": 1,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 1
+          }
+        },
+        {
+          "cell": 2,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 2
+          }
+        },
+        {
+          "cell": 4,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 4
+          }
+        },
+        {
+          "cell": 6,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 6
+          }
+        },
+        {
+          "cell": 7,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 7
+          }
+        },
+        {
+          "cell": 8,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 8
+          }
+        },
+        {
+          "cell": 9,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 9
+          }
+        },
+        {
+          "cell": 10,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 10
+          }
+        },
+        {
+          "cell": 11,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 11
+          }
+        },
+        {
+          "cell": 12,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 12
+          }
+        },
+        {
+          "cell": 13,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 13
+          }
+        },
+        {
+          "cell": 14,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 14
+          }
+        },
+        {
+          "cell": 15,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 15
+          }
+        },
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 16
+          }
+        },
+        {
+          "cell": 17,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 17
+          }
+        },
+        {
+          "cell": 18,
+          "same_source_as": {
+            "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+            "cell": 18
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250512_what_does_node2vec_encode__What does n2v encode?.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250904_testing_n2v_mod/DBSM testing.ipynb",
+      "sha256": "352969c94f10dafdf2a462b09a80c2a7d5309f8748949293cddfcdebc607ede7",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "cell_count": 10,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          2,
+          3,
+          4,
+          6,
+          7
+        ],
+        "cells_with_images": [
+          2,
+          7
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": [
+          {
+            "cell": 2,
+            "error": "ValueError"
+          }
+        ]
+      },
+      "parcel_ids": [
+        "G01",
+        "G09"
+      ],
+      "disposition": "Core-periphery direction/radius ablation; saved interpretable tables, missing checkpoints and training confounds.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250904_testing_n2v_mod__DBSM testing.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250904_testing_n2v_mod/Norms and Degree.ipynb",
+      "sha256": "61c0d965038bdc3737296651f25854bc0c2981becc15aa6f31dae7d2a0b4d373",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "cell_count": 24,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          11,
+          13,
+          15,
+          16,
+          19,
+          20,
+          21,
+          22
+        ],
+        "cells_with_images": [
+          2,
+          3,
+          5,
+          7,
+          8,
+          19,
+          20,
+          21,
+          22
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G10"
+      ],
+      "disposition": "Mechanistic exploratory diagnostics; early saved calculations distinguished from uninitialized block-LSE and unrun rewiring analysis.",
+      "exact_source_duplicates": [
+        {
+          "cell": 16,
+          "same_source_as": {
+            "path": "notebooks/20250904_testing_n2v_mod/Norms and Degree.ipynb",
+            "cell": 13
+          }
+        }
+      ],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250904_testing_n2v_mod__Norms and Degree.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20250904_testing_n2v_mod/Testing Spherical training.ipynb",
+      "sha256": "b0b531831382de10a98e9aea180ad7277ad6bd34fc3a3bcfea03df80ec3a7ff3",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "cell_count": 8,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "cells_with_images": [
+          1,
+          2,
+          3,
+          5,
+          6
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": []
+      },
+      "parcel_ids": [
+        "G01",
+        "G09"
+      ],
+      "disposition": "Probe design and unit-norm control; difficult-SBM empirical inference blocked by v3/v2 mismatch and asymmetric generation.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20250904_testing_n2v_mod__Testing Spherical training.ipynb.txt"
+    },
+    {
+      "path": "notebooks/20251106_reg_lap_DCSBM/DCSBM Regularized Laplacian.ipynb",
+      "sha256": "6626aae7accfb35426101dbd1ca1361eb3b618f566a435baaf28c8a5f6146313",
+      "cells_inspected": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "cell_count": 15,
+      "inspection": "All source cells; every saved output record extracted and reviewed as text/table/error, with repetitive progress streams summarized. Image claims only from explicitly inspected images or directly extracted Plotly series. Training not rerun.",
+      "output_availability": {
+        "cells_with_outputs": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          12,
+          13
+        ],
+        "cells_with_images": [
+          5
+        ],
+        "image_cells_visually_inspected": [],
+        "errors": [
+          {
+            "cell": 10,
+            "error": "NameError"
+          }
+        ]
+      },
+      "parcel_ids": [
+        "G12",
+        "G13"
+      ],
+      "disposition": "Exact walk-kernel identity; valid saved SVD subspace calculation separated from invalid nonsymmetric eigh output.",
+      "exact_source_duplicates": [],
+      "extract": "research_notes/Repository evidence parcels/geometry_extracts/notebooks__20251106_reg_lap_DCSBM__DCSBM Regularized Laplacian.ipynb.txt"
+    }
+  ],
+  "relevant_own_scripts_and_notes": [
+    {
+      "path": "notebooks/20250210_modding_node2vec/skipgram_ops.cpp",
+      "exists": true,
+      "sha256": "9425bda2eaf7d8f5f8ff30da94f60d2fd2270839bec53c2453f2761846154460",
+      "parcel_ids": [
+        "G02"
+      ],
+      "disposition": "Own C++ scoring extension: beta scales both scores but wrapper .item detaches beta gradient."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/spherical_n2v.py",
+      "exists": true,
+      "sha256": "3cae975e726ea1a7115e0a7127fefa774ff1b9044fd8adc2f827b8e4c6ad88bb",
+      "parcel_ids": [
+        "G02",
+        "G05"
+      ],
+      "disposition": "Batch-generation script; no explicit manifold flag and historical package default missing."
+    },
+    {
+      "path": "notebooks/20260121_DCSBM_proof/generate_plots.py",
+      "exists": true,
+      "sha256": "c72f2a97322ae8d7c91d6d85fc37adaf1ab82d153632e816d604c11964679dce",
+      "parcel_ids": [
+        "G13"
+      ],
+      "disposition": "Excluded empirical inference: largest-component node-ID mismatch and stationary/Fiedler selection issue."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/01_foundations.py",
+      "exists": true,
+      "sha256": "0d20ba50dc6bb2acd534d45b5d1f6b71a0acb4aa17f1861ebb83643d17e94f18",
+      "parcel_ids": [
+        "G12",
+        "G13"
+      ],
+      "disposition": "Exact operator relation retained; transformed-basis principal-angle calculation invalid without orthonormalization."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/run_test.py",
+      "exists": true,
+      "sha256": "1eceaf155d3288e594f6cfd75c4b4ff0fb86fbe00c0599b44d7a6f0075a3b2a0",
+      "parcel_ids": [
+        "G12",
+        "G13"
+      ],
+      "disposition": "Original-space SVD comparison distinct from column-normalized transformed-space calculation; saved arrays unavailable."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/train_n2v.sh",
+      "exists": true,
+      "sha256": "646f679a18f8f16b19dbc4c33e872f1b3963539d1b36495294270d09b182f3df",
+      "parcel_ids": [
+        "G13"
+      ],
+      "disposition": "Training helper, no independent result."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/HONEST_ASSESSMENT.md",
+      "exists": true,
+      "sha256": "26892450f943b0224ce004f69804c3ab2d8bdd485c435175cc64acca37672d8e",
+      "parcel_ids": [
+        "G13"
+      ],
+      "disposition": "Later qualification of earlier empirical claims; not new evidence."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/RIGOROUS_RESULTS.md",
+      "exists": true,
+      "sha256": "0b3a4ff7dd676bd5f01612d228a78aad8aea423274de5cc4ad143f8aee3d25b6",
+      "parcel_ids": [
+        "G13"
+      ],
+      "disposition": "Historical overstatement; not proof of trained-norm law."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/SUMMARY.md",
+      "exists": true,
+      "sha256": "38893b2ae197b2a7c472c4ac1c3fff69623083639e67cc8ca66581bcb50d3b52",
+      "parcel_ids": [
+        "G13"
+      ],
+      "disposition": "Historical summary superseded in interpretation by explicit limitations."
+    },
+    {
+      "path": "notebooks/laplacian_n2v_theory/plan.md",
+      "exists": true,
+      "sha256": "d8df06c8b06932c2ad258eb6abe6fa5e89f2af926dddc332746f2df601e75cad",
+      "parcel_ids": [
+        "G12",
+        "G13"
+      ],
+      "disposition": "Planning document, not completed theory proof."
+    },
+    {
+      "path": "research_notes/issue28_spectral_transfer/check_transfer.py",
+      "exists": true,
+      "sha256": "cd071341f12868e69f4ee6b30c2394d53e4e9c5c855c80dbc65a79e9c88bb4e7",
+      "parcel_ids": [
+        "G14",
+        "G15"
+      ],
+      "disposition": "Original exact/symbolic checks rerun via audit wrapper without overwriting source output."
+    },
+    {
+      "path": "research_notes/issue28_spectral_transfer/check_transfer.json",
+      "exists": true,
+      "sha256": "fe136cec1f1f6f5322e0e92791e520880a3e1f299f92479560a2bda6c140813f",
+      "parcel_ids": [
+        "G14",
+        "G15"
+      ],
+      "disposition": "Saved checks compared to audit reproduction."
+    },
+    {
+      "path": "research_notes/issue28_spectral_transfer/findings.md",
+      "exists": true,
+      "sha256": "d615f32a93d3554945ac349f2bec178830c39e8e19550a8fe2bc26db751b6f3f",
+      "parcel_ids": [
+        "G14",
+        "G15"
+      ],
+      "disposition": "Parameter translation, attributed concentration specialization, exact counterexample and first-order radial identity."
+    }
+  ],
+  "saved_html_series_extracted": [
+    "notebooks/20250219_changing_n2v_metric/iframe_figures/figure_13.html",
+    "notebooks/20250219_changing_n2v_metric/interactive_plot.html",
+    "notebooks/20250219_changing_n2v_metric/plot.html",
+    "notebooks/20250512_what_does_node2vec_encode/community_auc_compare.html",
+    "notebooks/20250512_what_does_node2vec_encode/compare_three.html",
+    "notebooks/20250512_what_does_node2vec_encode/emb_auc_compare.html",
+    "notebooks/20250512_what_does_node2vec_encode/unconstrained_vs_spherical.html"
+  ],
+  "duplicates_and_superseded": [
+    "What does n2v encode? copy.ipynb repeats original source; not independent replication.",
+    "Nine February metric notebook variants share implementation/source and often exact output; source-level duplicates listed per notebook.",
+    "Old and new plotting notebooks use different cosine embedding paths; their differing aggregate HTMLs must not be pooled.",
+    "Blank-source saved plots/tables have no recoverable execution configuration and are not independent evidence.",
+    "January 2026 generate_plots.py figure is excluded due alignment/selection errors; historical spectral summary claims are not proofs."
+  ],
+  "missing_inputs": [
+    "/nobackup/gogandhi and /l/research HPC LFR graph NPZ, community CSV, embedding PKL and per-run clustering TXT files",
+    "Historical installed node2vecs/TorchNode2Vec package implementations and training manifests",
+    "emb_ckpts_v2, emb_ckpts_v3, emb_ckpts_cp_big and emb_ckpts_cp_med arrays",
+    "Mercator .inf_coord files and verified node-ID mapping",
+    "laplacian_n2v_theory matrices.npz and embeddings.npz claimed by summaries but absent",
+    "Original graph, E and context matrices for November spectral notebook"
+  ],
+  "excluded_vendored_code": [
+    {
+      "path": "libs/node2vec",
+      "reason": "Uninitialized submodule, no files to inspect",
+      "gitlink": "79b9c74826b6251424d7743df72ccf4a7910af61"
+    },
+    {
+      "path": "are_angles_important/mercator",
+      "reason": "Uninitialized external submodule; not project-owned algorithm",
+      "gitlink": "8ce3665cfae51424553da2b79ec03816930a2914"
+    },
+    {
+      "path": "libs/libs_for_gensim/community-detection-via-neural-embedding",
+      "reason": "Uninitialized external dependency, not inspected as own contribution"
+    }
+  ],
+  "reproduction_scripts": [
+    "inspect_geometry.py",
+    "compact_geometry.py",
+    "inspect_geometry_plots.py",
+    "verify_geometry.py",
+    "build_geometry_coverage.py"
+  ],
+  "verification_output": "geometry_verification.json",
+  "no_original_artifacts_modified": true
+}

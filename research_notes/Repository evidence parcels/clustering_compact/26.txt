@@ -1,0 +1,844 @@
+CELL 0 exec None 
+# The underperformance was for the below set of parameters.
+# we can change the params of course, but we still need to know why it underperformed.
+#
+CELL 1 exec 1 
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import get_scores
+
+
+
+def process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, params,csv_file_path):
+    start_time = time.perf_counter()
+
+    if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+        os.mkdir(f"{path_name}/Run_{run_no}/")
+
+    params['mu'] = mu
+    result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, mu] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu,elapsed_time)
+    return run_no, mu, result_run_mu
+
+def save_accumulated_results(results, pathname, score_keys):
+    for run_no, mu, result_run_mu in results:
+        df = pd.DataFrame.from_dict(result_run_mu, orient='index')
+        df.reset_index(inplace=True)
+        df.columns = ['mu'] + list(df.columns[1:])
+        df.to_csv(f"{pathname}/Run_{run_no}/mu_{mu:.2f}_change.csv", index=False)
+
+        
+for tau in [2,2.5,3.0]:        
+        
+    N=10000
+    params = {
+        "N": N,
+        "k": 50,
+        "maxk":  int(np.sqrt(10 * N)),
+        "minc": 50,
+        "maxc": int(np.ceil(np.sqrt(N * 10))),
+        "tau": tau,
+        "tau2": 1.0,
+        "mu": 0.2,
+        }
+
+
+    emb_params = {
+        "method": "node2vec",
+        "window_length": 10,
+        "walk_length": 80,
+        "num_walks": 10,
+        "dim": 64,
+    }
+
+    #If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+    #score_keys = ['kmeans', 'proposed']
+    score_keys = ['kmeans','dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+
+
+    num_cores = 10
+    runs = np.arange(1, 11)
+
+    mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+
+    test_run=False
+
+    device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}"
+    if test_run:
+        path_name += "_test_run"
+
+
+    #################### End of Params #################
+
+    #if not os.path.isdir(path_name):
+    #    os.mkdir(path_name)
+
+    def create_unique_folder(base_folder):
+        if os.path.exists(base_folder):
+            index = 1
+            while True:
+                new_folder = f"{base_folder}_{index}"
+                if not os.path.exists(new_folder):
+                    break
+                index += 1
+        else:
+            new_folder = base_folder
+
+        os.mkdir(new_folder)
+        return new_folder
+
+    path_name = create_unique_folder(path_name)
+    #path_name =  "/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_1"
+
+    csv_file_path = path_name + "/result_stream.csv"
+
+    print("Hello, you can find results at:\n",path_name)
+
+    with open(csv_file_path, 'w', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow(['run_no', 'mu'] + score_keys)
+
+
+
+    for run_no in runs:
+        start_time = time.perf_counter()
+
+        for mu, device_name in zip(mu_values, cycle(device_names)):
+
+            run_no, mu, result_run_mu = process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params),csv_file_path)
+
+        print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+
+[full stream in extraction]
+338
+4 0.2 113.30219015479088
+4 0.25 119.86974308639765
+4 0.3 122.57370642572641
+4 0.35 128.5182130560279
+4 0.4 137.10724077001214
+4 0.45 146.97091929242015
+4 0.5 154.11715302988887
+4 0.55 165.27891533076763
+4 0.6 186.77729627117515
+4 0.65 178.8038849644363
+4 0.7 194.54188204184175
+4 0.75 199.66316348314285
+4 0.8 224.9608112089336
+4 0.85 287.09964822232723
+4 0.9 304.145799446851
+4 0.95 328.62781873345375
+4 1.0 307.61914172023535
+Run took: 3625.31334124133, avg time per mu_val: 181.26566732786597
+
+[full stream in extraction]
+064767
+8 0.3 122.35990455001593
+8 0.35 134.490307867527
+8 0.4 133.64280343428254
+8 0.45 142.57237979769707
+8 0.5 166.00352296605706
+8 0.55 171.857069067657
+8 0.6 176.17286654934287
+8 0.65 201.57355415076017
+8 0.7 194.74212198331952
+8 0.75 206.6662432141602
+8 0.8 233.08695366978645
+8 0.85 300.4608797430992
+8 0.9 306.6010792590678
+8 0.95 318.1499109119177
+8 1.0 321.8709268011153
+Run took: 3680.117612514645, avg time per mu_val: 184.00588102918118
+9 0.05 101.92690940573812
+9 0.1 107.21781269088387
+
+[full stream in extraction]
+9606760889292
+10 0.25 117.10757163167
+10 0.3 125.60390888899565
+10 0.35 129.07326658070087
+10 0.4 152.0588622316718
+10 0.45 143.94547061994672
+10 0.5 176.70262302458286
+10 0.55 165.21442410722375
+10 0.6 173.66728319600224
+10 0.65 180.76709850504994
+10 0.7 191.33553040772676
+10 0.75 200.6394082903862
+10 0.8 225.72242790460587
+10 0.85 295.18883230909705
+10 0.9 305.34897063300014
+10 0.95 322.67327232286334
+10 1.0 329.183472532779
+Run took: 3667.270674459636, avg time per mu_val: 183.36353413481265
+
+CELL 2 exec 2 
+
+
+for avg_k in [5,10]:        
+        
+    N=10000
+    params = {
+        "N": N,
+        "k": avg_k,
+        "maxk":  int(np.sqrt(10 * N)),
+        "minc": 50,
+        "maxc": int(np.ceil(np.sqrt(N * 10))),
+        "tau": 3.0,
+        "tau2": 1.0,
+        "mu": 0.2,
+        }
+
+
+    emb_params = {
+        "method": "node2vec",
+        "window_length": 10,
+        "walk_length": 80,
+        "num_walks": 10,
+        "dim": 64,
+    }
+
+    #If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+    #score_keys = ['kmeans', 'proposed']
+    score_keys = ['kmeans','dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+
+
+    num_cores = 10
+    runs = np.arange(1, 11)
+
+    mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+
+    test_run=False
+
+    device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}"
+    if test_run:
+        path_name += "_test_run"
+
+
+    #################### End of Params #################
+
+    #if not os.path.isdir(path_name):
+    #    os.mkdir(path_name)
+
+    def create_unique_folder(base_folder):
+        if os.path.exists(base_folder):
+            index = 1
+            while True:
+                new_folder = f"{base_folder}_{index}"
+                if not os.path.exists(new_folder):
+                    break
+                index += 1
+        else:
+            new_folder = base_folder
+
+        os.mkdir(new_folder)
+        return new_folder
+
+    path_name = create_unique_folder(path_name)
+    #path_name =  "/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_1"
+
+    csv_file_path = path_name + "/result_stream.csv"
+
+    print("Hello, you can find results at:\n",path_name)
+
+    with open(csv_file_path, 'w', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow(['run_no', 'mu'] + score_keys)
+
+
+
+    for run_no in runs:
+        start_time = time.perf_counter()
+
+        for mu, device_name in zip(mu_values, cycle(device_names)):
+
+            run_no, mu, result_run_mu = process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params),csv_file_path)
+
+        print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+
+[full stream in extraction]
+443871
+4 0.3 85.1753796711564
+4 0.35 87.08134862035513
+4 0.4 88.18023546040058
+4 0.45 93.30870364233851
+4 0.5 96.37380280718207
+4 0.55 127.74633753672242
+4 0.6 144.18038266897202
+4 0.65 172.01477367803454
+4 0.7 161.03322095051408
+4 0.75 167.73119891434908
+4 0.8 154.01506474986672
+4 0.85 166.22918193787336
+4 0.9 172.3035930544138
+4 0.95 161.77320020645857
+4 1.0 173.97077701613307
+Run took: 2461.024427384138, avg time per mu_val: 123.05122177135199
+5 0.05 79.04212132841349
+5 0.1 79.84042755886912
+
+[full stream in extraction]
+.85204996913671
+10 0.25 83.7106653675437
+10 0.3 85.12877877429128
+10 0.35 86.72981493920088
+10 0.4 87.48954981565475
+10 0.45 92.07887968793511
+10 0.5 99.125823084265
+10 0.55 103.69516544789076
+10 0.6 162.87783997878432
+10 0.65 167.92687277123332
+10 0.7 177.68670411780477
+10 0.75 161.12612641230226
+10 0.8 164.91964875161648
+10 0.85 186.64441638439894
+10 0.9 146.37893322855234
+10 0.95 182.59112456813455
+10 1.0 156.58380210772157
+Run took: 2476.344789594412, avg time per mu_val: 123.81723985150457
+
+CELL 3 exec 40 
+# Start Here
+CELL 4 exec 1 
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import clustering_method_values, get_scores
+from scripts.nets_and_embeddings import *
+CELL 5 exec 49 
+# N=10000
+# params = {
+#     "N": N,
+#     "k": 50,
+#     "maxk":  int(np.sqrt(10 * N)),
+#     "minc": 50,
+#     "maxc": int(np.ceil(np.sqrt(N * 10))),
+#     "tau": 3.0,
+#     "tau2": 1.0,
+#     "mu": 0.2,
+#     }
+        
+N=10000
+params = {
+    "N": N,
+    "k": 5,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.75,
+    }
+            
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+#If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+score_keys = ['kmeans', 'proposed']
+
+
+runs = np.arange(1, 11)
+
+
+#mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+
+device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+start_time = time.perf_counter()
+
+net, community_table, seed = create_network(params)
+emb = create_embedding(net, emb_params)
+
+#result_run_mu = clustering_method_values(net, community_table, emb, score_keys, "cuda:3")
+
+        
+print(f"Run took: {time.perf_counter() - start_time}")
+Run took: 24.75029666721821
+
+CELL 6 exec None 
+
+CELL 7 exec 50 DUPLICATE 23 cell1
+0.012945052936188924
+
+CELL 8 exec 51 
+# Untouched method to get clusters
+# Increase num_neighbors to reduce communities with 1/2 members
+
+def proposed_method_labels(emb,device_name, num_neighbors):
+        
+        rpos, cpos, vpos = find_knn_edges(emb, num_neighbors = num_neighbors, device = device_name) # this might involve distance metrics
+        cneg = np.random.choice(emb.shape[0], len(cpos))
+        vneg = np.array(np.sum(emb[rpos, :] * emb[cneg, :], axis=1)).reshape(-1)
+
+        model = LogisticRegression()
+        model.fit(
+            np.concatenate([vpos, vneg]).reshape((-1, 1)),
+            np.concatenate([np.ones_like(vpos), np.zeros_like(vneg)]),
+                )
+        w1, b0 = model.coef_[0, 0], -model.intercept_[0] 
+        return louvain(emb, w1, b0, device = device_name) # this might involve distance metrics
+
+
+for num_neighbors in [100,500,1000,1500,2000,2500]:
+
+    start_time = time.perf_counter()
+
+    proposed_labels = proposed_method_labels(emb,"cuda:3", num_neighbors)
+    esim_p = calc_esim(community_table["community_id"], proposed_labels)
+    print("Esim: ", round(esim_p,3))
+    print(f"No: of communities for {num_neighbors} :",  len(np.unique(proposed_labels)))
+    print(f"Run took: {time.perf_counter() - start_time}")
+Esim:  0.011
+No: of communities for 100 : 805
+Run took: 44.79232645779848
+Esim:  0.013
+No: of communities for 500 : 423
+Run took: 63.205326307564974
+
+ERROR KeyboardInterrupt: 
+CELL 9 exec 39 
+
+Esim:  0.188
+No: of communities for 100 : 508
+Run took: 42.605236537754536
+Esim:  0.334
+No: of communities for 500 : 179
+Run took: 31.954988855868578
+Esim:  0.378
+No: of communities for 1000 : 94
+Run took: 45.58680649846792
+Esim:  0.369
+No: of communities for 1500 : 71
+Run took: 38.485752146691084
+Esim:  0.339
+No: of communities for 2000 : 63
+Run took: 44.181273106485605
+Esim:  0.314
+No: of communities for 2500 : 58
+Run took: 58.791861683130264
+
+CELL 10 exec 36 
+
+Esim:  0.754
+No: of communities for 100 : 241
+Run took: 14.338246054947376
+Esim:  0.989
+No: of communities for 500 : 69
+Run took: 10.674598038196564
+Esim:  0.971
+No: of communities for 1000 : 66
+Run took: 17.506101697683334
+Esim:  0.943
+No: of communities for 1500 : 63
+Run took: 23.35333761945367
+Esim:  0.895
+No: of communities for 2000 : 59
+Run took: 31.218811720609665
+Esim:  0.841
+No: of communities for 2500 : 55
+Run took: 40.211446061730385
+
+CELL 11 exec 33 
+
+Esim:  1.0
+No: of communities for 100 : 78
+Run took: 4.654284413903952
+Esim:  0.948
+No: of communities for 500 : 70
+Run took: 9.974256310611963
+Esim:  0.871
+No: of communities for 1000 : 60
+Run took: 16.303879376500845
+Esim:  0.83
+No: of communities for 1500 : 56
+Run took: 22.4262309409678
+Esim:  0.819
+No: of communities for 2000 : 55
+Run took: 27.309559132903814
+Esim:  0.795
+No: of communities for 2500 : 52
+Run took: 35.9287828579545
+
+CELL 12 exec 8 
+len(np.unique(community_table['community_id']))
+67
+CELL 13 exec None 
+#### So increasing num_neighbors works but the time taken scales up insanely
+CELL 14 exec 7 
+# this might involve distance metrics
+# HEre we are reducing the number of negative samples by a factor 
+# TO see if that increases the number of communities that are one on top of each other.
+def proposed_labels_mod(emb, device_name, num_neighbors, num_negative_samples=0.01):
+    device_name = "cuda:3"
+
+    rpos, cpos, vpos = find_knn_edges(emb, num_neighbors=num_neighbors, device = device_name) # this might involve distance metrics
+    #print("Number of negative samples and fraction:", round(len(cpos)*num_negative_samples),num_negative_samples)
+
+    cneg = np.random.choice(emb.shape[0], round(len(cpos)*num_negative_samples))
+
+    rpos_mod = np.random.choice(rpos, round(len(cpos)*num_negative_samples))
+
+    vneg = np.array(np.sum(emb[rpos_mod, :] * emb[cneg, :], axis=1)).reshape(-1)
+
+    model = LogisticRegression()
+    model.fit(
+        np.concatenate([vpos, vneg]).reshape((-1, 1)),
+        np.concatenate([np.ones_like(vpos), np.zeros_like(vneg)]),
+            )
+    w1, b0 = model.coef_[0, 0], -model.intercept_[0] 
+    proposed_labels = louvain(emb, w1, b0, device = device_name) # this might involve distance metrics
+
+    return proposed_labels
+
+E = len(np.nonzero(net)[0])/2
+data_viz = []
+print("num_neighbors, fraction_neg_samples , esim_p, num_comms, time_taken")
+for num_neighbors in [100,500,1000,1500,2000]:
+    
+    for num_negative_samples in [0.001,0.01,0.1,0.5,1]:
+    
+        start_time = time.perf_counter()
+
+        proposed_labels = proposed_labels_mod(emb,"cuda:3", num_neighbors, num_negative_samples)
+        esim_p = calc_esim(community_table["community_id"], proposed_labels)
+        print("Esim: ", round(esim_p,3))
+        print(f"No: of communities :",  len(np.unique(proposed_labels)))
+        time_taken = time.perf_counter() - start_time
+        print(f"Run took: {time_taken}")
+        data_row = [num_neighbors, num_negative_samples,round(esim_p,3), len(np.unique(proposed_labels)), round(time_taken,1)]
+        print(data_row)
+        data_viz.append(data_row)
+[full stream in extraction]
+648014
+[1500, 1, 0.916, 55, 22.5]
+Esim:  0.0
+No: of communities : 1
+Run took: 19.67493460327387
+[2000, 0.001, 0.0, 1, 19.7]
+Esim:  0.177
+No: of communities : 7
+Run took: 20.44088689982891
+[2000, 0.01, 0.177, 7, 20.4]
+Esim:  0.555
+No: of communities : 26
+Run took: 14.242126438766718
+[2000, 0.1, 0.555, 26, 14.2]
+Esim:  0.823
+No: of communities : 45
+Run took: 24.250279113650322
+[2000, 0.5, 0.823, 45, 24.3]
+Esim:  0.886
+No: of communities : 51
+Run took: 28.314658623188734
+[2000, 1, 0.886, 51, 28.3]
+
+CELL 15 exec None 
+# For context
+# Kmeans has esim: 0.55
+# Number of communities is 45    
+CELL 16 exec 9 
+E, len(np.unique(community_table['community_id']))
+(252895.0, 67)
+CELL 17 exec 10 
+data_viz
+[[100, 0.001, 0.984, 64, 4.2],
+ [100, 0.01, 0.995, 66, 4.1],
+ [100, 0.1, 1.0, 67, 4.0],
+ [100, 0.5, 1.0, 67, 4.3],
+ [100, 1, 1.0, 67, 4.8],
+ [500, 0.001, 0.853, 48, 6.5],
+ [500, 0.01, 0.889, 52, 6.1],
+ [500, 0.1, 0.94, 58, 6.4],
+ [500, 0.5, 0.984, 64, 8.6],
+ [500, 1, 0.984, 64, 10.1],
+ [1000, 0.001, 0.675, 34, 10.3],
+ [1000, 0.01, 0.765, 40, 9.7],
+ [1000, 0.1, 0.864, 49, 9.3],
+ [1000, 0.5, 0.907, 54, 12.8],
+ [1000, 1, 0.955, 60, 16.5],
+ [1500, 0.001, 0.31, 13, 15.4],
+ [1500, 0.01, 0.583, 27, 12.2],
+ [1500, 0.1, 0.75, 39, 11.8],
+ [1500, 0.5, 0.87, 50, 16.7],
+ [1500, 1, 0.916, 55, 22.5],
+ [2000, 0.001, 0.0, 1, 19.7],
+ [2000, 0.01, 0.177, 7, 20.4],
+ [2000, 0.1, 0.555, 26, 14.2],
+ [2000, 0.5, 0.823, 45, 24.3],
+ [2000, 1, 0.886, 51, 28.3]]
+CELL 18 exec 15 
+import matplotlib.pyplot as plt
+
+x=[]
+y1=[]
+y2=[]
+for row in data_viz:
+    x.append(row[0])
+    y1.append(row[2])
+    y2.append(row[1])
+
+# plt.scatter(x,y1)
+# plt.scatter(x,y2)
+
+
+
+# Create a figure and axis
+fig, ax1 = plt.subplots(figsize=(50,50))
+jitter = 200 * np.random.randn(len(x))
+x_jittered = x + jitter
+# Plot the first set of data on the left y-axis
+ax1.scatter( x, y1, color='blue', label='Linear Data',s=1000)
+ax1.set_xlabel('esim', fontsize=100)
+ax1.set_ylabel('num_neighbors', color='blue',fontsize=100)
+ax1.tick_params(axis='y', labelcolor='blue', size=30)
+
+# Create a second y-axis on the right
+ax2 = ax1.twinx()
+
+# Plot the second set of data on the right y-axis
+ax2.scatter(x_jittered, y2, color='red', label='Quadratic Data',s=1000)
+ax2.set_yscale("log")
+ax2.set_ylabel('fraction of negative samples', color='red',fontsize=100)
+ax2.tick_params(axis='y', labelcolor='red', size=30)
+
+
+# Annotate each point
+for i, (x_val, x_val_noj, y2_val,y1_val) in enumerate(zip(x_jittered, x, y2,y1)):
+    ax2.annotate(f'({x_val_noj:.2f}, {y2_val:.2f})', (x_val, y2_val),
+                 textcoords="offset points", xytext=(0,10), ha='center', fontsize=25)
+    ax1.annotate(f'({x_val_noj:.2f}, {y1_val:.2f})', (x_val_noj, y1_val),
+                 textcoords="offset points", xytext=(0,10), ha='center', fontsize=25)
+
+# Display the plot
+plt.title('Scatter Plot with Dual Y-axes')
+plt.show()
+    
+<Figure size 5000x5000 with 2 Axes>
+IMAGE saved
+CELL 19 exec 230 
+
+<Figure size 5000x5000 with 2 Axes>
+IMAGE saved
+CELL 20 exec 128 
+
+<Figure size 640x480 with 2 Axes>
+IMAGE saved
+CELL 21 exec 20 
+%matplotlib inline
+
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+
+# Assuming you have x, y1, and y2 lists from your data_viz
+# For example purposes, let's use random data
+# Replace this with your actual data
+
+x=[]
+y1=[]
+y2=[]
+for row in data_viz:
+    x.append(row[0])
+    y1.append(row[2])
+    y2.append(row[1])
+
+
+# Enable interactive mode
+
+# Create a 3D scatter plot
+fig = plt.figure(figsize=(10, 6))
+ax = fig.add_subplot(111, projection='3d')
+
+# Scatter plot
+scatter = ax.scatter(x, y1, y2, c='blue', marker='o', label='Scatter Plot')
+
+# Set labels for each axis
+ax.set_xlabel('num_neigh')
+ax.set_ylabel('esim')
+ax.set_zlabel('fraction_neg_sample')
+ax.set_zscale("log", base=10)
+#ax.set_zlim(0.00001, 0.2)
+
+# Set title
+ax.set_title('Interactive 3D Scatter Plot')
+
+# Allow manual rotation
+ax.view_init(elev=15, azim=45,vertical_axis='y')
+
+# Show the plot
+
+<Figure size 1000x600 with 1 Axes>
+IMAGE saved
+CELL 22 exec 209 
+# does kq have a relationship with esim?
+
+x=[]
+N=10000
+y1=[]
+for row in data_viz:
+    if (row[0]+1)*row[1] >=1:
+        y1.append((row[0]+1)*(row[1]))
+        x.append(row[2])
+fig, ax = plt.subplots(1)
+
+ax.set_yscale("log", base=10)
+xmin=.65
+xmax=0.75
+ymin=100
+ymax=10000
+ax.set_xlim([xmin,xmax])
+ax.set_ylim([ymin,ymax])
+
+ax.scatter(x,y1)
+
+for i, (x_val, y_val) in enumerate(zip(x, y1)):
+    if xmin< x_val and ymin <y_val:
+        plt.text(x_val, y_val, f'({data_viz[i][0]}, {data_viz[i][1]})', fontsize=8, ha='right', va='bottom')
+
+
+
+<Figure size 640x480 with 1 Axes>
+IMAGE saved
+CELL 23 exec None 
+### We can see reducing the number of negative samples reduces esim
+### Say we keep the num_neighbors high for a run of those params that performed poorly
+### Do they prop back up and help us get glory?
+CELL 24 exec None 
+# Glory Run for kmeans vs proposed:
+CELL 25 exec 191 
+np.linspace(1/2000,1,5)
+array([5.00000e-04, 2.50375e-01, 5.00250e-01, 7.50125e-01, 1.00000e+00])
+CELL 26 exec 18 
+import numpy as np
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+from scipy.interpolate import griddata
+
+data = [[100, 0.001, 0.984, 64, 4.2],
+        [100, 0.01, 0.995, 66, 4.1],
+        [100, 0.1, 1.0, 67, 4.0],
+        [100, 0.5, 1.0, 67, 4.3],
+        [100, 1, 1.0, 67, 4.8],
+        [500, 0.001, 0.853, 48, 6.5],
+        [500, 0.01, 0.889, 52, 6.1],
+        [500, 0.1, 0.94, 58, 6.4],
+        [500, 0.5, 0.984, 64, 8.6],
+        [500, 1, 0.984, 64, 10.1],
+        [1000, 0.001, 0.675, 34, 10.3],
+        [1000, 0.01, 0.765, 40, 9.7],
+        [1000, 0.1, 0.864, 49, 9.3],
+        [1000, 0.5, 0.907, 54, 12.8],
+        [1000, 1, 0.955, 60, 16.5],
+        [1500, 0.001, 0.31, 13, 15.4],
+        [1500, 0.01, 0.583, 27, 12.2],
+        [1500, 0.1, 0.75, 39, 11.8],
+        [1500, 0.5, 0.87, 50, 16.7],
+        [1500, 1, 0.916, 55, 22.5],
+        [2000, 0.001, 0.0, 1, 19.7],
+        [2000, 0.01, 0.177, 7, 20.4],
+        [2000, 0.1, 0.555, 26, 14.2],
+        [2000, 0.5, 0.823, 45, 24.3],
+        [2000, 1, 0.886, 51, 28.3]]
+
+x = np.array([d[0] for d in data])
+y = np.array([d[1] for d in data])
+z = np.array([d[2] for d in data])
+
+# Define grid
+x_grid, y_grid = np.meshgrid(np.linspace(min(x), max(x), 100), np.linspace(min(y), max(y), 100))
+
+# Interpolate z values onto the grid
+z_grid = griddata((x, y), z, (x_grid, y_grid), method='cubic')
+
+# Create a 3D plot
+fig = plt.figure(figsize=(10, 7))
+ax = fig.add_subplot(111, projection='3d')
+
+# Plot contour
+ax.contour3D(x_grid, y_grid, z_grid, 50, cmap='viridis')
+
+# Plot points
+ax.scatter(x, y, z, c='r', marker='o')
+
+# Set labels and title
+ax.set_xlabel('X')
+ax.set_ylabel('Y')
+ax.set_zlabel('Z')
+ax.set_title('3D Contour Plot with Points')
+
+# Function to update view angles
+def update_view(elev, azim):
+    ax.view_init(elev=elev, azim=azim)
+
+# Interactive controls
+plt.subplots_adjust(left=0.25, bottom=0.25)
+ax_elev = plt.axes([0.25, 0.1, 0.65, 0.03], facecolor='lightgoldenrodyellow')
+ax_azim = plt.axes([0.25, 0.15, 0.65, 0.03], facecolor='lightgoldenrodyellow')
+s_elev = plt.Slider(ax_elev, 'Elevation', 0, 90, valinit=30)
+s_azim = plt.Slider(ax_azim, 'Azimuth', 0, 360, valinit=45)
+
+# Update view angles when sliders are changed
+def update(val):
+    update_view(s_elev.val, s_azim.val)
+    plt.draw()
+
+s_elev.on_changed(update)
+s_azim.on_changed(update)
+
+plt.show()
+<Figure size 1000x700 with 3 Axes>
+IMAGE saved
+CELL 27 exec 16 
+
+interactive(children=(IntSlider(value=30, description='elev', max=90), IntSlider(value=45, description='azim',…
+CELL 28 exec None 

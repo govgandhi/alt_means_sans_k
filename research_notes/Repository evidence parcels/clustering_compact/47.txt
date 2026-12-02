@@ -1,0 +1,25 @@
+CELL 0 exec None 
+In this notebook, we want to plot the scale free nature of the community sizes when generated using LFR networks, and we want to show that Kmeans doesn't capture this very well and alt-means does.
+CELL 1 exec 2 
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+CELL 2 exec None 
+# Get Embeddings and cluster them for just one single network using kmeans and altmeans
+
+path_name="/nobackup/gogandhi/alt_means_sans_k/data/inhomegeneity_tests"
+CELL 3 exec None 
+
+CELL 4 exec None 
+clus_sz = np.unique(node_table["membership"], return_counts=True)[1]
+clus_sz_kmeans = np.unique(kmeans.labels_, return_counts=True)[1]
+sns.set_style('white')
+sns.set(font_scale=12)
+sns.set_style('ticks')
+fig, ax = plt.subplots(figsize=(5,5))
+sns.histplot(clus_sz_kmeans, bins = 30, label = "K-means", ax = ax)
+sns.histplot(clus_sz, bins = 30, color = sns.color_palette().as_hex()[1], label␣
+→= "Ground-truth", ax = ax)
+ax.legend(frameon = False)
+sns.despine()

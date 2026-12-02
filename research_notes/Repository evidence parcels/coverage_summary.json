@@ -1,0 +1,1390 @@
+{
+  "validation_passed": true,
+  "errors": [],
+  "scope": "All tracked project notebooks; vendor dependencies and duplicate worktree copies excluded. Associated audited scripts and 16 modern result families. Not every external checkpoint or Git revision.",
+  "report": "/Users/fjb5wj/Documents/alt_means_sans_k/reports/Repository evidence parcels.md",
+  "source_checkout_for_modern_results": "/Users/fjb5wj/Documents/alt_means_sans_k/tmp/issue29-balance",
+  "tracked_notebook_count": 87,
+  "covered_notebook_count": 87,
+  "notebook_groups": {
+    "clustering": 51,
+    "geometry": 36
+  },
+  "cell_counts": {
+    "clustering": 703,
+    "geometry": 475
+  },
+  "total_cells": 1178,
+  "missing_notebooks": [],
+  "extra_notebooks": [],
+  "duplicate_notebooks": [],
+  "parcel_count": 35,
+  "mapped_source_cards": 53,
+  "result_family_count": 16,
+  "notebooks": [
+    {
+      "path": "notebooks/20231030_result_replication/result_replication.ipynb",
+      "group": "clustering",
+      "cells": 42,
+      "source_cards": [
+        "C01",
+        "C12"
+      ],
+      "parcels": [
+        "P18",
+        "P27"
+      ],
+      "disposition": "Implementation and example with nonmonotone execution counts/mixed outputs; archive source duplicate."
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+      "group": "clustering",
+      "cells": 5,
+      "source_cards": [
+        "C02",
+        "C12"
+      ],
+      "parcels": [
+        "P19",
+        "P27"
+      ],
+      "disposition": "Historical mixing sweep, external data; trace archive text separately."
+    },
+    {
+      "path": "notebooks/20231108_changing_mu/creating and embedding LFR nets.ipynb",
+      "group": "clustering",
+      "cells": 6,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Generation/loading prototype; no independent scientific result."
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+      "group": "clustering",
+      "cells": 25,
+      "source_cards": [
+        "C01",
+        "C02",
+        "C10",
+        "C12"
+      ],
+      "parcels": [
+        "P18",
+        "P19",
+        "P25",
+        "P27"
+      ],
+      "disposition": "Method additions; method loop comparison uses == not assignment; broad benchmarking unfair oracle/default choices."
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+      "group": "clustering",
+      "cells": 5,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "HDBSCAN smoke test on make_blobs, no transferable result."
+    },
+    {
+      "path": "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+      "group": "clustering",
+      "cells": 5,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Parallel scoring pipeline logs and plots; mutable external dependencies."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/LFR_network_creation_error.ipynb",
+      "group": "clustering",
+      "cells": 4,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "LFR generation failed with missing network.dat; no result on cause."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/Testing DBSCAN.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Single density-method smoke comparison; no tuned benchmark."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+      "group": "clustering",
+      "cells": 7,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Interrupted generation/scoring; filename not source parameters."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C02",
+        "C12"
+      ],
+      "parcels": [
+        "P19",
+        "P27"
+      ],
+      "disposition": "Current parameters/output-folder/table disagree; retain only provenance warning."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C05",
+        "C12"
+      ],
+      "parcels": [
+        "P21",
+        "P27"
+      ],
+      "disposition": "Normalized embedding re-evaluation; missing CSV and stale result table."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_5.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C05",
+        "C12"
+      ],
+      "parcels": [
+        "P21",
+        "P27"
+      ],
+      "disposition": "Variant of normalized re-evaluation; source k5; missing CSV and stale table."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/experiment_3_50.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C05",
+        "C12"
+      ],
+      "parcels": [
+        "P21",
+        "P27"
+      ],
+      "disposition": "Variant of normalized re-evaluation; source k50; missing CSV and stale table."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_no_parallel.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Serial debugging; parameters/output folder and returned status disagree."
+    },
+    {
+      "path": "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_parallel.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Parallel debugging; no controlled serial/parallel scientific comparison."
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C10"
+      ],
+      "parcels": [
+        "P25"
+      ],
+      "disposition": "Dimension design and surviving artifact, external CSV absent."
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Methods.ipynb",
+      "group": "clustering",
+      "cells": 11,
+      "source_cards": [
+        "C10"
+      ],
+      "parcels": [
+        "P25"
+      ],
+      "disposition": "Later embedding family dispatch; artifact survives, CSV absent."
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Walk Length.ipynb",
+      "group": "clustering",
+      "cells": 9,
+      "source_cards": [
+        "C10"
+      ],
+      "parcels": [
+        "P25"
+      ],
+      "disposition": "Walk-length design; parameter-specific graph draws; incomplete run."
+    },
+    {
+      "path": "notebooks/20231210_varying_embeddings/Changing Embedding Window Length.ipynb",
+      "group": "clustering",
+      "cells": 10,
+      "source_cards": [
+        "C10"
+      ],
+      "parcels": [
+        "P25"
+      ],
+      "disposition": "Window design; parameter-specific graph draws; no causal fixed-graph test."
+    },
+    {
+      "path": "notebooks/20231222_understanding_code/Varying_tau2.ipynb",
+      "group": "clustering",
+      "cells": 6,
+      "source_cards": [
+        "C02"
+      ],
+      "parcels": [
+        "P19"
+      ],
+      "disposition": "Three explicit tau2 score pairs; fresh graph each, no replications."
+    },
+    {
+      "path": "notebooks/20231222_understanding_code/modifying the algorithm.ipynb",
+      "group": "clustering",
+      "cells": 14,
+      "source_cards": [
+        "C01",
+        "C12"
+      ],
+      "parcels": [
+        "P18",
+        "P27"
+      ],
+      "disposition": "Annotated implementation; no additional independent experiment."
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Changing Number of Negative Samples.ipynb",
+      "group": "clustering",
+      "cells": 39,
+      "source_cards": [
+        "C03",
+        "C04"
+      ],
+      "parcels": [
+        "P18",
+        "P20"
+      ],
+      "disposition": "Negative classifier ratio table and split-centroid diagnostics retained."
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Figure 1 for Abstract.ipynb",
+      "group": "clustering",
+      "cells": 6,
+      "source_cards": [
+        "C10"
+      ],
+      "parcels": [
+        "P25"
+      ],
+      "disposition": "Abstract composition of earlier external CSVs; no independent replication."
+    },
+    {
+      "path": "notebooks/20240102_visualizing_different_embeddings/Properties of misclassified clusters.ipynb",
+      "group": "clustering",
+      "cells": 13,
+      "source_cards": [
+        "C04"
+      ],
+      "parcels": [
+        "P20"
+      ],
+      "disposition": "Split diagnostics largely repeat N21 with inconsistent current graph parameters."
+    },
+    {
+      "path": "notebooks/20240109_netsci_abstract_figures/Plots from sadamori data.ipynb",
+      "group": "clustering",
+      "cells": 14,
+      "source_cards": [
+        "C02"
+      ],
+      "parcels": [
+        "P19"
+      ],
+      "disposition": "57 scores each proposed and kmeans survive; exact dictionaries extracted."
+    },
+    {
+      "path": "notebooks/20240110_multiplex_reconstruction/Reconstructing Multiplex networks without prior information.ipynb",
+      "group": "clustering",
+      "cells": 20,
+      "source_cards": [
+        "C11"
+      ],
+      "parcels": [
+        "P26"
+      ],
+      "disposition": "Line-graph multiplex prototype; no retained quantitative recovery score."
+    },
+    {
+      "path": "notebooks/20240215_snakemake/Investigating underperformance for 10000N nets.ipynb",
+      "group": "clustering",
+      "cells": 29,
+      "source_cards": [
+        "C03"
+      ],
+      "parcels": [
+        "P18"
+      ],
+      "disposition": "25-condition resolution grid survives; execution-state graph parameters uncertain."
+    },
+    {
+      "path": "notebooks/20240215_snakemake/generating_nets.ipynb",
+      "group": "clustering",
+      "cells": 2,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Unexecuted generation scaffold, not completed workflow."
+    },
+    {
+      "path": "notebooks/20240226_image_embeddings/Doggo Data.ipynb",
+      "group": "clustering",
+      "cells": 6,
+      "source_cards": [
+        "C11"
+      ],
+      "parcels": [
+        "P26"
+      ],
+      "disposition": "Dog image loading/inspection, no clustering claim."
+    },
+    {
+      "path": "notebooks/20240226_image_embeddings/Doggo Embeddings.ipynb",
+      "group": "clustering",
+      "cells": 16,
+      "source_cards": [
+        "C11"
+      ],
+      "parcels": [
+        "P26"
+      ],
+      "disposition": "Dog image embedding prototype; label alignment and normalization unresolved."
+    },
+    {
+      "path": "notebooks/20240227_text_embedding_sos/Getting Embedding Data of papers.ipynb",
+      "group": "clustering",
+      "cells": 11,
+      "source_cards": [
+        "C11"
+      ],
+      "parcels": [
+        "P26"
+      ],
+      "disposition": "Text pilot blocked by missing embeddings and invalid sparse labels."
+    },
+    {
+      "path": "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+      "group": "clustering",
+      "cells": 37,
+      "source_cards": [
+        "C08"
+      ],
+      "parcels": [
+        "P23"
+      ],
+      "disposition": "Heuristic pair-purity and score observations; plot sweep but not threshold theorem."
+    },
+    {
+      "path": "notebooks/20240322_testing_heuristic/Testing Potts Model.ipynb",
+      "group": "clustering",
+      "cells": 22,
+      "source_cards": [
+        "C08"
+      ],
+      "parcels": [
+        "P23"
+      ],
+      "disposition": "Copy of heuristic analysis, no distinct implemented Potts objective."
+    },
+    {
+      "path": "notebooks/20240426_kmeans_faults/Ways kmeans fails.ipynb",
+      "group": "clustering",
+      "cells": 8,
+      "source_cards": [
+        "C09"
+      ],
+      "parcels": [
+        "P24"
+      ],
+      "disposition": "Unseeded sphere/ring examples; ring failure visually inspected."
+    },
+    {
+      "path": "notebooks/20240426_kmeans_faults/alt_means_ootb.ipynb",
+      "group": "clustering",
+      "cells": 18,
+      "source_cards": [
+        "C02"
+      ],
+      "parcels": [
+        "P19"
+      ],
+      "disposition": "Out-of-box helper import/global-state failures; one proposed score but no matched comparator."
+    },
+    {
+      "path": "notebooks/20240513_changing_binary_classifier/Modifying Logistic Regression.ipynb",
+      "group": "clustering",
+      "cells": 20,
+      "source_cards": [
+        "C03"
+      ],
+      "parcels": [
+        "P18"
+      ],
+      "disposition": "Fixed-intercept/custom-gradient unsuccessful; no validated classifier improvement."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Changing Alt-Means Metric.ipynb",
+      "group": "clustering",
+      "cells": 15,
+      "source_cards": [
+        "C05"
+      ],
+      "parcels": [
+        "P21"
+      ],
+      "disposition": "200 explicit paired cosine-normalized/raw-dot scores; good narrow comparison, final composite mislabels raw dot as Euclidean."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Changing K-Means Metric.ipynb",
+      "group": "clustering",
+      "cells": 7,
+      "source_cards": [
+        "C09"
+      ],
+      "parcels": [
+        "P24"
+      ],
+      "disposition": "Custom metric kmeans violates some update objectives; toy plot inspected."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+      "group": "clustering",
+      "cells": 14,
+      "source_cards": [
+        "C07"
+      ],
+      "parcels": [
+        "P23"
+      ],
+      "disposition": "Metric correlations/distributions; overlap-support error; no raw arrays."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+      "group": "clustering",
+      "cells": 40,
+      "source_cards": [
+        "C07"
+      ],
+      "parcels": [
+        "P23"
+      ],
+      "disposition": "SBM size/dimension/family distribution exploration; stale labels in later cells."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Making plot to show different metric neighbors.ipynb",
+      "group": "clustering",
+      "cells": 13,
+      "source_cards": [
+        "C06"
+      ],
+      "parcels": [
+        "P22"
+      ],
+      "disposition": "Fixed-seed nearest-neighbor example rerun; dimensional projection saved matrices audited."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Pairwise distance distribution for modified kmeans.ipynb",
+      "group": "clustering",
+      "cells": 1,
+      "source_cards": [],
+      "parcels": [],
+      "disposition": "Single empty cell; no result."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Testing Outliers of Dot Similarity.ipynb",
+      "group": "clustering",
+      "cells": 11,
+      "source_cards": [
+        "C09"
+      ],
+      "parcels": [
+        "P24"
+      ],
+      "disposition": "Custom metric comparison; outlier classification uses arbitrary label IDs."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does embedding behave weirdly for cosine sim.ipynb",
+      "group": "clustering",
+      "cells": 15,
+      "source_cards": [
+        "C07"
+      ],
+      "parcels": [
+        "P23"
+      ],
+      "disposition": "Correlation/distribution duplicate lineage; source/output size conflict."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+      "group": "clustering",
+      "cells": 29,
+      "source_cards": [
+        "C09"
+      ],
+      "parcels": [
+        "P24"
+      ],
+      "disposition": "Invalid aggregate cosine matrix indexing; no fair metric conclusion."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter.ipynb",
+      "group": "clustering",
+      "cells": 11,
+      "source_cards": [
+        "C09"
+      ],
+      "parcels": [
+        "P24"
+      ],
+      "disposition": "Custom metric SBM illustration; no raw numerical result beyond plot."
+    },
+    {
+      "path": "notebooks/20240809_changing_clustering_metric/modified kmeans lfr testing.ipynb",
+      "group": "clustering",
+      "cells": 16,
+      "source_cards": [
+        "C09"
+      ],
+      "parcels": [
+        "P24"
+      ],
+      "disposition": "Metric-kmeans sweeps executed per logs; missing external result CSV; objective/selection bugs."
+    },
+    {
+      "path": "notebooks/20250114_inhomogeneity_of_clusters/Showing Inhomogeneity of Clusters.ipynb",
+      "group": "clustering",
+      "cells": 5,
+      "source_cards": [],
+      "parcels": [],
+      "disposition": "Incomplete broken plot, no saved result."
+    },
+    {
+      "path": "archive/kmeans/Changing the mixing parameter.ipynb",
+      "group": "clustering",
+      "cells": 4,
+      "source_cards": [
+        "C01",
+        "C02",
+        "C12"
+      ],
+      "parcels": [
+        "P18",
+        "P19",
+        "P27"
+      ],
+      "disposition": "Older implementation/path variant of mixing sweep, not extra replication."
+    },
+    {
+      "path": "archive/kmeans/creating and embedding LFR nets.ipynb",
+      "group": "clustering",
+      "cells": 6,
+      "source_cards": [
+        "C12"
+      ],
+      "parcels": [
+        "P27"
+      ],
+      "disposition": "Older generation/path variant, no independent result."
+    },
+    {
+      "path": "archive/kmeans/result_replication.ipynb",
+      "group": "clustering",
+      "cells": 42,
+      "source_cards": [
+        "C01",
+        "C12"
+      ],
+      "parcels": [
+        "P18",
+        "P27"
+      ],
+      "disposition": "Cell sources identical to N00, not independent evidence."
+    },
+    {
+      "path": "are_angles_important/Angular Synchronization.ipynb",
+      "group": "geometry",
+      "cells": 4,
+      "source_cards": [
+        "G11"
+      ],
+      "parcels": [
+        "P33"
+      ],
+      "disposition": "Angular-sync method or saved node2vec/Mercator comparison; signed/unsigned phase distinction and missing inputs stated."
+    },
+    {
+      "path": "are_angles_important/LFR Testing.ipynb",
+      "group": "geometry",
+      "cells": 31,
+      "source_cards": [
+        "G11"
+      ],
+      "parcels": [
+        "P33"
+      ],
+      "disposition": "Angular-sync method or saved node2vec/Mercator comparison; signed/unsigned phase distinction and missing inputs stated."
+    },
+    {
+      "path": "are_angles_important/SBM testing.ipynb",
+      "group": "geometry",
+      "cells": 23,
+      "source_cards": [
+        "G11"
+      ],
+      "parcels": [
+        "P33"
+      ],
+      "disposition": "Angular-sync method or saved node2vec/Mercator comparison; signed/unsigned phase distinction and missing inputs stated."
+    },
+    {
+      "path": "are_angles_important/Untitled.ipynb",
+      "group": "geometry",
+      "cells": 1,
+      "source_cards": [],
+      "parcels": [],
+      "disposition": "Empty notebook; no result."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+      "group": "geometry",
+      "cells": 16,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Modding Sadamori's Torch N2V with geoopt.ipynb",
+      "group": "geometry",
+      "cells": 18,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/N2V on Spherical Manifold.ipynb",
+      "group": "geometry",
+      "cells": 11,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+      "group": "geometry",
+      "cells": 8,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch - To Sadamori.ipynb",
+      "group": "geometry",
+      "cells": 9,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb",
+      "group": "geometry",
+      "cells": 10,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250210_modding_node2vec/Node2Vec.ipynb",
+      "group": "geometry",
+      "cells": 13,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Custom training prototypes; controlled performance inference blocked by implementation/state issues; sphere identities retained."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+      "group": "geometry",
+      "cells": 5,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - ember.ipynb",
+      "group": "geometry",
+      "cells": 4,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings.ipynb",
+      "group": "geometry",
+      "cells": 4,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+      "group": "geometry",
+      "cells": 18,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy2.ipynb",
+      "group": "geometry",
+      "cells": 17,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+      "group": "geometry",
+      "cells": 20,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember.ipynb",
+      "group": "geometry",
+      "cells": 19,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V.ipynb",
+      "group": "geometry",
+      "cells": 18,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+      "group": "geometry",
+      "cells": 19,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember.ipynb",
+      "group": "geometry",
+      "cells": 19,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb",
+      "group": "geometry",
+      "cells": 20,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V.ipynb",
+      "group": "geometry",
+      "cells": 19,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Plotting Results - new.ipynb",
+      "group": "geometry",
+      "cells": 3,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250219_changing_n2v_metric/Plotting Results.ipynb",
+      "group": "geometry",
+      "cells": 6,
+      "source_cards": [
+        "G02",
+        "G03"
+      ],
+      "parcels": [
+        "P24",
+        "P27"
+      ],
+      "disposition": "Crossed metric design; quantitative matching-metric inference blocked; copies/saved aggregates not independent evidence."
+    },
+    {
+      "path": "notebooks/20250312_why_cosine/Effective rank hypothesis.ipynb",
+      "group": "geometry",
+      "cells": 12,
+      "source_cards": [
+        "G04"
+      ],
+      "parcels": [
+        "P28"
+      ],
+      "disposition": "Effective-rank/PCA diagnostic saved plots and example; Gaussian calculation reproduced, network embeddings missing."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/Core-Periphery Example.ipynb",
+      "group": "geometry",
+      "cells": 11,
+      "source_cards": [
+        "G07"
+      ],
+      "parcels": [
+        "P30"
+      ],
+      "disposition": "Saved role/community partition example; unseeded and no isolated radial intervention."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/DSBM Example.ipynb",
+      "group": "geometry",
+      "cells": 11,
+      "source_cards": [
+        "G08"
+      ],
+      "parcels": [
+        "P30"
+      ],
+      "disposition": "Saved heterogeneous block example; clipped probability caveat and copied invalid stars t-test excluded."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/N2v on Spherical Manifold K=5.ipynb",
+      "group": "geometry",
+      "cells": 2,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Saved LFR pair-AUC and sphere comparison, or batch code; no independent training reproduction."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/Ring of Stars Example.ipynb",
+      "group": "geometry",
+      "cells": 7,
+      "source_cards": [
+        "G06"
+      ],
+      "parcels": [
+        "P30"
+      ],
+      "disposition": "Saved structural-role norm observation, graph fixture; no independent training reproduction."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+      "group": "geometry",
+      "cells": 20,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Saved LFR pair-AUC and sphere comparison, or batch code; no independent training reproduction."
+    },
+    {
+      "path": "notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb",
+      "group": "geometry",
+      "cells": 20,
+      "source_cards": [
+        "G01",
+        "G02",
+        "G05"
+      ],
+      "parcels": [
+        "P22",
+        "P27",
+        "P29"
+      ],
+      "disposition": "Saved LFR pair-AUC and sphere comparison, or batch code; no independent training reproduction."
+    },
+    {
+      "path": "notebooks/20250904_testing_n2v_mod/DBSM testing.ipynb",
+      "group": "geometry",
+      "cells": 10,
+      "source_cards": [
+        "G01",
+        "G09"
+      ],
+      "parcels": [
+        "P22",
+        "P31"
+      ],
+      "disposition": "Core-periphery direction/radius ablation; saved interpretable tables, missing checkpoints and training confounds."
+    },
+    {
+      "path": "notebooks/20250904_testing_n2v_mod/Norms and Degree.ipynb",
+      "group": "geometry",
+      "cells": 24,
+      "source_cards": [
+        "G10"
+      ],
+      "parcels": [
+        "P32"
+      ],
+      "disposition": "Mechanistic exploratory diagnostics; early saved calculations distinguished from uninitialized block-LSE and unrun rewiring analysis."
+    },
+    {
+      "path": "notebooks/20250904_testing_n2v_mod/Testing Spherical training.ipynb",
+      "group": "geometry",
+      "cells": 8,
+      "source_cards": [
+        "G01",
+        "G09"
+      ],
+      "parcels": [
+        "P22",
+        "P31"
+      ],
+      "disposition": "Probe design and unit-norm control; difficult-SBM empirical inference blocked by v3/v2 mismatch and asymmetric generation."
+    },
+    {
+      "path": "notebooks/20251106_reg_lap_DCSBM/DCSBM Regularized Laplacian.ipynb",
+      "group": "geometry",
+      "cells": 15,
+      "source_cards": [
+        "G12",
+        "G13"
+      ],
+      "parcels": [
+        "P02",
+        "P34"
+      ],
+      "disposition": "Exact walk-kernel identity; valid saved SVD subspace calculation separated from invalid nonsymmetric eigh output."
+    }
+  ],
+  "result_families": [
+    {
+      "family": "results/exact_center_exposure",
+      "status": "supported_replayed",
+      "source_cards": [
+        "E01"
+      ],
+      "parcels": [
+        "P09"
+      ],
+      "file_count": 2,
+      "missing_files": []
+    },
+    {
+      "family": "results/turnover_surface",
+      "status": "supported_replayed_with_causal_limitations_and_declared_model_failure",
+      "source_cards": [
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "parcels": [
+        "P10"
+      ],
+      "file_count": 3,
+      "missing_files": []
+    },
+    {
+      "family": "results/norm_frequency_simulation",
+      "status": "empirical_training_historical_math_separately_verified",
+      "source_cards": [
+        "E05",
+        "T03",
+        "T09"
+      ],
+      "parcels": [
+        "P04",
+        "P05",
+        "P17"
+      ],
+      "file_count": 3,
+      "missing_files": []
+    },
+    {
+      "family": "results/gensim_threshold_sweep",
+      "status": "historical_not_corrected_budgetmatch_unrerun",
+      "source_cards": [
+        "E05"
+      ],
+      "parcels": [
+        "P17"
+      ],
+      "file_count": 3,
+      "missing_files": []
+    },
+    {
+      "family": "results/negative_sampling_control",
+      "status": "supported_calibration_only_legacy_thinning",
+      "source_cards": [
+        "E06",
+        "V01"
+      ],
+      "parcels": [
+        "P11",
+        "P17"
+      ],
+      "file_count": 10,
+      "missing_files": []
+    },
+    {
+      "family": "archive/negative_sampling_control",
+      "status": "unpatched_runtime_retired",
+      "source_cards": [
+        "V01"
+      ],
+      "parcels": [
+        "P17"
+      ],
+      "file_count": 18,
+      "missing_files": []
+    },
+    {
+      "family": "results/negative_sampling_revalidation",
+      "status": "supported_corrected_retrospective",
+      "source_cards": [
+        "E06",
+        "E13"
+      ],
+      "parcels": [
+        "P11",
+        "P16"
+      ],
+      "file_count": 20,
+      "missing_files": []
+    },
+    {
+      "family": "results/prospective_validation",
+      "status": "historical_freeze_preserved_corrected_revalidation_separate",
+      "source_cards": [
+        "E05",
+        "E13"
+      ],
+      "parcels": [
+        "P16",
+        "P17"
+      ],
+      "file_count": 11,
+      "missing_files": []
+    },
+    {
+      "family": "results/prospective_baselines",
+      "status": "supported_posthoc_reproduced",
+      "source_cards": [
+        "E14"
+      ],
+      "parcels": [
+        "P16"
+      ],
+      "file_count": 4,
+      "missing_files": []
+    },
+    {
+      "family": "results/subsampling_origin",
+      "status": "supported_corrected_finite_schedule",
+      "source_cards": [
+        "E07"
+      ],
+      "parcels": [
+        "P12"
+      ],
+      "file_count": 7,
+      "missing_files": []
+    },
+    {
+      "family": "results/training_trajectory",
+      "status": "supported_bounded_schedules",
+      "source_cards": [
+        "E08"
+      ],
+      "parcels": [
+        "P13"
+      ],
+      "file_count": 112,
+      "missing_files": []
+    },
+    {
+      "family": "results/window_training_exploration",
+      "status": "fork_supported_first500iteration_window_trend_retired",
+      "source_cards": [
+        "E09",
+        "E11",
+        "E12"
+      ],
+      "parcels": [
+        "P13",
+        "P14",
+        "P15"
+      ],
+      "file_count": 227,
+      "missing_files": []
+    },
+    {
+      "family": "results/window_training_continuation",
+      "status": "supported_window5vs10_shortwindow_unsettled",
+      "source_cards": [
+        "E11",
+        "E12"
+      ],
+      "parcels": [
+        "P14",
+        "P15"
+      ],
+      "file_count": 164,
+      "missing_files": []
+    },
+    {
+      "family": "results/norm_identifiability",
+      "status": "exact_construction_supported_fullsupport_bound_uninformative",
+      "source_cards": [
+        "T06",
+        "T07",
+        "E11",
+        "E12"
+      ],
+      "parcels": [
+        "P03",
+        "P07",
+        "P14",
+        "P15"
+      ],
+      "file_count": 12,
+      "missing_files": []
+    },
+    {
+      "family": "results/realized_graph_audit",
+      "status": "supported_identity_counterexample_and_target_audit",
+      "source_cards": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "E03",
+        "E10"
+      ],
+      "parcels": [
+        "P01",
+        "P05",
+        "P06",
+        "P10"
+      ],
+      "file_count": 8,
+      "missing_files": []
+    },
+    {
+      "family": "results/factor_balance",
+      "status": "supported_native20controls_only",
+      "source_cards": [
+        "T09",
+        "E15"
+      ],
+      "parcels": [
+        "P04"
+      ],
+      "file_count": 2,
+      "missing_files": []
+    }
+  ],
+  "report_link_target_count": 52,
+  "missing_report_links": [],
+  "report_word_count": 9144
+}

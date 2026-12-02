@@ -1,0 +1,808 @@
+{
+  "report": "/Users/fjb5wj/Documents/alt_means_sans_k/reports/Repository evidence parcels.md",
+  "parcel_count": 35,
+  "source_card_count": 53,
+  "parcels": [
+    {
+      "id": "P01",
+      "title": "The same population network produces different radial laws",
+      "claim": "The same population network has different radial laws under different operators",
+      "use": "Specify what a representation preserves or removes",
+      "status": "Exact, conditional on model",
+      "source_cards": [
+        "T01",
+        "T02"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/realized_graph_audit"
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "A precise spectral bridge exists before the logarithm",
+      "claim": "Walk kernels have a precise spectral bridge before the logarithm",
+      "use": "Connect network diffusion to spectral representations",
+      "status": "Exact",
+      "source_cards": [
+        "G12",
+        "T10"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20251106_reg_lap_DCSBM/DCSBM Regularized Laplacian.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P03",
+      "title": "There are explicit transfer bounds, but not a general trained-SGNS guarantee",
+      "claim": "Explicit row-error assumptions transfer population geometry to sample geometry",
+      "use": "State sufficient conditions for reliable radii/directions",
+      "status": "Conditional bounds; spectral specialization",
+      "source_cards": [
+        "T07",
+        "G14"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/norm_identifiability"
+      ]
+    },
+    {
+      "id": "P04",
+      "title": "Balanced norms define a score-based observable; native training only approximately matches it",
+      "claim": "Balanced norms remove coordinate ambiguity; native norms only approximately agree",
+      "use": "Define and audit the geometric observable",
+      "status": "Exact + reaggregated",
+      "source_cards": [
+        "T09",
+        "E15"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/norm_frequency_simulation",
+        "results/factor_balance"
+      ]
+    },
+    {
+      "id": "P05",
+      "title": "Realized-graph targets already contain degree effects before training",
+      "claim": "Realized-graph SGNS targets differ from the population proxy",
+      "use": "Explain the change of target before optimization",
+      "status": "Exact + checked graph calculations",
+      "source_cards": [
+        "T03"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/norm_frequency_simulation",
+        "results/realized_graph_audit"
+      ]
+    },
+    {
+      "id": "P06",
+      "title": "KL is a controlled context statistic, not a general norm law",
+      "claim": "Context KL changes with windows but does not generally order norms",
+      "use": "Bound what “specificity explains radius” can mean",
+      "status": "Checked computations + exact counterexamples",
+      "source_cards": [
+        "T04",
+        "E10"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/realized_graph_audit"
+      ]
+    },
+    {
+      "id": "P07",
+      "title": "Objective accuracy does not generally identify even normalized balanced norm shape",
+      "claim": "One objective permits incompatible near-optimal balanced norm shapes",
+      "use": "Establish an objective-level identification limit",
+      "status": "Exact construction, independently checked",
+      "source_cards": [
+        "T05",
+        "T06"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/norm_identifiability"
+      ]
+    },
+    {
+      "id": "P08",
+      "title": "Subsampling slows frequency growth without reversing expected exposure",
+      "claim": "Filtering slows exposure growth without reversing it",
+      "use": "Constrain explanations based on token frequency",
+      "status": "Exact retention law",
+      "source_cards": [
+        "T08"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": []
+    },
+    {
+      "id": "P09",
+      "title": "Exact center allocation materially changes the curve at fixed stationary noise",
+      "claim": "Exact center allocation changes the norm curve at fixed noise",
+      "use": "Isolate a substantial exposure intervention",
+      "status": "All 20 original fits replayed",
+      "source_cards": [
+        "E01"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/exact_center_exposure"
+      ]
+    },
+    {
+      "id": "P10",
+      "title": "A graded grid generates several shapes, but its declared global predictor failed",
+      "claim": "Exposure/context grid spans curve shapes; its simple response model fails",
+      "use": "Demonstrate possibilities and reject one predictive approximation",
+      "status": "All 95 fits replayed; exploratory repair",
+      "source_cards": [
+        "E02",
+        "E03",
+        "E04"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/turnover_surface",
+        "results/realized_graph_audit"
+      ]
+    },
+    {
+      "id": "P11",
+      "title": "Changing negative noise is unnecessary for most tested peaks, but robustness has exceptions",
+      "claim": "Fixing negative noise preserves most tested peaks, with exceptions",
+      "use": "Test whether sampler changes are necessary",
+      "status": "Corrected paired comparisons",
+      "source_cards": [
+        "E06"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/negative_sampling_control",
+        "results/negative_sampling_revalidation"
+      ]
+    },
+    {
+      "id": "P12",
+      "title": "Subsampling is not necessary for a peak under the original schedule",
+      "claim": "A peak survives with subsampling switched off",
+      "use": "Reject subsampling as a necessary cause",
+      "status": "Corrected, reaggregated",
+      "source_cards": [
+        "E07"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/subsampling_origin"
+      ]
+    },
+    {
+      "id": "P13",
+      "title": "Learning-rate history changes the finite-trained curve",
+      "claim": "Training schedule and prior history change the finite-trained curve",
+      "use": "Establish a dynamical contribution to geometry",
+      "status": "Controlled trajectories and forks",
+      "source_cards": [
+        "E08",
+        "E09"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/training_trajectory",
+        "results/window_training_exploration"
+      ]
+    },
+    {
+      "id": "P14",
+      "title": "Windows five to ten weaken the learned decline under fixed exposure and noise",
+      "claim": "Widening contexts from five to ten weakens the norm decline",
+      "use": "Connect a controlled target intervention to learned geometry",
+      "status": "Reaggregated, bounded stability",
+      "source_cards": [
+        "E11"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/window_training_exploration",
+        "results/window_training_continuation",
+        "results/norm_identifiability"
+      ]
+    },
+    {
+      "id": "P15",
+      "title": "Tiny objective gaps did not settle balanced norms",
+      "claim": "Tiny objective gaps coexist with balanced-norm drift",
+      "use": "Separate loss fit from settled geometry",
+      "status": "Checked diagnostic",
+      "source_cards": [
+        "E12"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/window_training_exploration",
+        "results/window_training_continuation",
+        "results/norm_identifiability"
+      ]
+    },
+    {
+      "id": "P16",
+      "title": "Exposure/KL adds within-curve predictive ranking, not uniform peak superiority",
+      "claim": "Exposure/KL transfers ranking better than a simpler comparator, but not every peak",
+      "use": "Specify the actual predictive value added",
+      "status": "Corrected transfer + reproduced baselines",
+      "source_cards": [
+        "E13",
+        "E14"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/negative_sampling_revalidation",
+        "results/prospective_validation",
+        "results/prospective_baselines"
+      ]
+    },
+    {
+      "id": "P17",
+      "title": "Repairs establish a trustworthy modern subset, not blanket validity of old results",
+      "claim": "Corrected runtime and archived controls define which results are admissible",
+      "use": "Make modern evidence traceable; avoid reviving invalid endpoints",
+      "status": "Infrastructure + explicit historical exclusions",
+      "source_cards": [
+        "V01",
+        "E05"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_current.md"
+      ],
+      "notebooks": [],
+      "result_families": [
+        "results/norm_frequency_simulation",
+        "results/gensim_threshold_sweep",
+        "results/negative_sampling_control",
+        "archive/negative_sampling_control",
+        "results/prospective_validation"
+      ]
+    },
+    {
+      "id": "P18",
+      "title": "Alt-Means has an explicit objective and implicit resolution choices",
+      "claim": "Alt-Means implements a thresholded pair objective with practical resolution controls",
+      "use": "Connect an algorithm to interpretable choices",
+      "status": "Source-checked mechanism + recorded sweeps",
+      "source_cards": [
+        "C01",
+        "C03"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20231030_result_replication/result_replication.ipynb",
+        "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+        "notebooks/20231222_understanding_code/modifying the algorithm.ipynb",
+        "notebooks/20240102_visualizing_different_embeddings/Changing Number of Negative Samples.ipynb",
+        "notebooks/20240215_snakemake/Investigating underperformance for 10000N nets.ipynb",
+        "notebooks/20240513_changing_binary_classifier/Modifying Logistic Regression.ipynb",
+        "archive/kmeans/Changing the mixing parameter.ipynb",
+        "archive/kmeans/result_replication.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P19",
+      "title": "The legacy recovery evidence contains both wins and losses",
+      "claim": "Legacy recovery succeeds in some regimes and loses in others",
+      "use": "Delimit method utility",
+      "status": "Recorded paired outcomes",
+      "source_cards": [
+        "C02"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+        "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+        "notebooks/20231222_understanding_code/Varying_tau2.ipynb",
+        "notebooks/20240109_netsci_abstract_figures/Plots from sadamori data.ipynb",
+        "notebooks/20240426_kmeans_faults/alt_means_ootb.ipynb",
+        "archive/kmeans/Changing the mixing parameter.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P20",
+      "title": "Some k-means splits preserve nearly the same direction",
+      "claim": "K-means can split almost-aligned planted communities",
+      "use": "Diagnose partition errors without assuming their cause",
+      "status": "Recorded case study",
+      "source_cards": [
+        "C04"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20240102_visualizing_different_embeddings/Changing Number of Negative Samples.ipynb",
+        "notebooks/20240102_visualizing_different_embeddings/Properties of misclassified clusters.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P21",
+      "title": "The normalization advantage reverses with mixing",
+      "claim": "Normalization changes recovery, with a reversal at high mixing",
+      "use": "Show that norm treatment matters to this decoder",
+      "status": "200 recorded paired comparisons",
+      "source_cards": [
+        "C05"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_3_5.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_3_50.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Changing Alt-Means Metric.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P22",
+      "title": "Neighbor selection makes metric choice concrete",
+      "claim": "Metric choice changes neighbors; unit normalization creates an exact equivalence",
+      "use": "Design and interpret radial/angular controls",
+      "status": "Exact identity + reproduced toy",
+      "source_cards": [
+        "C06",
+        "G01"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20240809_changing_clustering_metric/Making plot to show different metric neighbors.ipynb",
+        "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+        "notebooks/20250210_modding_node2vec/Modding Sadamori's Torch N2V with geoopt.ipynb",
+        "notebooks/20250210_modding_node2vec/N2V on Spherical Manifold.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch - To Sadamori.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/N2v on Spherical Manifold K=5.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb",
+        "notebooks/20250904_testing_n2v_mod/DBSM testing.ipynb",
+        "notebooks/20250904_testing_n2v_mod/Testing Spherical training.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P23",
+      "title": "Pseudo-label purity and pair-score distributions are inspectable premises",
+      "claim": "Pair-score and pseudo-label diagnostics expose what a clusterer starts with",
+      "use": "Test an algorithmic premise before judging its partition",
+      "status": "Diagnostic asset + recorded purity",
+      "source_cards": [
+        "C07",
+        "C08"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20240322_testing_heuristic/Testing Heuristic.ipynb",
+        "notebooks/20240322_testing_heuristic/Testing Potts Model.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Correlation of distances when calculating metrics.ipynb",
+        "notebooks/20240809_changing_clustering_metric/How does the pairwise distribution of distance scores look.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Why does embedding behave weirdly for cosine sim.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P24",
+      "title": "Metric-comparison outputs do not establish metric superiority",
+      "claim": "Several metric-comparison claims fail because the optimizers are inconsistent",
+      "use": "Prevent invalid conclusions; identify repairable comparisons",
+      "status": "Source audit; scientific inference blocked",
+      "source_cards": [
+        "C09",
+        "G03"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20240426_kmeans_faults/Ways kmeans fails.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Changing K-Means Metric.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Testing Outliers of Dot Similarity.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter - Alt-Means.ipynb",
+        "notebooks/20240809_changing_clustering_metric/Why does metric mismatch matter.ipynb",
+        "notebooks/20240809_changing_clustering_metric/modified kmeans lfr testing.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - ember.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy2.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Plotting Results - new.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Plotting Results.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P25",
+      "title": "Older embedding sweeps are recoverable maps, not current controlled evidence",
+      "claim": "Older hyperparameter maps supply leads, not controlled norm results",
+      "use": "Recover robustness experiments if needed",
+      "status": "Surviving plots; missing raw tables",
+      "source_cards": [
+        "C10"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+        "notebooks/20231210_varying_embeddings/Changing Embedding Dim.ipynb",
+        "notebooks/20231210_varying_embeddings/Changing Embedding Methods.ipynb",
+        "notebooks/20231210_varying_embeddings/Changing Embedding Walk Length.ipynb",
+        "notebooks/20231210_varying_embeddings/Changing Embedding Window Length.ipynb",
+        "notebooks/20240102_visualizing_different_embeddings/Figure 1 for Abstract.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P26",
+      "title": "Three application pilots have distinct unfinished endpoints",
+      "claim": "Image, text and multiplex applications remain distinct pilots",
+      "use": "Identify concrete extensions without inflating evidence",
+      "status": "Unfinished or blocked",
+      "source_cards": [
+        "C11"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md"
+      ],
+      "notebooks": [
+        "notebooks/20240110_multiplex_reconstruction/Reconstructing Multiplex networks without prior information.ipynb",
+        "notebooks/20240226_image_embeddings/Doggo Data.ipynb",
+        "notebooks/20240226_image_embeddings/Doggo Embeddings.ipynb",
+        "notebooks/20240227_text_embedding_sos/Getting Embedding Data of papers.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P27",
+      "title": "The implementation history provides tools and exposes objective restrictions",
+      "claim": "Custom trainers and legacy tooling expose intervention points",
+      "use": "Reuse implementation work with a clear validation boundary",
+      "status": "Infrastructure; exact score restrictions",
+      "source_cards": [
+        "C12",
+        "G02"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_clustering.md",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20231030_result_replication/result_replication.ipynb",
+        "notebooks/20231108_changing_mu/Changing the mixing parameter.ipynb",
+        "notebooks/20231108_changing_mu/creating and embedding LFR nets.ipynb",
+        "notebooks/20231116_adding_alternative_methods/Adding Methods for Comparison.ipynb",
+        "notebooks/20231116_adding_alternative_methods/Testing DBSCAN.ipynb",
+        "notebooks/20231116_adding_alternative_methods/testing_similarity_scores_scripts.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/LFR_network_creation_error.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/Testing DBSCAN.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_2.1_10.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_2.1_5.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_3_10.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_3_5.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/experiment_3_50.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_no_parallel.ipynb",
+        "notebooks/20231209_debugging_parallelizaton/testing_similarity_scores_scripts_parallel.ipynb",
+        "notebooks/20231222_understanding_code/modifying the algorithm.ipynb",
+        "notebooks/20240215_snakemake/generating_nets.ipynb",
+        "archive/kmeans/Changing the mixing parameter.ipynb",
+        "archive/kmeans/creating and embedding LFR nets.ipynb",
+        "archive/kmeans/result_replication.ipynb",
+        "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+        "notebooks/20250210_modding_node2vec/Modding Sadamori's Torch N2V with geoopt.ipynb",
+        "notebooks/20250210_modding_node2vec/N2V on Spherical Manifold.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch - To Sadamori.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - ember.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy2.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Plotting Results - new.ipynb",
+        "notebooks/20250219_changing_n2v_metric/Plotting Results.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/N2v on Spherical Manifold K=5.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P28",
+      "title": "Effective-rank outputs reject the proposed lowest-dimension explanation",
+      "claim": "Effective-rank results contradict the proposed “cosine is lowest-dimensional” explanation",
+      "use": "Constrain a complexity-based mechanism",
+      "status": "Recorded spectra; bounded formula replay",
+      "source_cards": [
+        "G04"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20250312_why_cosine/Effective rank hypothesis.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P29",
+      "title": "The archive contains community signal in both angular and radial channels",
+      "claim": "Both angles and norms can contain community-pair signal",
+      "use": "Distinguish information removal from training constraints",
+      "status": "Recorded LFR aggregates",
+      "source_cards": [
+        "G05"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20250210_modding_node2vec/Final - Modding Sadamori's Torch N2V.ipynb",
+        "notebooks/20250210_modding_node2vec/Modding Sadamori's Torch N2V with geoopt.ipynb",
+        "notebooks/20250210_modding_node2vec/N2V on Spherical Manifold.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch  + C.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch - To Sadamori.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb",
+        "notebooks/20250210_modding_node2vec/Node2Vec.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/N2v on Spherical Manifold K=5.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/What does n2v encode? copy.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/What does n2v encode?.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P30",
+      "title": "Structural fixtures already separate several questions, with limited evidence",
+      "claim": "Structural fixtures separate degree, role and community questions",
+      "use": "Supply targeted tests and limited observations",
+      "status": "Recorded examples; generator caveats",
+      "source_cards": [
+        "G06",
+        "G07",
+        "G08"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20250512_what_does_node2vec_encode/Core-Periphery Example.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/DSBM Example.ipynb",
+        "notebooks/20250512_what_does_node2vec_encode/Ring of Stars Example.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P31",
+      "title": "Label information and unsupervised partition recovery are different outcomes",
+      "claim": "Strong label decodability can coexist with failed unsupervised partitioning",
+      "use": "Separate information present from decoder success",
+      "status": "Recorded ablation/checkpoint results",
+      "source_cards": [
+        "G09"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20250904_testing_n2v_mod/DBSM testing.ipynb",
+        "notebooks/20250904_testing_n2v_mod/Testing Spherical training.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P32",
+      "title": "The norm/normalizer notebook preserves hypotheses, not a finished explanation",
+      "claim": "Score-normalizer/rewiring ideas are not yet a completed mechanism test",
+      "use": "Preserve useful diagnostics and exact missing steps",
+      "status": "Partial observations; blocked analyses",
+      "source_cards": [
+        "G10"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20250904_testing_n2v_mod/Norms and Degree.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P33",
+      "title": "Signed angular synchronization is valid; the embedding-to-circle bridge is not complete",
+      "claim": "Angular synchronization works for signed phases; embedding-to-circle transfer is unfinished",
+      "use": "Separate a valid reconstruction method from a proposed bridge",
+      "status": "Exact demonstration + recorded comparisons",
+      "source_cards": [
+        "G11"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "are_angles_important/Angular Synchronization.ipynb",
+        "are_angles_important/LFR Testing.ipynb",
+        "are_angles_important/SBM testing.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P34",
+      "title": "Subspace agreement and radial agreement can come apart in the same saved example",
+      "claim": "Strong subspace alignment can coexist with different radial trends",
+      "use": "Motivate separating community space from norm geometry",
+      "status": "Recorded, independently valid calculation",
+      "source_cards": [
+        "G13"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [
+        "notebooks/20251106_reg_lap_DCSBM/DCSBM Regularized Laplacian.ipynb"
+      ],
+      "result_families": []
+    },
+    {
+      "id": "P35",
+      "title": "A degree-normalization perturbation is radial at first order",
+      "claim": "One degree-normalization perturbation is radial to first order",
+      "use": "Start a sharper radial/angular error decomposition",
+      "status": "Exact term; incomplete full expansion",
+      "source_cards": [
+        "G15"
+      ],
+      "evidence_notes": [
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/parcels_geometry.md"
+      ],
+      "notebooks": [],
+      "result_families": []
+    }
+  ],
+  "source_card_to_parcel": {
+    "T01": "P01",
+    "T02": "P01",
+    "G12": "P02",
+    "T10": "P02",
+    "T07": "P03",
+    "G14": "P03",
+    "T09": "P04",
+    "E15": "P04",
+    "T03": "P05",
+    "T04": "P06",
+    "E10": "P06",
+    "T05": "P07",
+    "T06": "P07",
+    "T08": "P08",
+    "E01": "P09",
+    "E02": "P10",
+    "E03": "P10",
+    "E04": "P10",
+    "E06": "P11",
+    "E07": "P12",
+    "E08": "P13",
+    "E09": "P13",
+    "E11": "P14",
+    "E12": "P15",
+    "E13": "P16",
+    "E14": "P16",
+    "V01": "P17",
+    "E05": "P17",
+    "C01": "P18",
+    "C03": "P18",
+    "C02": "P19",
+    "C04": "P20",
+    "C05": "P21",
+    "C06": "P22",
+    "G01": "P22",
+    "C07": "P23",
+    "C08": "P23",
+    "C09": "P24",
+    "G03": "P24",
+    "C10": "P25",
+    "C11": "P26",
+    "C12": "P27",
+    "G02": "P27",
+    "G04": "P28",
+    "G05": "P29",
+    "G06": "P30",
+    "G07": "P30",
+    "G08": "P30",
+    "G09": "P31",
+    "G10": "P32",
+    "G11": "P33",
+    "G13": "P34",
+    "G15": "P35"
+  }
+}
