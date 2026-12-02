@@ -47,6 +47,8 @@ SETTINGS = {
 CLAMP6 = {"murray"}
 LABELS = {"defaults": "Gensim defaults", "murray": "Murray et al. (PNAS)", "sw": "Schakel & Wilson"}
 N_CHECK = 50  # fresh corpora per frozen vector set in the loss check
+# Gensim sums its loss in float32; it is reset and read every LC_BATCH walks (env BLOG_LC_BATCH)
+LC_BATCH = int(__import__("os").environ.get("BLOG_LC_BATCH", "25"))
 
 
 def out(setting: str) -> Path:
@@ -273,7 +275,19 @@ def stage_train(setting: str, mode: str, seed: int) -> None:
     print(f"[train {setting} {mode} s{seed}] {time.perf_counter() - t0:.0f}s, BLAS err {err:.1e}", flush=True)
 
 
-def stage_losscheck(setting: str, worker: int, workers: int) -> None:
+def check_sets(setting: str, n: int) -> dict:
+    """Frozen vector sets for the loss check. 'svd' has scores near +-6, where Gensim's skip rule
+    flips on single-precision rounding; 'svd_small' is the same vectors scaled so every score has
+    |x| <= 5, which tests the formula away from that boundary."""
+    z = np.load(out(setting) / "check_vectors.npz")
+    rng = np.random.default_rng(7)
+    U, V = z["U_svd"], z["V_svd"]
+    c = np.sqrt(5.0 / max(float(np.abs(U[i:i + 2000] @ V.T).max()) for i in range(0, n, 2000)))
+    return {"random": (rng.normal(0, 20**-0.25, (n, 20)), rng.normal(0, 20**-0.25, (n, 20))),
+            "svd": (U, V), "svd_small": (c * U, c * V)}
+
+
+def stage_losscheck(setting: str, worker: int, workers: int, only: str | None = None) -> None:
     from gensim.models.word2vec_inner import train_batch_sg
 
     blas_ok()
@@ -281,8 +295,7 @@ def stage_losscheck(setting: str, worker: int, workers: int) -> None:
     n, cfg = A.shape[0], SETTINGS[setting]
     z = np.load(out(setting) / "check_vectors.npz")
     rng = np.random.default_rng(7)
-    sets = {"random": (rng.normal(0, 20**-0.25, (n, 20)), rng.normal(0, 20**-0.25, (n, 20))),
-            "svd": (z["U_svd"], z["V_svd"])}
+    sets = check_sets(setting, n)
     from gensim.models import Word2Vec
 
     m = Word2Vec(sg=1, hs=0, negative=NEG, workers=1, seed=0, compute_loss=True, **(cfg | {"vector_size": 20}))
@@ -290,6 +303,8 @@ def stage_losscheck(setting: str, worker: int, workers: int) -> None:
     order = np.array([int(k) for k in m.wv.index_to_key])
     work = np.zeros(20, dtype=np.float32)
     res = {}
+    if only:
+        sets = {only: sets[only]}
     for name, (U, V) in sets.items():
         m.wv.vectors[:] = U[order].astype(np.float32)
         m.syn1neg[:] = V[order].astype(np.float32)
@@ -297,14 +312,15 @@ def stage_losscheck(setting: str, worker: int, workers: int) -> None:
         for c in range(worker, N_CHECK, workers):
             sent = keys(n)[walks(A, np.random.default_rng([99, c]))]
             tot = 0.0
-            for b in range(0, len(sent), 25):
+            for b in range(0, len(sent), LC_BATCH):
                 m.running_training_loss = 0.0
-                train_batch_sg(m, sent[b:b + 25].tolist(), 0.0, work, True)
+                train_batch_sg(m, sent[b:b + LC_BATCH].tolist(), 0.0, work, True)
                 tot += m.running_training_loss
             losses.append(tot)
         res[name] = np.array(losses)
-    np.savez(out(setting) / f"losscheck_w{worker}.npz", **res)
-    print(f"[losscheck {setting} w{worker}] {len(res['random'])} corpora per set", flush=True)
+    tag = ("_" + only if only else "") + (f"_b{LC_BATCH}" if LC_BATCH != 25 else "")
+    np.savez(out(setting) / f"losscheck{tag}_w{worker}.npz", **{k + (f"_b{LC_BATCH}" if LC_BATCH != 25 else ""): v for k, v in res.items()})
+    print(f"[losscheck {setting} w{worker}] {len(next(iter(res.values())))} corpora, batch {LC_BATCH}", flush=True)
 
 
 def table_loss(J, Nn, U, V) -> float:
@@ -360,15 +376,15 @@ def stage_eval(setting: str) -> None:
                             **solver_loss(J, Nn, r["U"], r["V"], clamp=setting in CLAMP6))
     checks = {}
     cv = np.load(o / "check_vectors.npz")
-    rng = np.random.default_rng(7)
     n = J.shape[0]
-    frozen = {"random": (rng.normal(0, 20**-0.25, (n, 20)), rng.normal(0, 20**-0.25, (n, 20))), "svd": (cv["U_svd"], cv["V_svd"])}
-    parts = [np.load(f) for f in sorted(o.glob("losscheck_w*.npz"))]
+    frozen = check_sets(setting, n)
+    parts = [np.load(f) for f in sorted(o.glob("losscheck*_w*.npz"))]
     for name, (U, V) in frozen.items():
-        mc = np.concatenate([p[name] for p in parts]) if parts else np.array([])
+        key = name + "_b1" if any(name + "_b1" in p for p in parts) else name  # per-walk reading wins
+        mc = np.concatenate([p[key] for p in parts if key in p]) if parts else np.array([])
         form = table_loss(J, Nn, U, V)
         se = mc.std(ddof=1) / np.sqrt(len(mc)) if len(mc) > 1 else np.nan
-        checks[f"loss_{name}"] = dict(formula=form, gensim_mean=float(mc.mean()) if len(mc) else None, se=float(se),
+        checks[f"loss_{name}"] = dict(read_every="1 walk" if key.endswith("_b1") else "25 walks", formula=form, gensim_mean=float(mc.mean()) if len(mc) else None, se=float(se),
                                       corpora=int(len(mc)), rel_diff=float(form / mc.mean() - 1) if len(mc) else None,
                                       passed=bool(len(mc) > 1 and abs(form - mc.mean()) <= 3 * se and abs(form / mc.mean() - 1) <= 1e-3))
     opts = sorted(k for k in runs if k.startswith("opt"))
@@ -465,5 +481,5 @@ if __name__ == "__main__":
     st, a = sys.argv[1], sys.argv[2:]
     {"setup": lambda: stage_setup(a[0]), "target": lambda: stage_target(a[0]),
      "optimum": lambda: stage_optimum(a[0], int(a[1]), free=len(a) > 2 and a[2] == "free"), "train": lambda: stage_train(a[0], a[1], int(a[2])),
-     "losscheck": lambda: stage_losscheck(a[0], int(a[1]), int(a[2])), "eval": lambda: stage_eval(a[0]),
+     "losscheck": lambda: stage_losscheck(a[0], int(a[1]), int(a[2]), a[3] if len(a) > 3 else None), "eval": lambda: stage_eval(a[0]),
      "summary": stage_summary}[st]()
