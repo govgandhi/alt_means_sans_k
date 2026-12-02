@@ -62,14 +62,61 @@ def expected_counts(A: sp.csr_array, q: np.ndarray, kappa: np.ndarray, R: int, L
     return J, Nn
 
 
+def expected_counts_torch(A: sp.csr_array, q: np.ndarray, kappa: np.ndarray, R: int, L: int, W: int,
+                          k: int, shrink: bool, device: str = "cuda") -> tuple[np.ndarray, np.ndarray]:
+    """Same computation as expected_counts on a GPU (float64): sparse transition times dense paths."""
+    import torch
+
+    n = A.shape[0]
+    P = sp.csr_array(sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A)
+    rho = [(W + 1 - r) / W if shrink else 1.0 for r in range(1, W + 1)]
+    s = [np.full(n, 1 / n)]
+    for _ in range(L - 1):
+        s.append(P.T @ s[-1])
+    cum = torch.tensor(np.cumsum(np.array(s), axis=0), dtype=torch.float64, device=device)
+    kap = torch.tensor(kappa, dtype=torch.float64, device=device)
+
+    def sparse_t(M: sp.csr_array):  # returns M^T as a torch CSR tensor, so that e @ M = (M^T @ e^T)^T
+        Mt = sp.csr_array(M.T)
+        return torch.sparse_csr_tensor(torch.tensor(Mt.indptr, dtype=torch.int64), torch.tensor(Mt.indices, dtype=torch.int64),
+                                       torch.tensor(Mt.data, dtype=torch.float64), size=Mt.shape, device=device)
+
+    TkT, TdT = sparse_t(sp.csr_array(P @ sp.diags(kappa))), sparse_t(sp.csr_array(P @ sp.diags(1 - kappa)))
+    has_deletion = bool((kappa < 1).any())
+    E: list = [torch.eye(n, dtype=torch.float64, device=device)] + [None] * (W - 1)
+    Jp = torch.zeros((n, n), dtype=torch.float64, device=device)
+    for g in range(1, L):
+        w = cum[L - 1 - g] * kap
+        new: list = [None] * W
+        for m in range(W):
+            if E[m] is None:
+                continue
+            x = (TkT @ E[m].T).T
+            Jp += rho[m] * w[:, None] * x
+            if m + 1 < W:
+                new[m + 1] = x if new[m + 1] is None else new[m + 1] + x
+            del x
+            if has_deletion:
+                y = (TdT @ E[m].T).T
+                new[m] = y if new[m] is None else new[m] + y
+                del y
+        E = new
+        if sum(float(e.sum()) for e in E if e is not None) < 1e-14 * n:
+            break
+    J = ((Jp + Jp.T) * (R * n)).cpu().numpy()
+    del Jp, E
+    Nn = k * q[None, :] * (J.sum(1, keepdims=True) - J)
+    return J, Nn
+
+
 def gensim_tables(model, n: int) -> tuple[np.ndarray, np.ndarray]:
     """Negative-sampling probabilities q and keep probabilities kappa, by node id, read from a
-    Gensim model after build_vocab (bisect_left slot widths; sample_int / 2^32 rule)."""
+    Gensim model after build_vocab (bisect_left slot widths; sample_int / 2^32 rule). Nodes dropped
+    by min_count are never in a window and never drawn: kappa = q = 0."""
     cum = model.cum_table.astype(np.int64)
     slots = np.diff(np.concatenate([[-1], cum[:-1], [cum[-1] - 1]]))
     order = np.array([int(key) for key in model.wv.index_to_key])
-    assert len(order) == n, "every node must be in the vocabulary"
-    q, kappa = np.empty(n), np.empty(n)
+    q, kappa = np.zeros(n), np.zeros(n)
     q[order] = slots / cum[-1]
     kappa[order] = [(int(model.wv.get_vecattr(key, "sample_int")) + 1) / 2**32 for key in model.wv.index_to_key]
     return q, np.minimum(kappa, 1.0)
