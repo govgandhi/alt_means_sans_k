@@ -1,0 +1,820 @@
+{
+  "global_peaks": [
+    {
+      "degree": 10,
+      "height": 2.9399346984675314,
+      "interior": true,
+      "n": 128,
+      "prominence": 0.06934426198152074,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 28,
+      "height": 2.9489241190788276,
+      "interior": true,
+      "n": 128,
+      "prominence": 0.07218124778906933,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 14,
+      "height": 2.9380492303699897,
+      "interior": true,
+      "n": 128,
+      "prominence": 0.06874702157938935,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 14,
+      "height": 2.951285352379767,
+      "interior": true,
+      "n": 128,
+      "prominence": 0.07292356724428231,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 12,
+      "height": 2.9193603603996947,
+      "interior": true,
+      "n": 128,
+      "prominence": 0.06278541914783141,
+      "qualifies": true,
+      "seed": 4
+    },
+    {
+      "degree": 30,
+      "height": 3.4250230281859113,
+      "interior": true,
+      "n": 256,
+      "prominence": 0.15308675398131041,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 32,
+      "height": 3.383836378453868,
+      "interior": true,
+      "n": 256,
+      "prominence": 0.14277847801403754,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 26,
+      "height": 3.369098035078002,
+      "interior": true,
+      "n": 256,
+      "prominence": 0.13902850546688397,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 22,
+      "height": 3.3879569162168357,
+      "interior": true,
+      "n": 256,
+      "prominence": 0.14382105728523917,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 30,
+      "height": 3.384428062347281,
+      "interior": true,
+      "n": 256,
+      "prominence": 0.14292834208510138,
+      "qualifies": true,
+      "seed": 4
+    },
+    {
+      "degree": 98,
+      "height": 3.911468960860633,
+      "interior": true,
+      "n": 512,
+      "prominence": 0.2193224997312598,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 78,
+      "height": 3.9236114687717114,
+      "interior": true,
+      "n": 512,
+      "prominence": 0.2217384837802568,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 74,
+      "height": 3.919930821589509,
+      "interior": true,
+      "n": 512,
+      "prominence": 0.22100772954323955,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 90,
+      "height": 3.9392688676222622,
+      "interior": true,
+      "n": 512,
+      "prominence": 0.2248318372371997,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 64,
+      "height": 3.8927968462248073,
+      "interior": true,
+      "n": 512,
+      "prominence": 0.21557791701748055,
+      "qualifies": true,
+      "seed": 4
+    },
+    {
+      "degree": 160,
+      "height": 4.544810970327248,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.29646608292906396,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 128,
+      "height": 4.536846994899534,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.2952311003884548,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 154,
+      "height": 4.58868396067468,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.30319266009525564,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 116,
+      "height": 4.553669087257778,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.29783464651648994,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 108,
+      "height": 4.567081769363365,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.2998967774673759,
+      "qualifies": true,
+      "seed": 4
+    },
+    {
+      "degree": 296,
+      "height": 5.3185612481569695,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.37313453876819597,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 230,
+      "height": 5.332638034218584,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.37478930155737306,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 282,
+      "height": 5.358478371263321,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.3778042722360593,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 270,
+      "height": 5.330166034329109,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.3744993442150511,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 340,
+      "height": 5.355513782018541,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.3774598506104684,
+      "qualifies": true,
+      "seed": 4
+    },
+    {
+      "degree": 654,
+      "height": 6.256562998960555,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.4462392218725808,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 618,
+      "height": 6.283186720344509,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.44858567015215983,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 540,
+      "height": 6.26507425791495,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.4469915196407159,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 592,
+      "height": 6.286936607971263,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.44891456511351346,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 654,
+      "height": 6.268674756577131,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.44730914758777424,
+      "qualifies": true,
+      "seed": 4
+    },
+    {
+      "degree": 1182,
+      "height": 7.399125088609845,
+      "interior": true,
+      "n": 8192,
+      "prominence": 0.514784109493186,
+      "qualifies": true,
+      "seed": 0
+    },
+    {
+      "degree": 1078,
+      "height": 7.397113965758924,
+      "interior": true,
+      "n": 8192,
+      "prominence": 0.5146521892916661,
+      "qualifies": true,
+      "seed": 1
+    },
+    {
+      "degree": 1234,
+      "height": 7.384367457428963,
+      "interior": true,
+      "n": 8192,
+      "prominence": 0.5138144073221491,
+      "qualifies": true,
+      "seed": 2
+    },
+    {
+      "degree": 1234,
+      "height": 7.368847570946296,
+      "interior": true,
+      "n": 8192,
+      "prominence": 0.5127904283165827,
+      "qualifies": true,
+      "seed": 3
+    },
+    {
+      "degree": 1182,
+      "height": 7.401386040983527,
+      "interior": true,
+      "n": 8192,
+      "prominence": 0.5149323317333603,
+      "qualifies": true,
+      "seed": 4
+    }
+  ],
+  "global_raw_scaling": {
+    "bootstrap_95_high": [
+      -1.9295498513503264,
+      1.1077962020634182
+    ],
+    "bootstrap_95_low": [
+      -2.7776175408010606,
+      0.9922914300211061
+    ],
+    "covariates": [
+      "intercept",
+      "n"
+    ],
+    "estimate": [
+      -2.4518462182942296,
+      1.0625173807376402
+    ],
+    "qualified_curves": 35,
+    "seed_clusters": 5
+  },
+  "local_peaks": [
+    {
+      "degree": 22,
+      "height": 2.5902634573414423,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.11579525304144309,
+      "qualifies": true,
+      "s": 128,
+      "seed": 0
+    },
+    {
+      "degree": 14,
+      "height": 2.5864408422364598,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.11448844781070819,
+      "qualifies": true,
+      "s": 128,
+      "seed": 1
+    },
+    {
+      "degree": 24,
+      "height": 2.5874301074155746,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.11482700990047212,
+      "qualifies": true,
+      "s": 128,
+      "seed": 2
+    },
+    {
+      "degree": 14,
+      "height": 2.6013923977052706,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.1195779433833523,
+      "qualifies": true,
+      "s": 128,
+      "seed": 3
+    },
+    {
+      "degree": 14,
+      "height": 2.5797865785703333,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.11220437229972778,
+      "qualifies": true,
+      "s": 128,
+      "seed": 4
+    },
+    {
+      "degree": 48,
+      "height": 3.1056731753621607,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.2019352590023014,
+      "qualifies": true,
+      "s": 256,
+      "seed": 0
+    },
+    {
+      "degree": 48,
+      "height": 3.047217847003729,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.18662583945024075,
+      "qualifies": true,
+      "s": 256,
+      "seed": 1
+    },
+    {
+      "degree": 40,
+      "height": 3.0913939114119966,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.19824896815338772,
+      "qualifies": true,
+      "s": 256,
+      "seed": 2
+    },
+    {
+      "degree": 26,
+      "height": 3.069149754345705,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.19243814844502863,
+      "qualifies": true,
+      "s": 256,
+      "seed": 3
+    },
+    {
+      "degree": 30,
+      "height": 3.0183087044057433,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.1788354005337285,
+      "qualifies": true,
+      "s": 256,
+      "seed": 4
+    },
+    {
+      "degree": 94,
+      "height": 3.629005631112114,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.26933939349947117,
+      "qualifies": true,
+      "s": 512,
+      "seed": 0
+    },
+    {
+      "degree": 84,
+      "height": 3.709013615880354,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.28510064129466745,
+      "qualifies": true,
+      "s": 512,
+      "seed": 1
+    },
+    {
+      "degree": 72,
+      "height": 3.6279402364681426,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.26912482494376516,
+      "qualifies": true,
+      "s": 512,
+      "seed": 2
+    },
+    {
+      "degree": 72,
+      "height": 3.6339425090235227,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.2703320295139408,
+      "qualifies": true,
+      "s": 512,
+      "seed": 3
+    },
+    {
+      "degree": 104,
+      "height": 3.608905661744771,
+      "interior": true,
+      "n": 1024,
+      "prominence": 0.26526994497820267,
+      "qualifies": true,
+      "s": 512,
+      "seed": 4
+    },
+    {
+      "degree": 22,
+      "height": 2.5909895336710105,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.11591159061759916,
+      "qualifies": true,
+      "s": 128,
+      "seed": 0
+    },
+    {
+      "degree": 14,
+      "height": 2.58707537844434,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.11457399554895302,
+      "qualifies": true,
+      "s": 128,
+      "seed": 1
+    },
+    {
+      "degree": 24,
+      "height": 2.5881744533284823,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.11494999396050028,
+      "qualifies": true,
+      "s": 128,
+      "seed": 2
+    },
+    {
+      "degree": 14,
+      "height": 2.6020306020052857,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.11966299943423996,
+      "qualifies": true,
+      "s": 128,
+      "seed": 3
+    },
+    {
+      "degree": 14,
+      "height": 2.5804194822756785,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.11229014069855421,
+      "qualifies": true,
+      "s": 128,
+      "seed": 4
+    },
+    {
+      "degree": 48,
+      "height": 3.1074579312557744,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.20218860208224626,
+      "qualifies": true,
+      "s": 256,
+      "seed": 0
+    },
+    {
+      "degree": 48,
+      "height": 3.0489690100220113,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.18688404245608164,
+      "qualifies": true,
+      "s": 256,
+      "seed": 1
+    },
+    {
+      "degree": 40,
+      "height": 3.093076547422023,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.1984791458937275,
+      "qualifies": true,
+      "s": 256,
+      "seed": 2
+    },
+    {
+      "degree": 26,
+      "height": 3.070621891700022,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.19261783327767096,
+      "qualifies": true,
+      "s": 256,
+      "seed": 3
+    },
+    {
+      "degree": 30,
+      "height": 3.019817921990813,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.17903482257917308,
+      "qualifies": true,
+      "s": 256,
+      "seed": 4
+    },
+    {
+      "degree": 94,
+      "height": 3.6331407529850166,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.269842149136885,
+      "qualifies": true,
+      "s": 512,
+      "seed": 0
+    },
+    {
+      "degree": 84,
+      "height": 3.7131005320927954,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.28556573646349015,
+      "qualifies": true,
+      "s": 512,
+      "seed": 1
+    },
+    {
+      "degree": 72,
+      "height": 3.631759013522678,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.26956435319488625,
+      "qualifies": true,
+      "s": 512,
+      "seed": 2
+    },
+    {
+      "degree": 72,
+      "height": 3.637767604081998,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.2707708317853985,
+      "qualifies": true,
+      "s": 512,
+      "seed": 3
+    },
+    {
+      "degree": 104,
+      "height": 3.6131438927057196,
+      "interior": true,
+      "n": 2048,
+      "prominence": 0.2658011076065385,
+      "qualifies": true,
+      "s": 512,
+      "seed": 4
+    },
+    {
+      "degree": 22,
+      "height": 2.5913528893165405,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.11596978748088103,
+      "qualifies": true,
+      "s": 128,
+      "seed": 0
+    },
+    {
+      "degree": 14,
+      "height": 2.5873929178824353,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.11461679066146996,
+      "qualifies": true,
+      "s": 128,
+      "seed": 1
+    },
+    {
+      "degree": 24,
+      "height": 2.588546953654447,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.11501151554527887,
+      "qualifies": true,
+      "s": 128,
+      "seed": 2
+    },
+    {
+      "degree": 14,
+      "height": 2.6023499770579614,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.11970554858098122,
+      "qualifies": true,
+      "s": 128,
+      "seed": 3
+    },
+    {
+      "degree": 14,
+      "height": 2.5807362047644316,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.1123330461961568,
+      "qualifies": true,
+      "s": 128,
+      "seed": 4
+    },
+    {
+      "degree": 48,
+      "height": 3.108351877571091,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.20231539161412115,
+      "qualifies": true,
+      "s": 256,
+      "seed": 0
+    },
+    {
+      "degree": 48,
+      "height": 3.0498461303796547,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.1870132642143645,
+      "qualifies": true,
+      "s": 256,
+      "seed": 1
+    },
+    {
+      "degree": 40,
+      "height": 3.0939193269654695,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.19859434324110284,
+      "qualifies": true,
+      "s": 256,
+      "seed": 2
+    },
+    {
+      "degree": 26,
+      "height": 3.0713592149088,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.19270776334137382,
+      "qualifies": true,
+      "s": 256,
+      "seed": 3
+    },
+    {
+      "degree": 30,
+      "height": 3.020573823533443,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.17913462969584829,
+      "qualifies": true,
+      "s": 256,
+      "seed": 4
+    },
+    {
+      "degree": 94,
+      "height": 3.6352155566964117,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.27009398576996146,
+      "qualifies": true,
+      "s": 512,
+      "seed": 0
+    },
+    {
+      "degree": 84,
+      "height": 3.7151510964341927,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.2857987120895264,
+      "qualifies": true,
+      "s": 512,
+      "seed": 1
+    },
+    {
+      "degree": 72,
+      "height": 3.6336749849874965,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.2697845270097984,
+      "qualifies": true,
+      "s": 512,
+      "seed": 2
+    },
+    {
+      "degree": 72,
+      "height": 3.639686745439976,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.2709906419337849,
+      "qualifies": true,
+      "s": 512,
+      "seed": 3
+    },
+    {
+      "degree": 104,
+      "height": 3.615270486119059,
+      "interior": true,
+      "n": 4096,
+      "prominence": 0.2660671703423058,
+      "qualifies": true,
+      "s": 512,
+      "seed": 4
+    }
+  ],
+  "local_residual_scaling": {
+    "bootstrap_95_high": [
+      -1.5067181582261526,
+      6.212281956439515e-16,
+      1.3319682409219447
+    ],
+    "bootstrap_95_low": [
+      -3.8237517944457537,
+      -4.077632088812285e-16,
+      0.9455396700563337
+    ],
+    "covariates": [
+      "intercept",
+      "n",
+      "s"
+    ],
+    "estimate": [
+      -2.7585412641576554,
+      -3.0586258219449886e-16,
+      1.1520737109950845
+    ],
+    "qualified_curves": 45,
+    "seed_clusters": 5
+  },
+  "script_sha256": "87fead55b030d27a6ad5857e6edb25da3c3c50b97b31660531516717fda30cdc",
+  "within_community_peak_fraction_range": [
+    0.1015625,
+    0.203125
+  ]
+}

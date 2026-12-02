@@ -1,0 +1,8 @@
+{
+  "trace_pairs": 32,
+  "independent_integration": {
+    "relative_factor_error": 8.969356825925881e-06,
+    "max_relative_radius_error": 7.309111918374356e-06,
+    "esim_difference": 0.0
+  }
+}
