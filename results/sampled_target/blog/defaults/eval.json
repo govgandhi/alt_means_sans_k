@@ -1,0 +1,79 @@
+{
+ "setting": "defaults",
+ "settings": {
+  "vector_size": 100,
+  "window": 5,
+  "shrink_windows": true,
+  "ns_exponent": 0.75,
+  "sample": 0.001,
+  "min_count": 5,
+  "epochs": 5
+ },
+ "nodes": 10312,
+ "dropped": 0,
+ "checks": {
+  "loss_random": {
+   "read_every": "1 walk",
+   "formula": 230930501.0660508,
+   "gensim_mean": 230909258.1485205,
+   "se": 5470.07165788329,
+   "corpora": 50,
+   "rel_diff": 9.199682031213463e-05,
+   "passed": false
+  },
+  "loss_svd": {
+   "read_every": "1 walk",
+   "formula": 123322867.91069822,
+   "gensim_mean": 123310701.7629187,
+   "se": 2946.700589754465,
+   "corpora": 50,
+   "rel_diff": 9.86625459558077e-05,
+   "passed": false
+  },
+  "loss_svd_small": {
+   "read_every": "1 walk",
+   "formula": 123906482.6389758,
+   "gensim_mean": 123894361.74912842,
+   "se": 2911.7075686038856,
+   "corpora": 50,
+   "rel_diff": 9.783245723427036e-05,
+   "passed": false
+  },
+  "starts": {
+   "n": 5,
+   "max_bin_spread": 0.0027499137828712605,
+   "per_node_median": 0.0012939202535496852,
+   "per_node_max": 0.02930045193886366,
+   "loss_rel_spread": 3.840262050894884e-06,
+   "passed": true
+  },
+  "beyond_6": {
+   "pos": 6.480091259542762e-06,
+   "neg": 4.513302448232534e-06,
+   "passed": true
+  },
+  "nothing_lower": {
+   "lowest_trained": 113738408.57685637,
+   "worst_optimum": 113135021.07647367,
+   "runs": 10,
+   "passed": true
+  }
+ },
+ "expected_loss": {
+  "fresh_s0": 113742663.68840389,
+  "fresh_s1": 113740413.89871351,
+  "fresh_s2": 113738408.57685637,
+  "fresh_s3": 113742430.800808,
+  "fresh_s4": 113741332.5869412,
+  "normal_s0": 114092249.66298309,
+  "normal_s1": 114093653.27004056,
+  "normal_s2": 114088861.31160854,
+  "normal_s3": 114093132.10306448,
+  "normal_s4": 114094343.65945819,
+  "opt_s0": 113134586.61001407,
+  "opt_s1": 113135021.07647367,
+  "opt_s2": 113134730.68801035,
+  "opt_s3": 113134805.21595539,
+  "opt_s4": 113134707.93681143
+ }
+}
