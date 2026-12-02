@@ -2,8 +2,9 @@
 Gensim's average loss? No training: vectors are frozen, Gensim's own C code draws the
 negatives and sums the loss (alpha = 0, compute_loss), averaged over fresh corpora.
 
-Graph: networkx BA(N=500, m=5, seed 0). Stage 0 switches: fixed window 5, ns_exponent 1,
-sample 0, k = 5, 10 walks per node of length 80 (uniform starts), min_count 1, d = 20.
+Graph: networkx BA(N=500, m=5, seed 0); k = 5, 10 walks per node of length 80 (uniform starts),
+d = 20. Settings from target.SETTINGS via STEP1_SETTING: stage0 (fixed window 5, ns_exponent 1,
+sample 0) or defaults (shrinking window 5, ns_exponent 0.75, sample 1e-3, min_count 5).
 Gensim details mirrored in the formula (gensim 4.4.0, word2vec_inner.pyx):
   - input vector = context token (syn0), output = center token (syn1neg);
   - a negative equal to the center is skipped;
@@ -19,6 +20,7 @@ Run: .venv/bin/python -I scripts/sampled_target/check_loss_formula.py [N_CORPORA
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -29,8 +31,12 @@ import numpy as np
 from gensim.models import Word2Vec
 from gensim.models.word2vec_inner import train_batch_sg
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from target import SETTINGS, expected_counts, gensim_tables  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "results/sampled_target/stage0"
+SETTING = os.environ.get("STEP1_SETTING", "stage0")
+OUT = ROOT / ("results/sampled_target/stage0" if SETTING == "stage0" else f"results/sampled_target/{SETTING}")
 N, M_BA, R, L, WIN, NEG, D = 500, 5, 10, 80, 5, 5, 20
 N_CORPORA = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 BATCH = 25
@@ -46,22 +52,6 @@ def walks(indptr, indices, rng):
         deg = indptr[cur + 1] - indptr[cur]
         w[:, t] = indices[indptr[cur] + (rng.random(len(cur)) * deg).astype(np.int64)]
     return w
-
-
-def expected_counts(A, q):
-    P = A / A.sum(1, keepdims=True)
-    s = [np.full(N, 1 / N)]
-    for _ in range(L - 1):
-        s.append(s[-1] @ P)
-    s = np.array(s)
-    J, Pr = np.zeros((N, N)), np.eye(N)
-    for r in range(1, WIN + 1):
-        Pr = Pr @ P
-        B = s[: L - r].sum(0)[:, None] * Pr
-        J += B + B.T
-    J *= R * N
-    Nn = NEG * q[None, :] * (J.sum(1, keepdims=True) - J)
-    return J, Nn
 
 
 def gensim_loss_terms(x):
@@ -80,19 +70,15 @@ def main() -> None:
     rng = np.random.default_rng(1)
     keys = np.array([str(i) for i in range(N)], dtype=object)
 
-    model = Word2Vec(vector_size=D, window=WIN, shrink_windows=False, sg=1, hs=0, negative=NEG,
-                     ns_exponent=1.0, sample=0, min_count=1, workers=1, seed=0, compute_loss=True)
+    cfg = SETTINGS[SETTING]
+    model = Word2Vec(vector_size=D, window=WIN, sg=1, hs=0, negative=NEG, workers=1, seed=0, compute_loss=True, **cfg)
     model.build_vocab(keys[walks(indptr, indices, rng)].tolist())
     order = np.array([int(k) for k in model.wv.index_to_key])  # gensim index -> node
-    cum = model.cum_table.astype(np.int64)
-    slots = np.diff(np.concatenate([[-1], cum[:-1], [cum[-1] - 1]]))
-    q_g = slots / cum[-1]
-    q = np.empty(N)
-    q[order] = q_g
+    q, kappa = gensim_tables(model, N)
     timing["setup_s"] = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    J, Nn = expected_counts(A, q)
+    J, Nn = expected_counts(csr.astype(float), q, kappa, R, L, WIN, NEG, cfg["shrink_windows"])
     X = np.log(J) - np.log(Nn)
     timing["formula_counts_s"] = time.perf_counter() - t0
 
@@ -102,7 +88,7 @@ def main() -> None:
         "svd": (u[:, :D] * np.sqrt(sv[:D]), vt[:D].T * np.sqrt(sv[:D])),
     }
     work = np.zeros(D, dtype=np.float32)
-    res = dict(gensim=gensim.__version__, N=N, m=M_BA, R=R, L=L, window=WIN, negative=NEG, d=D,
+    res = dict(setting=SETTING, subsampled_nodes=int((kappa < 1).sum()), min_keep=float(kappa.min()), gensim=gensim.__version__, N=N, m=M_BA, R=R, L=L, window=WIN, negative=NEG, d=D,
                n_corpora=N_CORPORA, expected_positive_pairs=float(J.sum()), sets={})
     raw = {}
     corpus_seeds = rng.integers(0, 2**32, N_CORPORA)
