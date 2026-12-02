@@ -1,23 +1,25 @@
 % Discussion insert. Place before the Conclusion and use references.bib.
 % Revise the preceding Discussion's call for a future fixed-corpus learning-rate test when inserting.
 % Figures, definitions, and experiment provenance: analysis/why_embedding_norms_peak.html
-The context distribution can determine the degree at which an embedding norm peaks.
-We varied the common degree of regular graphs and computed balanced input norms from the unrestricted skip-gram with negative sampling (SGNS) score matrix~\citep{levy2014neural,qiu2018network}.
-An equal mixture of neighbor and uniform global draws produced interior peaks in all 35 curves across seven network sizes.
-Replacing the global draws with longer walks on the same graphs moved every maximum to the lowest sampled degree, two.
-Drawing the background mostly within communities of 128--512 nodes placed all 45 peaks in distance from the community centroid at roughly \(10\)--\(20\%\) of community size.
-Increasing one node's degree in a fixed graph gave no qualifying interior peak in its uncentered balanced norm in 18 sweeps under each of two walk windows (minimum prominence \(5\%\) above both endpoints, relative to peak height).
 
-On five 600-node configuration graphs with one-hop contexts, increasing the stochastic-gradient step from \(0.000625\) to \(0.025\) reversed the difference between the highest two degree bins from \(+0.128\) to \(-0.101\) graph-mean norms at matched cumulative learning rate.
-A first-order gradient penalty~\citep{smith2021origin} reproduced the smooth stochastic implementation's gap to within \(0.005\) at all three steps tested.
+How a random-walk embedding encodes degree in vector length---and how those lengths interact with community directions---depends jointly on the context distribution, the training step size, and the clustering decoder.
 
-Vector lengths also affect community recovery because each length weights the corresponding direction in the K-means centroid.
-On 20 two-community graphs with 1,024 nodes and expected degree five, we fitted rank-64 SGNS with and without the penalty to the same positive pairs observed by Gensim.
-Substituting penalized lengths at fixed directions changed chance-adjusted element-centric similarity by \(+0.0024\), averaged over both direction donors (paired 95\% interval \(-0.0057\) to \(+0.0103\)).
-Halving only the highest-degree decile's lengths in native Gensim reduced recovery by \(0.0166\) across 40 graphs of 1,024 or 2,048 nodes (95\% interval \(0.0070\) to \(0.0275\) for the reduction).
+First, an interior norm peak can arise from the unrestricted skip-gram with negative sampling (SGNS) target itself~\citep{levy2014neural,qiu2018network}, but only when contexts mix rapidly over a finite pool.
+Varying the common degree of regular circulant graphs under an equal mixture of direct neighbors and uniform global draws produced qualifying interior peaks (at least \(5\%\) prominence above both endpoints) in all \(35\) balanced-norm curves across seven network sizes (\(n=128\)--\(8{,}192\)).
+Replacing those uniform draws with actual geometric-window random walks on the same graphs moved all \(35\) maxima to the lowest sampled degree, two, because slow mixing assigns strongly negative scores to distant pairs.
+Restricting the mixture background mostly to communities of \(128\)--\(512\) nodes placed all \(45\) peaks of the within-community residual norm at \(10\)--\(20\%\) of community size while the community-centroid component grew monotonically.
+Adding edges to a single hub inside a fixed stochastic block model, however, produced zero qualifying peaks in uncentered balanced hub norm across \(18\) sweeps under each of two walk windows.
 
-Exchanging lengths had a much larger effect for the balanced rank-64 factorization of the linearized node2vec matrix~\citep{kojaku2024network}.
-Giving its vectors the corresponding Gensim lengths raised recovery from below \(0.001\) to \(0.161\) on the same 20 graphs.
-Giving Gensim vectors the spectral lengths reduced recovery from \(0.272\) to \(0.001\).
-With unit lengths, the spectral and neural directions scored \(0.177\) and \(0.290\), respectively.
-With the original spectral lengths, K-means allocated one center to just \(0.89\%\) of nodes on average, whose mean degree was \(2.65\).
+Second, finite-step stochastic optimization independently turns the degree trend over.
+On five \(600\)-node configuration graphs with one-hop contexts and matched cumulative learning rate, raising the step size from \(0.000625\) to \(0.025\) reversed the difference between the highest two degree bins from \(+0.128\) to \(-0.101\) graph-mean norms.
+Adding a first-order implicit gradient penalty~\citep{smith2021origin} to deterministic full-gradient flow reproduced the smooth stochastic implementation's gap within \(0.005\) across all three tested steps (noting that this earlier five-graph penalty retained unmasked negative-collision terms on roughly \(1.7\%\) of examples, a discrepancy corrected in the community-recovery runs below).
+
+Third, vector lengths directly affect Euclidean community recovery because K-means weights each node's unit direction by its length inside cluster centroids, yet SGD hub shortening does not explain why neural \texttt{node2vec} succeeds on sparse networks where spectral matrix factorization fails~\citep{kojaku2024network}.
+On \(20\) sparse two-community graphs (\(n=1{,}024\), expected degree \(5\), above the detectability threshold), plain deterministic full-gradient rank-64 SGNS fitted to Gensim's exact positive pairs already matched native Gensim (\(0.280\) versus \(0.272\) chance-adjusted element-centric similarity).
+Adding the collision-corrected SGD penalty shortened hubs and middle-degree nodes almost identically (\(3.53\%\) versus \(3.57\%\)) and shifted recovery via exchanged lengths by only \(+0.0024\) averaged over both direction donors (paired \(95\%\) interval \(-0.0057\) to \(+0.0103\)).
+Directly halving only the highest-degree decile's lengths in native Gensim across \(40\) graphs (\(n=1{,}024\) and \(2{,}048\)) \emph{reduced} recovery by \(0.0166\) (\(95\%\) interval \(0.0070\) to \(0.0275\)), showing that sparse hubs carry reliable directional signal rather than distorting centroids.
+
+Length distortion instead governed the collapse of the balanced rank-64 eigendecomposition of the linearized \texttt{node2vec} matrix~\citep[Eq.~(5)]{kojaku2024network}.
+Giving its vectors Gensim's lengths lifted recovery from below \(0.001\) to \(0.161\) on the same \(20\) graphs, whereas transferring its lengths onto Gensim's directions reduced recovery from \(0.272\) to \(0.001\).
+With the original spectral lengths, K-means isolated \(0.89\%\) of nodes on average into a small cluster whose mean degree was \(2.65\); the top \(1\%\) longest spectral vectors had mean degree \(1.58\) and contained no top-decile hubs, reflecting \(D^{-1/2}\) amplification of localized low-degree nodes rather than hub elongation.
+Unit-normalizing all vectors scored \(0.177\) for the truncated eigendecomposition of the linearized matrix (rising to \(0.231\) under rank-64 congruence truncation of the normalized adjacency) versus \(0.290\) for Gensim and \(0.307\) for plain full-gradient SGNS, indicating that neural \texttt{node2vec}'s sparse-graph advantage combines tightly bounded vector lengths with cleaner directions from its degree-weighted logistic objective.
