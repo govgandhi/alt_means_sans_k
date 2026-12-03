@@ -715,3 +715,19 @@ S&W falls. Reframed problem: "what sets the norm-frequency relation", not "expla
 the U". Parked for the next figure: on the structureless control, 50 epochs flips the
 curve as never-observed pairs are pushed below -6 (Gensim MAX_EXP); Gensim vs plain
 SGNS check. Draft TODO: write up the Qiu/expected-graph derivation (theory.py).
+
+## 2026-12-02/03 — The training part on BlogCatalog defaults (smooth walk, two channels)
+
+Write-up: `analysis/training_part_findings.md` (status of every claim, rules, files, rebuild order).
+- Smooth walk (Gensim's average update, no noise; ash A100) leaves rare nodes *shorter* than Gensim
+  (0.59 vs 0.66 at degree 1): the defaults shortfall is too little optimization, not noise.
+- Lag sits in rare nodes' own centre vectors (contexts frozen from epoch 0.5 predict epoch 2.5 within 0.02
+  below degree 32); row curvature ∝ degree. H1 (linear at optimum), H2 (best response), H4, H5 failed.
+- 30 epochs, fresh walks: norms within ~0.03 of the optimum; vectors still ~30% off-optimum.
+- Objective reads specificity (KL of context profile vs q); extra degree effect (+0.41) drops to −0.08 at
+  negative exponent 1 (provisional: starts differ 0.75%). Training reads frequency as a clock
+  (exact: L_i = M_i f(u; p_i, V)).
+- ash: work dir `/nobackup/gogandhi/alt_smooth` (uv venv, torch 2.15 cu132); use GPUs 0–3 only (owner);
+  home quota is tight — keep caches on /nobackup (UV_CACHE_DIR).
+- Local branch also merges YY's `claude/norm-degree-curve-hypothesis` and `research/embedding-geometry`
+  (PR #69).
