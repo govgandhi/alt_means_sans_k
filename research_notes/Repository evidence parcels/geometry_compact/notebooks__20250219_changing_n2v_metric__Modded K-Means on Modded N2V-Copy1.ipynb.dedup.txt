@@ -1,0 +1,712 @@
+notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V-Copy1.ipynb
+CELL 0 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell0
+CELL 1 exec=1
+k=10 # k = {5,10,50}
+mu = 1.0
+run_no = 10
+
+base = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{k}_3.0_minc50/Run_{run_no}/" 
+
+net_filename = f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.npz"  # A = sp.load_npz(net_path)
+comm_filename = f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.csv" # pd.read_csv()
+emb_filename = f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.pkl" # embeddings_dict
+CELL 2 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell2
+CELL 3 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell3
+CELL 4 exec=3
+ 
+PLAIN array([[-0.06219701,  0.10015465, -0.06533641, ..., -0.2133792 ,
+        -0.16545935, -0.17680812],
+       [-0.15481877, -0.09115948, -0.17780215, ..., -0.14705142,
+         0.00225418, -0.1054949 ],
+       [ 0.00107339,  0.04907135,  0.16593556, ..., -0.12782909,
+         0.01087687, -0.06600967],
+       ...,
+       [-0.141539  ,  0.12365845, -0.08003245, ..., -0.19850385,
+        -0.23848101, -0.27898535],
+       [-0.06004683,  0.08118922, -0.04444258, ..., -0.10840211,
+        -0.1578515 , -0.01655221],
+       [-0.07547558,  0.22041799, -0.14688215, ..., -0.23490654,
+        -0.06236698, -0.12205753]], dtype=float32)
+CELL 5 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell4
+CELL 6 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell5
+CELL 7 exec=4
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell6
+CELL 8 exec=5
+import numpy as np
+from scipy.spatial.distance import cdist
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.utils import check_random_state
+from numba import njit
+from sklearn.cluster import KMeans 
+from scipy import sparse
+
+import pandas as pd
+import pickle
+
+
+class CustomKMeans:
+    def __init__(self, n_clusters, metric='euclidean', max_iter=300, tol=1e-4, random_state=None, n_init=20, init='k-means++', batch_size=None):
+        self.n_clusters = n_clusters
+        self.metric = metric
+        self.max_iter = max_iter
+        self.tol = tol
+        self.random_state = random_state
+        self.n_init = n_init
+        self.init = init
+        self.batch_size = batch_size  # Mini-batch size, if any
+
+    def calculate_distances(self, X, centroids):
+        """Optimized distance calculation for the specified metric."""
+        if self.metric == 'euclidean':
+            return cdist(X, centroids, metric='euclidean')
+        elif self.metric == 'manhattan':
+            return cdist(X, centroids, metric='cityblock')
+        elif self.metric == 'cosine':
+            return 1 - cosine_similarity(X, centroids)
+        elif self.metric == 'dot':
+            return -np.dot(X, centroids.T)
+        elif self.metric == 'geodesic':
+            # Calculate geodesic distance as arccos(cosine_similarity) for normalized data
+            cos_sim = cosine_similarity(X, centroids)
+            # Clip values to avoid out-of-domain errors in arccos
+            cos_sim = np.clip(cos_sim, -1.0, 1.0)
+            return np.arccos(cos_sim)
+        else:
+            raise ValueError(f"Unsupported metric: {self.metric}")
+
+    def _initialize_centroids(self, X, rng):
+        """Efficient k-means++ initialization."""
+        centroids = [X[rng.randint(X.shape[0])]]
+        closest_dist_sq = self.calculate_distances(X, np.array(centroids))[:, 0] ** 2
+
+        for _ in range(1, self.n_clusters):
+            probs = closest_dist_sq / closest_dist_sq.sum()
+            cumulative_probs = np.cumsum(probs)
+            r = rng.rand()
+            idx = np.searchsorted(cumulative_probs, r)
+            idx = min(idx, X.shape[0] - 1)
+            new_centroid = X[idx]
+            #new_centroid = X[np.searchsorted(cumulative_probs, r)]
+            centroids.append(new_centroid)
+            new_dist_sq = self.calculate_distances(X, np.array([new_centroid]))[:, 0] ** 2
+            closest_dist_sq = np.minimum(closest_dist_sq, new_dist_sq)
+        
+        return np.array(centroids)
+
+    @staticmethod
+    @njit
+    def _update_centroids(X, labels, n_clusters):
+        """Compute new centroids using JIT compilation for efficiency."""
+        new_centroids = np.zeros((n_clusters, X.shape[1]), dtype=X.dtype)
+        counts = np.zeros(n_clusters, dtype=np.int64)
+        
+        for i in range(X.shape[0]):
+            new_centroids[labels[i]] += X[i]
+            counts[labels[i]] += 1
+        
+        for j in range(n_clusters):
+            if counts[j] > 0:
+                new_centroids[j] /= counts[j]
+        
+        return new_centroids
+
+    def _run_kmeans(self, X, rng):
+        """Run a single instance of K-means clustering with optional mini-batch."""
+        centroids = self._initialize_centroids(X, rng)
+        n_samples = X.shape[0]
+
+        for i in range(self.max_iter):
+            if self.batch_size:
+                batch_indices = rng.choice(n_samples, self.batch_size, replace=False)
+                X_batch = X[batch_indices]
+                distances = self.calculate_distances(X_batch, centroids)
+                labels = np.argmin(distances, axis=1)
+            else:
+                distances = self.calculate_distances(X, centroids)
+                labels = np.argmin(distances, axis=1)
+            
+            new_centroids = self._update_centroids(X, labels, self.n_clusters)
+            
+            # Convergence check based on relative tolerance
+            centroid_shifts = np.linalg.norm(new_centroids - centroids, axis=1)
+            if np.all(centroid_shifts < self.tol * np.linalg.norm(centroids, axis=1)):
+                break
+            
+            centroids = new_centroids
+        
+        # Inertia calculation for this run
+        inertia = np.sum(np.min(distances, axis=1) ** 2)
+        return centroids, labels, inertia
+
+    def fit(self, X):
+        """Run KMeans with multiple initializations to get the best clustering."""
+        best_inertia = np.inf
+        best_centroids = None
+        best_labels = None
+        rng = check_random_state(self.random_state)
+
+        for _ in range(self.n_init):
+            centroids, labels, inertia = self._run_kmeans(X, rng)
+            
+            if inertia < best_inertia:
+                best_inertia = inertia
+                best_centroids = centroids
+                best_labels = labels
+        
+        # Set final results
+        self.centroids_ = best_centroids
+        self.labels_ = best_labels
+        self.inertia_ = best_inertia
+        return self
+
+    def predict(self, X):
+        """Predict the closest cluster each sample in X belongs to."""
+        distances = self.calculate_distances(X, self.centroids_)
+        return np.argmin(distances, axis=1)
+
+CELL 9 exec=6
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell8
+CELL 10 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell10
+CELL 11 exec=7
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell11
+CELL 12 exec=9
+N=10000
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+params = {
+    "N": N,
+    "k": 5,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+    }
+
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+
+k=5 # k = {5,10,50}
+mu = 0.1
+run_no = 1
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{k}_3.0_minc50_immutable/Run_{run_no}/" 
+emb_path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{k}_3.0_minc50/Run_{run_no}/"
+
+net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.npz"  # A = sp.load_npz(net_path)
+comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.csv" # pd.read_csv()
+emb_filename = emb_path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{k}_mincomm_50.pkl" # embeddings_dict
+
+#"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_0.1_k_50_mincomm_50.npz"
+
+net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+CELL 13 exec=10
+score_keys=['kmeans++','kmeans_euclidean','kmeans_dot','kmeans_cosine'] 
+for key in ['cosine']:
+    emb = emb_dict[key]
+    print(clustering_method_values(net, community_table, emb, score_keys))
+OUTPUT 0
+{'kmeans++': 0.944595641262883, 'kmeans_euclidean': 0.9509154342060161, 'kmeans_dot': 0.8358522593412964, 'kmeans_cosine': 0.9840686954123496}
+CELL 14 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell12
+CELL 15 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell13
+CELL 16 exec=None
+import os
+import numpy as np
+import pandas as pd
+import time
+import torch
+from tqdm import tqdm
+
+# Assuming these functions are defined elsewhere:
+# from your_module import load_net_and_embedding, clustering_method_values
+
+# Parameters
+N = 10000
+K = 10
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+params_template = {
+    "N": N,
+    "k": K,
+    "maxk": int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+}
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+score_keys = ['kmeans++', 'kmeans_euclidean', 'kmeans_dot', 'kmeans_cosine']
+
+# Output directory – one file per embedding type
+output_dir = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{K}_3.0_minc50/"
+os.makedirs(output_dir, exist_ok=True)
+
+# Function to process a single run and mu value
+def process_run(run_no, mu):
+    # Build file paths based on run and mu
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50_immutable/Run_{run_no}/"
+    emb_path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv"
+    emb_filename = emb_path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl"
+    
+    # Load network, community table, and the embedding dictionary
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    
+    # For each embedding in the dictionary, run clustering and prepare a result string
+    results = []
+    for emb_key, emb in emb_dict.items():
+        result = clustering_method_values(net, community_table, emb, score_keys)
+        result_values = [result[key] for key in score_keys]
+        # Format: run_no,mu,score1,score2,...
+        result_str = f"{run_no},{mu}," + ",".join(map(str, result_values))
+        results.append((emb_key, result_str))
+        print(f"Completed Run {run_no} with Mu {mu} for embedding '{emb_key}'")
+    return results
+
+# Function to process all run/mu combinations sequentially with tqdm and immediate file writing
+def process_all_combinations_sequential():
+    # Generate all combinations of run numbers and mu values (modify as needed)
+
+    runs_mu_combinations = [(run_no, mu) for run_no in range(1, 11) for mu in mu_values]
+    total_combinations = len(runs_mu_combinations)
+    start_time = time.time()
+    
+    # Process each combination sequentially with a tqdm progress bar
+    for run_no, mu in tqdm(runs_mu_combinations, total=total_combinations, desc="Processing combinations"):
+        run_results = process_run(run_no, mu)
+        for emb_key, result_str in run_results:
+            output_file = os.path.join(output_dir, f"n2v_{emb_key}_kmeans_clustering.txt")
+            # Write header if file doesn't exist
+            if not os.path.exists(output_file):
+                with open(output_file, "w") as f:
+                    header = "run_no,mu," + ",".join(score_keys) + "\n"
+                    f.write(header)
+            # Append result line and flush immediately
+            with open(output_file, "a") as f:
+                f.write(result_str + "\n")
+    
+    total_elapsed_time = time.time() - start_time
+    print(f"All combinations processed sequentially. Total elapsed time: {total_elapsed_time:.2f} seconds.")
+
+if __name__ == "__main__":
+    process_all_combinations_sequential()
+
+OUTPUT 1
+Completed Run 1 with Mu 0.05 for embedding 'cosine'
+OUTPUT 3
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+OUTPUT 5
+Completed Run 1 with Mu 0.15 for embedding 'cosine'
+OUTPUT 7
+Completed Run 1 with Mu 0.2 for embedding 'cosine'
+OUTPUT 9
+Completed Run 1 with Mu 0.25 for embedding 'cosine'
+OUTPUT 11
+Completed Run 1 with Mu 0.3 for embedding 'cosine'
+OUTPUT 13
+Completed Run 1 with Mu 0.35 for embedding 'cosine'
+OUTPUT 15
+Completed Run 1 with Mu 0.4 for embedding 'cosine'
+OUTPUT 17
+Completed Run 1 with Mu 0.45 for embedding 'cosine'
+OUTPUT 19
+Completed Run 1 with Mu 0.5 for embedding 'cosine'
+OUTPUT 21
+Completed Run 1 with Mu 0.55 for embedding 'cosine'
+OUTPUT 23
+Completed Run 1 with Mu 0.6 for embedding 'cosine'
+OUTPUT 25
+Completed Run 1 with Mu 0.65 for embedding 'cosine'
+OUTPUT 27
+Completed Run 1 with Mu 0.7 for embedding 'cosine'
+OUTPUT 29
+Completed Run 1 with Mu 0.75 for embedding 'cosine'
+OUTPUT 31
+Completed Run 1 with Mu 0.8 for embedding 'cosine'
+OUTPUT 33
+Completed Run 1 with Mu 0.85 for embedding 'cosine'
+OUTPUT 35
+Completed Run 1 with Mu 0.9 for embedding 'cosine'
+OUTPUT 37
+Completed Run 1 with Mu 0.95 for embedding 'cosine'
+OUTPUT 39
+Completed Run 1 with Mu 1.0 for embedding 'cosine'
+OUTPUT 41
+Completed Run 2 with Mu 0.05 for embedding 'cosine'
+OUTPUT 43
+Completed Run 2 with Mu 0.1 for embedding 'cosine'
+OUTPUT 45
+Completed Run 2 with Mu 0.15 for embedding 'cosine'
+OUTPUT 47
+Completed Run 2 with Mu 0.2 for embedding 'cosine'
+OUTPUT 49
+Completed Run 2 with Mu 0.25 for embedding 'cosine'
+OUTPUT 51
+Completed Run 2 with Mu 0.3 for embedding 'cosine'
+OUTPUT 53
+Completed Run 2 with Mu 0.35 for embedding 'cosine'
+OUTPUT 55
+Completed Run 2 with Mu 0.4 for embedding 'cosine'
+OUTPUT 57
+Completed Run 2 with Mu 0.45 for embedding 'cosine'
+OUTPUT 59
+Completed Run 2 with Mu 0.5 for embedding 'cosine'
+OUTPUT 61
+Completed Run 2 with Mu 0.55 for embedding 'cosine'
+OUTPUT 63
+Completed Run 2 with Mu 0.6 for embedding 'cosine'
+OUTPUT 65
+Completed Run 2 with Mu 0.65 for embedding 'cosine'
+OUTPUT 67
+Completed Run 2 with Mu 0.7 for embedding 'cosine'
+OUTPUT 69
+Completed Run 2 with Mu 0.75 for embedding 'cosine'
+OUTPUT 71
+Completed Run 2 with Mu 0.8 for embedding 'cosine'
+OUTPUT 73
+Completed Run 2 with Mu 0.85 for embedding 'cosine'
+OUTPUT 75
+Completed Run 2 with Mu 0.9 for embedding 'cosine'
+OUTPUT 77
+Completed Run 2 with Mu 0.95 for embedding 'cosine'
+OUTPUT 79
+Completed Run 2 with Mu 1.0 for embedding 'cosine'
+OUTPUT 81
+Completed Run 3 with Mu 0.05 for embedding 'cosine'
+OUTPUT 83
+Completed Run 3 with Mu 0.1 for embedding 'cosine'
+OUTPUT 85
+Completed Run 3 with Mu 0.15 for embedding 'cosine'
+OUTPUT 87
+Completed Run 3 with Mu 0.2 for embedding 'cosine'
+OUTPUT 89
+Completed Run 3 with Mu 0.25 for embedding 'cosine'
+OUTPUT 91
+Completed Run 3 with Mu 0.3 for embedding 'cosine'
+OUTPUT 93
+Completed Run 3 with Mu 0.35 for embedding 'cosine'
+OUTPUT 95
+Completed Run 3 with Mu 0.4 for embedding 'cosine'
+OUTPUT 97
+Completed Run 3 with Mu 0.45 for embedding 'cosine'
+OUTPUT 99
+Completed Run 3 with Mu 0.5 for embedding 'cosine'
+OUTPUT 101
+Completed Run 3 with Mu 0.55 for embedding 'cosine'
+OUTPUT 103
+Completed Run 3 with Mu 0.6 for embedding 'cosine'
+OUTPUT 105
+Completed Run 3 with Mu 0.65 for embedding 'cosine'
+OUTPUT 107
+Completed Run 3 with Mu 0.7 for embedding 'cosine'
+OUTPUT 109
+Completed Run 3 with Mu 0.75 for embedding 'cosine'
+OUTPUT 111
+Completed Run 3 with Mu 0.8 for embedding 'cosine'
+OUTPUT 113
+Completed Run 3 with Mu 0.85 for embedding 'cosine'
+OUTPUT 115
+Completed Run 3 with Mu 0.9 for embedding 'cosine'
+OUTPUT 117
+Completed Run 3 with Mu 0.95 for embedding 'cosine'
+OUTPUT 119
+Completed Run 3 with Mu 1.0 for embedding 'cosine'
+OUTPUT 121
+Completed Run 4 with Mu 0.05 for embedding 'cosine'
+OUTPUT 123
+Completed Run 4 with Mu 0.1 for embedding 'cosine'
+OUTPUT 125
+Completed Run 4 with Mu 0.15 for embedding 'cosine'
+OUTPUT 127
+Completed Run 4 with Mu 0.2 for embedding 'cosine'
+OUTPUT 129
+Completed Run 4 with Mu 0.25 for embedding 'cosine'
+OUTPUT 131
+Completed Run 4 with Mu 0.3 for embedding 'cosine'
+OUTPUT 133
+Completed Run 4 with Mu 0.35 for embedding 'cosine'
+OUTPUT 135
+Completed Run 4 with Mu 0.4 for embedding 'cosine'
+OUTPUT 137
+Completed Run 4 with Mu 0.45 for embedding 'cosine'
+OUTPUT 139
+Completed Run 4 with Mu 0.5 for embedding 'cosine'
+OUTPUT 141
+Completed Run 4 with Mu 0.55 for embedding 'cosine'
+OUTPUT 143
+Completed Run 4 with Mu 0.6 for embedding 'cosine'
+OUTPUT 145
+Completed Run 4 with Mu 0.65 for embedding 'cosine'
+OUTPUT 147
+Completed Run 4 with Mu 0.7 for embedding 'cosine'
+OUTPUT 149
+Completed Run 4 with Mu 0.75 for embedding 'cosine'
+OUTPUT 151
+Completed Run 4 with Mu 0.8 for embedding 'cosine'
+OUTPUT 153
+Completed Run 4 with Mu 0.85 for embedding 'cosine'
+OUTPUT 155
+Completed Run 4 with Mu 0.9 for embedding 'cosine'
+OUTPUT 157
+Completed Run 4 with Mu 0.95 for embedding 'cosine'
+OUTPUT 159
+Completed Run 4 with Mu 1.0 for embedding 'cosine'
+OUTPUT 161
+Completed Run 5 with Mu 0.05 for embedding 'cosine'
+OUTPUT 163
+Completed Run 5 with Mu 0.1 for embedding 'cosine'
+OUTPUT 165
+Completed Run 5 with Mu 0.15 for embedding 'cosine'
+OUTPUT 167
+Completed Run 5 with Mu 0.2 for embedding 'cosine'
+OUTPUT 169
+Completed Run 5 with Mu 0.25 for embedding 'cosine'
+OUTPUT 171
+Completed Run 5 with Mu 0.3 for embedding 'cosine'
+OUTPUT 173
+Completed Run 5 with Mu 0.35 for embedding 'cosine'
+OUTPUT 175
+Completed Run 5 with Mu 0.4 for embedding 'cosine'
+OUTPUT 177
+Completed Run 5 with Mu 0.45 for embedding 'cosine'
+OUTPUT 179
+Completed Run 5 with Mu 0.5 for embedding 'cosine'
+OUTPUT 181
+Completed Run 5 with Mu 0.55 for embedding 'cosine'
+OUTPUT 183
+Completed Run 5 with Mu 0.6 for embedding 'cosine'
+OUTPUT 185
+Completed Run 5 with Mu 0.65 for embedding 'cosine'
+OUTPUT 187
+Completed Run 5 with Mu 0.7 for embedding 'cosine'
+OUTPUT 189
+Completed Run 5 with Mu 0.75 for embedding 'cosine'
+OUTPUT 191
+Completed Run 5 with Mu 0.8 for embedding 'cosine'
+OUTPUT 193
+Completed Run 5 with Mu 0.85 for embedding 'cosine'
+OUTPUT 195
+Completed Run 5 with Mu 0.9 for embedding 'cosine'
+OUTPUT 197
+Completed Run 5 with Mu 0.95 for embedding 'cosine'
+OUTPUT 199
+Completed Run 5 with Mu 1.0 for embedding 'cosine'
+OUTPUT 201
+Completed Run 6 with Mu 0.05 for embedding 'cosine'
+OUTPUT 203
+Completed Run 6 with Mu 0.1 for embedding 'cosine'
+OUTPUT 205
+Completed Run 6 with Mu 0.15 for embedding 'cosine'
+OUTPUT 207
+Completed Run 6 with Mu 0.2 for embedding 'cosine'
+OUTPUT 209
+Completed Run 6 with Mu 0.25 for embedding 'cosine'
+OUTPUT 211
+Completed Run 6 with Mu 0.3 for embedding 'cosine'
+OUTPUT 213
+Completed Run 6 with Mu 0.35 for embedding 'cosine'
+OUTPUT 215
+Completed Run 6 with Mu 0.4 for embedding 'cosine'
+OUTPUT 217
+Completed Run 6 with Mu 0.45 for embedding 'cosine'
+OUTPUT 219
+Completed Run 6 with Mu 0.5 for embedding 'cosine'
+OUTPUT 221
+Completed Run 6 with Mu 0.55 for embedding 'cosine'
+OUTPUT 223
+Completed Run 6 with Mu 0.6 for embedding 'cosine'
+OUTPUT 225
+Completed Run 6 with Mu 0.65 for embedding 'cosine'
+OUTPUT 227
+Completed Run 6 with Mu 0.7 for embedding 'cosine'
+OUTPUT 229
+Completed Run 6 with Mu 0.75 for embedding 'cosine'
+OUTPUT 231
+Completed Run 6 with Mu 0.8 for embedding 'cosine'
+OUTPUT 233
+Completed Run 6 with Mu 0.85 for embedding 'cosine'
+OUTPUT 235
+Completed Run 6 with Mu 0.9 for embedding 'cosine'
+OUTPUT 237
+Completed Run 6 with Mu 0.95 for embedding 'cosine'
+OUTPUT 239
+Completed Run 6 with Mu 1.0 for embedding 'cosine'
+OUTPUT 241
+Completed Run 7 with Mu 0.05 for embedding 'cosine'
+OUTPUT 243
+Completed Run 7 with Mu 0.1 for embedding 'cosine'
+OUTPUT 245
+Completed Run 7 with Mu 0.15 for embedding 'cosine'
+OUTPUT 247
+Completed Run 7 with Mu 0.2 for embedding 'cosine'
+OUTPUT 249
+Completed Run 7 with Mu 0.25 for embedding 'cosine'
+OUTPUT 251
+Completed Run 7 with Mu 0.3 for embedding 'cosine'
+OUTPUT 253
+Completed Run 7 with Mu 0.35 for embedding 'cosine'
+OUTPUT 255
+Completed Run 7 with Mu 0.4 for embedding 'cosine'
+OUTPUT 257
+Completed Run 7 with Mu 0.45 for embedding 'cosine'
+OUTPUT 259
+Completed Run 7 with Mu 0.5 for embedding 'cosine'
+OUTPUT 261
+Completed Run 7 with Mu 0.55 for embedding 'cosine'
+OUTPUT 263
+Completed Run 7 with Mu 0.6 for embedding 'cosine'
+OUTPUT 265
+Completed Run 7 with Mu 0.65 for embedding 'cosine'
+OUTPUT 267
+Completed Run 7 with Mu 0.7 for embedding 'cosine'
+OUTPUT 269
+Completed Run 7 with Mu 0.75 for embedding 'cosine'
+OUTPUT 271
+Completed Run 7 with Mu 0.8 for embedding 'cosine'
+OUTPUT 273
+Completed Run 7 with Mu 0.85 for embedding 'cosine'
+OUTPUT 275
+Completed Run 7 with Mu 0.9 for embedding 'cosine'
+OUTPUT 277
+Completed Run 7 with Mu 0.95 for embedding 'cosine'
+OUTPUT 279
+Completed Run 7 with Mu 1.0 for embedding 'cosine'
+OUTPUT 281
+Completed Run 8 with Mu 0.05 for embedding 'cosine'
+OUTPUT 283
+Completed Run 8 with Mu 0.1 for embedding 'cosine'
+OUTPUT 285
+Completed Run 8 with Mu 0.15 for embedding 'cosine'
+OUTPUT 287
+Completed Run 8 with Mu 0.2 for embedding 'cosine'
+OUTPUT 289
+Completed Run 8 with Mu 0.25 for embedding 'cosine'
+OUTPUT 291
+Completed Run 8 with Mu 0.3 for embedding 'cosine'
+OUTPUT 293
+Completed Run 8 with Mu 0.35 for embedding 'cosine'
+OUTPUT 295
+Completed Run 8 with Mu 0.4 for embedding 'cosine'
+OUTPUT 297
+Completed Run 8 with Mu 0.45 for embedding 'cosine'
+OUTPUT 299
+Completed Run 8 with Mu 0.5 for embedding 'cosine'
+OUTPUT 301
+Completed Run 8 with Mu 0.55 for embedding 'cosine'
+OUTPUT 303
+Completed Run 8 with Mu 0.6 for embedding 'cosine'
+OUTPUT 305
+Completed Run 8 with Mu 0.65 for embedding 'cosine'
+OUTPUT 307
+Completed Run 8 with Mu 0.7 for embedding 'cosine'
+OUTPUT 309
+Completed Run 8 with Mu 0.75 for embedding 'cosine'
+OUTPUT 311
+Completed Run 8 with Mu 0.8 for embedding 'cosine'
+OUTPUT 313
+Completed Run 8 with Mu 0.85 for embedding 'cosine'
+OUTPUT 315
+Completed Run 8 with Mu 0.9 for embedding 'cosine'
+OUTPUT 317
+Completed Run 8 with Mu 0.95 for embedding 'cosine'
+OUTPUT 319
+Completed Run 8 with Mu 1.0 for embedding 'cosine'
+OUTPUT 321
+Completed Run 9 with Mu 0.05 for embedding 'cosine'
+OUTPUT 323
+Completed Run 9 with Mu 0.1 for embedding 'cosine'
+OUTPUT 325
+Completed Run 9 with Mu 0.15 for embedding 'cosine'
+OUTPUT 327
+Completed Run 9 with Mu 0.2 for embedding 'cosine'
+OUTPUT 329
+Completed Run 9 with Mu 0.25 for embedding 'cosine'
+OUTPUT 331
+Completed Run 9 with Mu 0.3 for embedding 'cosine'
+OUTPUT 333
+Completed Run 9 with Mu 0.35 for embedding 'cosine'
+OUTPUT 335
+Completed Run 9 with Mu 0.4 for embedding 'cosine'
+OUTPUT 337
+Completed Run 9 with Mu 0.45 for embedding 'cosine'
+OUTPUT 339
+Completed Run 9 with Mu 0.5 for embedding 'cosine'
+OUTPUT 341
+Completed Run 9 with Mu 0.55 for embedding 'cosine'
+OUTPUT 343
+Completed Run 9 with Mu 0.6 for embedding 'cosine'
+OUTPUT 345
+Completed Run 9 with Mu 0.65 for embedding 'cosine'
+OUTPUT 347
+Completed Run 9 with Mu 0.7 for embedding 'cosine'
+OUTPUT 349
+Completed Run 9 with Mu 0.75 for embedding 'cosine'
+OUTPUT 351
+Completed Run 9 with Mu 0.8 for embedding 'cosine'
+OUTPUT 353
+Completed Run 9 with Mu 0.85 for embedding 'cosine'
+OUTPUT 355
+Completed Run 9 with Mu 0.9 for embedding 'cosine'
+OUTPUT 357
+Completed Run 9 with Mu 0.95 for embedding 'cosine'
+OUTPUT 359
+Completed Run 9 with Mu 1.0 for embedding 'cosine'
+OUTPUT 361
+Completed Run 10 with Mu 0.05 for embedding 'cosine'
+OUTPUT 363
+Completed Run 10 with Mu 0.1 for embedding 'cosine'
+OUTPUT 365
+Completed Run 10 with Mu 0.15 for embedding 'cosine'
+OUTPUT 367
+Completed Run 10 with Mu 0.2 for embedding 'cosine'
+OUTPUT 369
+Completed Run 10 with Mu 0.25 for embedding 'cosine'
+OUTPUT 371
+Completed Run 10 with Mu 0.3 for embedding 'cosine'
+OUTPUT 373
+Completed Run 10 with Mu 0.35 for embedding 'cosine'
+OUTPUT 375
+Completed Run 10 with Mu 0.4 for embedding 'cosine'
+OUTPUT 377
+Completed Run 10 with Mu 0.45 for embedding 'cosine'
+OUTPUT 379
+Completed Run 10 with Mu 0.5 for embedding 'cosine'
+OUTPUT 381
+Completed Run 10 with Mu 0.55 for embedding 'cosine'
+CELL 17 exec=85
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+PLAIN array([0.8 , 0.85, 0.9 , 0.95, 1.  ])
+CELL 18 exec=79
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell16
+OUTPUT 0
+Completed Run 1 with Mu 0.1 for embedding 'dot'
+Completed Run 1 with Mu 0.1 for embedding 'euclidean'
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+Direct call results: [('dot', '1,0.1,0.930774835825718,0.9078791558988919,0.8109024487542578,0.8850640546357088'), ('euclidean', '1,0.1,1.0,1.0,0.47745189633168655,1.0'), ('cosine', '1,0.1,0.9577367930235333,0.9694957803036819,0.7632839896711154,1.0')]
+72.08514332771301
+CELL 19 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

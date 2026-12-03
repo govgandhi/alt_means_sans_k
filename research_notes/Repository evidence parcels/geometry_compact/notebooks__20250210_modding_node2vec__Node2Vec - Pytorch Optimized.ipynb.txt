@@ -1,0 +1,682 @@
+notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb
+
+CELL 0 markdown exec=None
+I guess autograd is magic. Now our goal is to try to optimize this algorithm to match embcom times (or at least within the same order of magnitude). Currently, the algorithm takes 18 mins to embed an 1000 node lfr network. This is far from ideal :'(
+
+What are the 
+
+CELL 1 code exec=1
+import time
+import random
+import numpy as np
+import networkx as nx
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torch.nn.functional as F
+from torch.utils.data import Dataset, DataLoader
+import lfr
+import sys
+import cProfile, pstats
+
+CELL 2 code exec=8
+##############################################
+# Block 1: Setup and Random Walk Generation  #
+##############################################
+
+def generate_random_walks(G, num_walks=10, walk_length=10):
+    """
+    Generate random walks over the graph G.
+    Note: For larger graphs, consider using more efficient vectorized implementations or libraries like 
+    StellarGraph which implement efficient random walk sampling.
+    """
+    walks = []
+    nodes = list(G.nodes())
+    for _ in range(num_walks):
+        random.shuffle(nodes)
+        for node in nodes:
+            walk = [node]
+            for i in range(walk_length - 1):
+                cur = walk[-1]
+                neighbors = list(G.neighbors(cur))
+                if len(neighbors) == 0:
+                    break
+                walk.append(random.choice(neighbors))
+            walks.append(walk)
+    return walks
+
+##############################################
+# Block 2: Generating SkipGram Pairs         #
+##############################################
+
+def generate_skipgram_pairs(walks, window_size=2):
+    """
+    For each walk, generate (center, context) pairs using a sliding window.
+    Consider profiling this block using line_profiler if walks or window_size are large.
+    """
+    pairs = []
+    for walk in walks:
+        L = len(walk)
+        for i, center in enumerate(walk):
+            start = max(0, i - window_size)
+            end = min(L, i + window_size + 1)
+            for j in range(start, end):
+                if i == j:
+                    continue
+                pairs.append((center, walk[j]))
+    return pairs
+
+##############################################
+# Block 3: Dataset and DataLoader            #
+##############################################
+
+class SkipGramDataset(Dataset):
+    def __init__(self, pairs):
+        self.pairs = pairs
+
+    def __len__(self):
+        return len(self.pairs)
+
+    def __getitem__(self, idx):
+        center, context = self.pairs[idx]
+        return center, context
+
+##############################################
+# Block 4: SkipGram Model and Loss Function    #
+##############################################
+
+class SkipGramModel(nn.Module):
+    def __init__(self, vocab_size, embedding_dim, sim_type="dot"):
+        """
+        Parameters:
+          vocab_size: int – number of nodes.
+          embedding_dim: int – embedding dimensionality.
+          sim_type: str – similarity measure; options: "dot", "euclidean", "cosine".
+        """
+        super(SkipGramModel, self).__init__()
+        self.vocab_size = vocab_size
+        self.embedding_dim = embedding_dim
+        self.sim_type = sim_type.lower()
+        self.center_embeddings = nn.Embedding(vocab_size, embedding_dim)
+        self.context_embeddings = nn.Embedding(vocab_size, embedding_dim)
+        initrange = 0.5 / embedding_dim
+        self.center_embeddings.weight.data.uniform_(-initrange, initrange)
+        self.context_embeddings.weight.data.zero_()
+        self.beta = nn.Parameter(torch.tensor(1.0))  # Scaling factor for Euclidean distances
+
+    def forward(self, center_idxs, context_idxs, negative_idxs):
+        """
+        center_idxs: (B,) tensor for center nodes.
+        context_idxs: (B,) tensor for positive context nodes.
+        negative_idxs: (B, K) tensor for negative samples.
+        Returns:
+          pos_scores: (B,) tensor of scores for positive pairs.
+          neg_scores: (B, K) tensor of scores for negative pairs.
+        """
+        center_vecs = self.center_embeddings(center_idxs)         # (B, D)
+        pos_context_vecs = self.context_embeddings(context_idxs)    # (B, D)
+        neg_context_vecs = self.context_embeddings(negative_idxs)   # (B, K, D)
+        
+        # Compute positive pair scores based on similarity type.
+        if self.sim_type == "dot":
+            pos_scores = torch.sum(center_vecs * pos_context_vecs, dim=1)
+        elif self.sim_type == "euclidean":
+            pos_scores = -torch.norm(center_vecs - pos_context_vecs, dim=1) * self.beta
+        elif self.sim_type == "cosine":
+            pos_scores = F.cosine_similarity(center_vecs, pos_context_vecs, dim=1)
+        else:
+            raise ValueError("Unknown similarity type. Choose from 'dot', 'euclidean', or 'cosine'.")
+
+        # Compute negative pair scores.
+        if self.sim_type == "dot":
+            neg_scores = torch.bmm(neg_context_vecs, center_vecs.unsqueeze(2)).squeeze(2)  # (B, K)
+        elif self.sim_type == "euclidean":
+            neg_scores = -torch.norm(center_vecs.unsqueeze(1) - neg_context_vecs, dim=2)  # (B, K)
+        elif self.sim_type == "cosine":
+            neg_scores = F.cosine_similarity(center_vecs.unsqueeze(1).expand_as(neg_context_vecs), neg_context_vecs, dim=2)
+        return pos_scores, neg_scores
+
+def skipgram_loss(pos_scores, neg_scores):
+    """
+    Compute loss:
+      - For a positive pair: L_pos = -log(sigmoid(score))
+      - For negative samples: L_neg = -sum(log(sigmoid(-score)))
+    Optimization tip: You can use F.logsigmoid for numerical stability.
+    """
+    loss_pos = -F.logsigmoid(pos_scores)
+    loss_neg = -torch.sum(F.logsigmoid(-neg_scores), dim=1)
+    loss = loss_pos + loss_neg
+    return loss.mean()
+
+##############################################
+# Block 5: Training Loop                     #
+##############################################
+
+def train_model(G, num_walks = 10, walk_length = 80, 
+                window_size = 10, embedding_dim = 128, 
+                negative_samples = 5, num_epochs = 1, sim_type = "dot"):
+    # Options: "dot", "euclidean", "cosine"
+    
+    # Use GPU if available
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print("Using device:", device)
+
+   
+   
+    
+    # Generate random walks
+    start_time = time.time()
+    walks = generate_random_walks(G, num_walks, walk_length)
+    print("Number of walks:", len(walks))
+    print("Example walk:", walks[0])
+
+
+
+    pairs = generate_skipgram_pairs(walks, window_size)
+    print("Number of positive pairs:", len(pairs))
+    print("Example pairs:", pairs[:5])
+    print("Skipgram walks and pairs generated in {:.4f} seconds.".format(time.time() - start_time))
+
+    # Create dataset and dataloader
+    dataset = SkipGramDataset(pairs)
+    # For larger datasets, consider setting num_workers > 0 for parallel data loading.
+    dataloader = DataLoader(dataset, batch_size=64, shuffle=True, num_workers=0)
+
+    
+
+    # Hyperparameters
+    vocab_size = G.number_of_nodes()   # Assuming node IDs are 0-indexed.
+    
+
+    # Initialize model and optimizer
+    model = SkipGramModel(vocab_size, embedding_dim, sim_type=sim_type).to(device)
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+
+    print("\nStarting training...")
+    for epoch in range(num_epochs):
+        epoch_loss = 0.0
+        epoch_start = time.time()
+        for center_idxs, context_idxs in dataloader:
+            center_idxs = center_idxs.to(device)
+            context_idxs = context_idxs.to(device)
+            batch_size = center_idxs.size(0)
+            # Use device variable to ensure compatibility even if the device is CPU.
+            negative_idxs = torch.randint(0, vocab_size, (batch_size, negative_samples), device=device)
+            optimizer.zero_grad()
+            pos_scores, neg_scores = model(center_idxs, context_idxs, negative_idxs)
+            loss = skipgram_loss(pos_scores, neg_scores)
+            loss.backward()
+            optimizer.step()
+            epoch_loss += loss.item() * batch_size
+        avg_loss = epoch_loss / len(dataset)
+        print(f"Epoch {epoch+1}/{num_epochs} completed in {time.time() - epoch_start:.2f}s, Loss: {avg_loss:.4f}")
+
+    # Save or return the trained model and embeddings as needed.
+    return model, device
+
+##############################################
+# Block 6: Evaluating and Extracting         #
+#         Embeddings                         #
+##############################################
+
+def evaluate_model(model, device):
+    model.eval()
+    with torch.no_grad():
+        embeddings = model.center_embeddings.weight.cpu().numpy()
+    print("Embeddings shape:", embeddings.shape)
+    # print("First 5 embeddings:")
+    # print(embeddings[:5])
+    return embeddings
+
+CELL 3 code exec=None
+##############################################
+# Main Function: Run the Training and Eval   #
+##############################################
+
+import lfr
+def create_network(params={
+    "N": 1000,     # number of nodes
+    "k": 6,        # average degree
+    "maxk": 25,    # maximum degree
+    "minc": 25,    # minimum community size
+    "maxc": 250,   # maximum community size
+    "tau": 2,      # degree exponent
+    "tau2": 1.5,   # community size exponent
+    "mu": 0.01,     # mixing rate
+}):
+    ng = lfr.NetworkGenerator()
+    data = ng.generate(**params)
+    net = data["net"]                  # scipy.csr_sparse matrix
+    community_table = data["community_table"]  # pandas DataFrame
+    seed = data["seed"]                # Seed value
+    return net, community_table, seed
+
+
+# Create a sample graph (Karate Club)
+#G = nx.karate_club_graph()
+# Generate the network and the associated community table
+A, community_labels, _ = create_network()
+G = nx.from_scipy_sparse_array(A)
+
+#profiler = cProfile.Profile()
+#profiler.enable()
+model, device = train_model(G, num_walks = 10, walk_length = 80, 
+                            window_size = 10, embedding_dim = 128, 
+                            negative_samples = 5, num_epochs = 1, sim_type = "euclidean" )
+
+embeddings = evaluate_model(model, device)
+
+#profiler.disable()
+OUTPUT 0
+Using device: cuda
+Number of walks: 10000
+Example walk: [742, 881, 117, 822, 902, 860, 41, 822, 617, 742, 515, 822, 515, 822, 471, 822, 139, 822, 833, 644, 452, 607, 452, 607, 695, 684, 617, 684, 881, 117, 822, 833, 650, 833, 515, 742, 515, 833, 457, 742, 665, 607, 860, 695, 684, 860, 349, 860, 452, 860, 684, 902, 374, 617, 822, 471, 860, 695, 275, 644, 829, 695, 860, 867, 107, 867, 107, 79, 743, 79, 329, 46, 329, 79, 743, 835, 980, 516, 980, 835]
+Number of positive pairs: 14900000
+Example pairs: [(742, 881), (742, 117), (742, 822), (742, 902), (742, 860)]
+Skipgram walks and pairs generated in 4.1549 seconds.
+Starting training...
+
+CELL 4 code exec=13
+stats = pstats.Stats(profiler).sort_stats('tottime')
+stats.print_stats()
+OUTPUT 0
+         319744 function calls (311175 primitive calls) in 1.718 seconds
+   Ordered by: internal time
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      362    0.503    0.001    0.503    0.001 {method 'run_backward' of 'torch._C._EngineBase' objects}
+      362    0.095    0.000    0.260    0.001 /tmp/ipykernel_1786143/3114267137.py:85(forward)
+     1086    0.069    0.000    0.069    0.000 {built-in method torch.embedding}
+      362    0.057    0.000    0.128    0.000 /tmp/ipykernel_1786143/3114267137.py:117(skipgram_loss)
+     1090    0.051    0.000    0.051    0.000 {built-in method torch.tensor}
+      724    0.049    0.000    0.049    0.000 {built-in method torch._C._linalg.linalg_vector_norm}
+      727    0.039    0.000    0.039    0.000 {method 'to' of 'torch._C.TensorBase' objects}
+     1088    0.037    0.000    0.037    0.000 {built-in method torch._ops.profiler._record_function_enter_new}
+      724    0.034    0.000    0.034    0.000 {built-in method torch._C._nn.log_sigmoid}
+        1    0.033    0.033    1.716    1.716 /tmp/ipykernel_1786143/3114267137.py:133(train_model)
+      724    0.025    0.000    0.025    0.000 {built-in method torch._foreach_add_}
+      362    0.023    0.000    0.023    0.000 {built-in method torch.randint}
+     2538    0.022    0.000    0.022    0.000 {method 'item' of 'torch._C.TensorBase' objects}
+      362    0.021    0.000    0.021    0.000 {built-in method torch._foreach_sqrt}
+      362    0.020    0.000    0.204    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:485(_multi_tensor_adam)
+     1088    0.020    0.000    0.020    0.000 {built-in method torch._ops.profiler.}
+      362    0.020    0.000    0.020    0.000 {built-in method torch.sum}
+7616/2176    0.018    0.000    0.047    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:917(tree_iter)
+      362    0.018    0.000    0.018    0.000 {built-in method torch._foreach_lerp_}
+      362    0.017    0.000    0.017    0.000 {method 'mean' of 'torch._C.TensorBase' objects}
+      362    0.016    0.000    0.016    0.000 {built-in method torch.ones_like}
+      724    0.015    0.000    0.065    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/functional.py:1676(norm)
+      362    0.015    0.000    0.015    0.000 {built-in method torch._foreach_addcdiv_}
+      362    0.014    0.000    0.014    0.000 {built-in method torch._foreach_addcmul_}
+        1    0.014    0.014    0.020    0.020 /tmp/ipykernel_1786143/3114267137.py:30(generate_skipgram_pairs)
+      362    0.013    0.000    0.013    0.000 {built-in method torch._foreach_mul_}
+      362    0.013    0.000    0.013    0.000 {built-in method torch._foreach_div_}
+      362    0.013    0.000    0.059    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:939(zero_grad)
+      362    0.013    0.000    0.023    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/fetch.py:52(<listcomp>)
+      362    0.012    0.000    0.018    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:135(_init_group)
+     1088    0.012    0.000    0.095    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/profiler.py:757(__exit__)
+ 1086/362    0.012    0.000    0.079    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/collate.py:118(collate)
+      362    0.011    0.000    0.353    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:473(wrapper)
+      362    0.011    0.000    0.030    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/__init__.py:88(_make_grads)
+    23120    0.011    0.000    0.011    0.000 /tmp/ipykernel_1786143/3114267137.py:58(__getitem__)
+        1    0.011    0.011    0.029    0.029 /tmp/ipykernel_1786143/3114267137.py:5(generate_random_walks)
+    23120    0.010    0.000    0.014    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/collate.py:206(<genexpr>)
+     7616    0.009    0.000    0.011    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:681(_is_namedtuple_instance)
+ 1448/362    0.009    0.000    0.266    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1743(_call_impl)
+      362    0.009    0.000    0.229    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:809(adam)
+16866/16822    0.009    0.000    0.014    0.000 {built-in method builtins.isinstance}
+      364    0.008    0.000    0.017    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/sampler.py:335(__iter__)
+39079/39069    0.008    0.000    0.008    0.000 {built-in method builtins.len}
+     2172    0.008    0.000    0.017    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:101(_get_value)
+     1086    0.008    0.000    0.030    0.000 {built-in method builtins.all}
+      362    0.008    0.000    0.008    0.000 {built-in method torch._C._group_tensors_by_device_and_dtype}
+      362    0.007    0.000    0.007    0.000 {method 'unsqueeze' of 'torch._C.TensorBase' objects}
+      362    0.007    0.000    0.285    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:72(_use_grad)
+     1448    0.007    0.000    0.007    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:184(<genexpr>)
+     7616    0.006    0.000    0.018    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:692(_get_node_type)
+      726    0.006    0.000    0.007    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_dynamo/eval_frame.py:110(_maybe_set_eval_frame)
+     1088    0.006    0.000    0.045    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/profiler.py:751(__enter__)
+     1088    0.006    0.000    0.009    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/profiler.py:740(__init__)
+      364    0.006    0.000    0.179    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:703(__next__)
+     3390    0.006    0.000    0.008    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/random.py:237(_randbelow_with_getrandbits)
+     4706    0.006    0.000    0.007    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/compiler/__init__.py:367(is_compiling)
+     1086    0.005    0.000    0.080    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/sparse.py:189(forward)
+ 1448/362    0.005    0.000    0.268    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1735(_wrapped_call_impl)
+    23122    0.005    0.000    0.009    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/sampler.py:176(__iter__)
+     3260    0.005    0.000    0.005    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/typing.py:271(inner)
+      362    0.005    0.000    0.273    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:210(step)
+    20756    0.005    0.000    0.005    0.000 {method 'append' of 'list' objects}
+     2545    0.005    0.000    0.005    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1915(__getattr__)
+      362    0.004    0.000    0.544    0.002 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/__init__.py:242(backward)
+     4352    0.004    0.000    0.016    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:699(_is_leaf)
+      362    0.004    0.000    0.549    0.002 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_tensor.py:570(backward)
+     3060    0.004    0.000    0.012    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/random.py:343(choice)
+     1460    0.004    0.000    0.008    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/grad_mode.py:184(__init__)
+     1088    0.004    0.000    0.005    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:466(_dict_flatten)
+     1088    0.004    0.000    0.053    0.000 {built-in method builtins.any}
+      362    0.003    0.000    0.507    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/graph.py:814(_engine_run_backward)
+      362    0.003    0.000    0.233    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:140(maybe_fallback)
+     1088    0.003    0.000    0.082    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_ops.py:946(__call__)
+     1460    0.003    0.000    0.003    0.000 {built-in method torch._C._set_grad_enabled}
+     1448    0.003    0.000    0.003    0.000 {built-in method torch._C._get_tracing_state}
+     9782    0.003    0.000    0.003    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_jit_internal.py:103(is_scripting)
+      362    0.003    0.000    0.017    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:420(_cuda_graph_capture_health_check)
+     1088    0.003    0.000    0.059    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_ops.py:1000(_must_dispatch_in_python)
+     1086    0.003    0.000    0.073    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/functional.py:2437(embedding)
+     1088    0.003    0.000    0.039    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_ops.py:1112(__call__)
+      363    0.003    0.000    0.071    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_dynamo/eval_frame.py:738(_fn)
+     1088    0.003    0.000    0.056    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:1224(tree_any)
+      362    0.003    0.000    0.003    0.000 {built-in method torch._C._cuda_isCurrentStreamCapturing}
+      362    0.003    0.000    0.013    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:684(<listcomp>)
+     3060    0.002    0.000    0.003    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/networkx/classes/graph.py:1315(neighbors)
+      363    0.002    0.000    0.004    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/os.py:674(__getitem__)
+      362    0.002    0.000    0.013    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:167(_default_to_fused_or_foreach)
+      362    0.002    0.000    0.020    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_contextlib.py:113(decorate_context)
+      364    0.002    0.000    0.126    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:762(_next_data)
+     3400    0.002    0.000    0.002    0.000 {built-in method builtins.max}
+  451/366    0.002    0.000    0.002    0.000 {built-in method _abc._abc_subclasscheck}
+        4    0.002    0.000    0.002    0.000 {method 'tolist' of 'torch._C.TensorBase' objects}
+      362    0.002    0.000    0.106    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/fetch.py:47(fetch)
+     1088    0.002    0.000    0.003    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_ops.py:1002(<lambda>)
+     2176    0.002    0.000    0.002    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_pytree.py:438(_tuple_flatten)
+     1086    0.002    0.000    0.002    0.000 {built-in method torch.is_complex}
+      733    0.002    0.000    0.005    0.000 {built-in method _abc._abc_instancecheck}
+        4    0.002    0.000    0.002    0.000 {built-in method torch.randperm}
+      362    0.002    0.000    0.041    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/collate.py:211(<listcomp>)
+      368    0.002    0.000    0.002    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/grad_mode.py:75(__init__)
+      362    0.002    0.000    0.009    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:687(<listcomp>)
+     2190    0.002    0.000    0.002    0.000 {built-in method torch.is_grad_enabled}
+     3400    0.002    0.000    0.002    0.000 {built-in method builtins.min}
+     5866    0.002    0.000    0.002    0.000 {method 'getrandbits' of '_random.Random' objects}
+      363    0.001    0.000    0.073    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_compile.py:22(inner)
+      724    0.001    0.000    0.001    0.000 {built-in method torch._C._get_privateuse1_backend_name}
+      362    0.001    0.000    0.001    0.000 {method 'size' of 'torch._C.TensorBase' objects}
+      363    0.001    0.000    0.005    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/_collections_abc.py:760(get)
+      724    0.001    0.000    0.038    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/collate.py:304(collate_int_fn)
+      363    0.001    0.000    0.009    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/cuda/__init__.py:116(is_available)
+      362    0.001    0.000    0.080    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/collate.py:337(default_collate)
+      368    0.001    0.000    0.002    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_contextlib.py:154(__new__)
+      362    0.001    0.000    0.004    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_contextlib.py:146(clone)
+      362    0.001    0.000    0.001    0.000 {built-in method torch._C._are_functorch_transforms_active}
+      368    0.001    0.000    0.003    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/grad_mode.py:80(__enter__)
+     1086    0.001    0.000    0.001    0.000 {built-in method torch._C._has_torch_function_unary}
+      362    0.001    0.000    0.022    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:507(_group_tensors_by_device_and_dtype)
+      362    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/logging/__init__.py:1675(getEffectiveLevel)
+     1088    0.001    0.000    0.001    0.000 {built-in method torch._C._has_torch_function_variadic}
+     1448    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:857(<genexpr>)
+     3427    0.001    0.000    0.001    0.000 {built-in method builtins.iter}
+     1456    0.001    0.000    0.001    0.000 {built-in method builtins.getattr}
+      363    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_dynamo/eval_frame.py:152(_callback_from_stance)
+      363    0.001    0.000    0.007    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/cuda/__init__.py:112(_nvml_based_avail)
+     1088    0.001    0.000    0.001    0.000 {method '__exit__' of 'torch._C.DisableTorchFunctionSubclass' objects}
+        1    0.001    0.001    1.717    1.717 /tmp/ipykernel_1786143/4210807672.py:34(<module>)
+     1454    0.001    0.000    0.001    0.000 {built-in method builtins.hasattr}
+     3390    0.001    0.000    0.001    0.000 {method 'bit_length' of 'int' objects}
+     1101    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_tensor.py:1166(__hash__)
+      362    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:109(_stack_if_compiling)
+      363    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/os.py:754(encode)
+      368    0.001    0.000    0.002    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/grad_mode.py:84(__exit__)
+     2541    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/typing.py:1375(cast)
+     1480    0.001    0.000    0.001    0.000 {method 'values' of 'dict' objects}
+      733    0.001    0.000    0.005    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/abc.py:117(__instancecheck__)
+      726    0.001    0.000    0.001    0.000 {built-in method torch._C._dynamo.eval_frame.set_eval_frame}
+      363    0.001    0.000    0.006    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/os.py:771(getenv)
+      362    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:691(<listcomp>)
+      362    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/autograd/__init__.py:232(_tensor_or_tensors_to_tuple)
+      362    0.001    0.000    0.002    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_foreach_utils.py:12(_get_fused_kernels_supported_devices)
+     1453    0.001    0.000    0.001    0.000 {method 'values' of 'collections.OrderedDict' objects}
+      362    0.001    0.000    0.008    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_foreach_utils.py:32(_group_tensors_by_device_and_dtype)
+      732    0.001    0.000    0.018    0.000 {built-in method builtins.next}
+     1101    0.001    0.000    0.001    0.000 {built-in method builtins.id}
+      362    0.001    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:693(<listcomp>)
+      362    0.001    0.000    0.001    0.000 {method 'numel' of 'torch._C.TensorBase' objects}
+        6    0.000    0.000    0.000    0.000 {built-in method torch.empty}
+      364    0.000    0.000    0.018    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:697(_next_index)
+      363    0.000    0.000    0.000    0.000 {method 'encode' of 'str' objects}
+      363    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_getDeviceCount}
+      363    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/cuda/__init__.py:107(_is_compiled)
+     1088    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/jit/__init__.py:128(annotate)
+      794    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}
+       32    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/iostream.py:655(write)
+      362    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_foreach_utils.py:8(_get_foreach_kernels_supported_devices)
+      362    0.000    0.000    0.003    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/cuda/graphs.py:25(is_current_stream_capturing)
+     1148    0.000    0.000    0.000    0.000 {method 'keys' of 'dict' objects}
+  451/366    0.000    0.000    0.003    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/abc.py:121(__subclasscheck__)
+       10    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/random.py:348(shuffle)
+      362    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/_collections_abc.py:315(__subclasshook__)
+      724    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_dynamo/decorators.py:198(graph_break)
+      368    0.000    0.000    0.000    0.000 {built-in method __new__ of type object at 0x5a768642b380}
+      363    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_dynamo/eval_frame.py:189(_is_skip_guard_eval_unsafe_stance)
+      726    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/_utils_internal.py:174(justknobs_check)
+      362    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/backends/cuda/__init__.py:38(is_built)
+      726    0.000    0.000    0.000    0.000 {built-in method torch._C._dynamo.eval_frame.set_skip_guard_eval_unsafe}
+        6    0.000    0.000    0.000    0.000 {built-in method torch.zeros_like}
+        3    0.000    0.000    0.000    0.000 {built-in method builtins.compile}
+       30    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/ipkernel.py:775(_clean_thread_parent_frames)
+        2    0.000    0.000    0.000    0.000 {method 'normal_' of 'torch._C.TensorBase' objects}
+      362    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:459(_optimizer_step_code)
+       25    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1932(__setattr__)
+       15    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/ipkernel.py:790(<setcomp>)
+      3/1    0.000    0.000    0.001    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:900(_apply)
+       10    0.000    0.000    0.001    0.000 {built-in method builtins.print}
+      135    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/threading.py:1109(ident)
+       15    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/threading.py:1388(enumerate)
+        1    0.000    0.000    0.000    0.000 {method 'cpu' of 'torch._C.TensorBase' objects}
+        1    0.000    0.000    0.000    0.000 {method 'uniform_' of 'torch._C.TensorBase' objects}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/zmq/sugar/socket.py:632(send)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:476(__init__)
+        2    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:632(__init__)
+        1    0.000    0.000    0.001    0.001 /tmp/ipykernel_1786143/3114267137.py:67(__init__)
+        1    0.000    0.000    0.001    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:237(__init__)
+        4    0.000    0.000    0.000    0.000 {method 'random_' of 'torch._C.TensorBase' objects}
+        3    0.000    0.000    0.000    0.000 {built-in method _make_subclass}
+        2    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/sparse.py:133(__init__)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/iostream.py:259(schedule)
+       22    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/parameter.py:10(__instancecheck__)
+       32    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/iostream.py:550(_is_master_process)
+       32    0.000    0.000    0.000    0.000 {built-in method posix.getpid}
+        1    0.000    0.000    0.000    0.000 /tmp/ipykernel_1786143/3114267137.py:200(evaluate_model)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:1011(add_param_group)
+    21/20    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:461(__setattr__)
+       32    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/iostream.py:505(parent_header)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/codeop.py:142(__call__)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:349(__init__)
+       20    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/parameter.py:216(__instancecheck__)
+        5    0.000    0.000    0.000    0.000 {built-in method torch._C._log_api_usage_once}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:584(register_parameter)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/init.py:20(_no_grad_normal_)
+        1    0.000    0.000    0.000    0.000 {method 'numpy' of 'torch._C.TensorBase' objects}
+       10    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2728(named_children)
+       32    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/iostream.py:577(_schedule_flush)
+        2    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:741(__init__)
+        3    0.000    0.000    1.717    0.572 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/IPython/core/interactiveshell.py:3514(run_code)
+       47    0.000    0.000    0.000    0.000 {method '__exit__' of '_thread.RLock' objects}
+        4    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2588(_named_members)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:905(compute_should_use_set_data)
+      3/1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2824(train)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:74(create_fetcher)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/sparse.py:180(reset_parameters)
+       44    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/_collections_abc.py:409(__subclasshook__)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/adam.py:35(__init__)
+       10    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2719(children)
+       51    0.000    0.000    0.000    0.000 {method 'items' of 'dict' objects}
+       37    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/_collections_abc.py:262(__subclasshook__)
+       32    0.000    0.000    0.000    0.000 {method 'write' of '_io.StringIO' objects}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1320(convert)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/contextlib.py:86(__init__)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:97(_get_distributed_settings)
+        1    0.000    0.000    0.001    0.001 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1216(to)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/init.py:169(normal_)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/parameter.py:40(__new__)
+      8/4    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2775(named_modules)
+        2    0.000    0.000    0.000    0.000 {method 'manual_seed' of 'torch._C.Generator' objects}
+        6    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/IPython/core/compilerop.py:180(extra_flags)
+       42    0.000    0.000    0.000    0.000 {function _ParameterMeta.__instancecheck__ at 0x78a38c2f7040}
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/distributed/distributed_c10d.py:1273(is_initialized)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:216(_get_scalar_dtype)
+       32    0.000    0.000    0.000    0.000 {method 'get' of 'ContextVar' objects}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/threading.py:1133(is_alive)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/IPython/core/interactiveshell.py:3466(compare)
+        4    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2608(parameters)
+        1    0.000    0.000    0.000    0.000 /tmp/ipykernel_1786143/4210807672.py:40(<module>)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/traitlets/traitlets.py:676(__get__)
+        6    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/sampler.py:169(num_samples)
+        3    0.000    0.000    0.000    0.000 {built-in method torch._has_compatible_shallow_copy_type}
+       10    0.000    0.000    0.000    0.000 /tmp/ipykernel_1786143/3114267137.py:55(__len__)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/traitlets/traitlets.py:629(get)
+        4    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2633(named_parameters)
+        3    0.000    0.000    1.717    0.572 {built-in method builtins.exec}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/contextlib.py:123(__exit__)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/networkx/classes/reportviews.py:185(__iter__)
+        1    0.000    0.000    0.000    0.000 {method 'zero_' of 'torch._C.TensorBase' objects}
+        1    0.000    0.000    0.000    0.000 {method 'format' of 'str' objects}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/contextlib.py:114(__enter__)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/_utils/fetch.py:9(__init__)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/threading.py:1066(_wait_for_tstate_lock)
+        1    0.000    0.000    0.000    0.000 /tmp/ipykernel_1786143/4210807672.py:38(<module>)
+        2    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:417(_get_iterator)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/contextlib.py:261(helper)
+        1    0.000    0.000    0.000    0.000 {built-in method torch.set_vital}
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/distributed/distributed_c10d.py:725(WORLD)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/sampler.py:147(__init__)
+        3    0.000    0.000    0.000    0.000 {method 'acquire' of '_thread.lock' objects}
+        1    0.000    0.000    0.000    0.000 /tmp/ipykernel_1786143/3114267137.py:52(__init__)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/ipykernel/iostream.py:138(_event_pipe)
+        5    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:1933(remove_from)
+       10    0.000    0.000    0.000    0.000 {method 'add' of 'set' objects}
+        1    0.000    0.000    0.000    0.000 {built-in method torch._C._nn._parse_to}
+        2    0.000    0.000    0.001    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:478(__iter__)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/_python_dispatch.py:368(is_traceable_wrapper_subclass)
+        6    0.000    0.000    0.000    0.000 {built-in method time.time}
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/optim/optimizer.py:524(_patch_step_function)
+        3    0.000    0.000    0.000    0.000 {method 'is_floating_point' of 'torch._C.TensorBase' objects}
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/sampler.py:310(__init__)
+       10    0.000    0.000    0.000    0.000 {method 'setdefault' of 'dict' objects}
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/networkx/classes/reportviews.py:182(__len__)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/distributed/distributed_c10d.py:600(default_pg)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2658(<lambda>)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/IPython/core/interactiveshell.py:1255(user_global_ns)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:541(check_worker_number_rationality)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/distributed/__init__.py:14(is_available)
+        3    0.000    0.000    0.000    0.000 {built-in method torch.get_default_dtype}
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/module.py:2846(eval)
+        5    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:493(_auto_collation)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:497(_index_sampler)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/threading.py:536(is_set)
+        3    0.000    0.000    0.000    0.000 {method 'append' of 'collections.deque' objects}
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/__future__.py:25(get_overwrite_module_params_on_conversion)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/networkx/classes/graph.py:825(number_of_nodes)
+        2    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/nn/modules/sparse.py:184(_fill_padding_idx_with_zero)
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/utils/data/dataloader.py:428(multiprocessing_context)
+        3    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/torch/__future__.py:68(get_swap_module_params_on_conversion)
+        1    0.000    0.000    0.000    0.000 {method 'lower' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/networkx/classes/reportviews.py:205(__call__)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        1    0.000    0.000    0.000    0.000 /nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/dateutil/tz/tz.py:74(utcoffset)
+        1    0.000    0.000    0.000    0.000 {method 'isdisjoint' of 'set' objects}
+PLAIN <pstats.Stats at 0x78a3744fa5e0>
+
+CELL 5 code exec=23
+import tqdm
+import matplotlib.pyplot as plt
+import umap 
+
+# Apply UMAP to reduce dimensionality to 2D
+umap_reducer = umap.UMAP(n_components=2)
+embeddings_2d = umap_reducer.fit_transform(embeddings)
+
+# Plot the embeddings in 2D
+plt.figure(figsize=(8, 6))
+plt.scatter(embeddings_2d[:, 0], embeddings_2d[:, 1], c='blue', alpha=0.6, edgecolors='k')
+plt.xlabel("UMAP Dimension 1")
+plt.ylabel("UMAP Dimension 2")
+plt.title("Embeddings Projected into 2D using UMAP")
+plt.show()
+OUTPUT 0
+/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages/sklearn/utils/deprecation.py:151: FutureWarning: 'force_all_finite' was renamed to 'ensure_all_finite' in 1.6 and will be removed in 1.8.
+  warnings.warn(
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE notebooks/20250210_modding_node2vec/Node2Vec - Pytorch Optimized.ipynb cell5 output1
+
+CELL 6 code exec=3
+!{sys.executable} -m pip install gensim
+
+OUTPUT 0
+Collecting gensim
+  Downloading gensim-4.3.3-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (8.3 kB)
+Requirement already satisfied: numpy<2.0,>=1.18.5 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages (from gensim) (1.23.5)
+Requirement already satisfied: scipy<1.14.0,>=1.7.0 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages (from gensim) (1.13.1)
+Requirement already satisfied: smart-open>=1.8.1 in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages (from gensim) (7.1.0)
+Requirement already satisfied: wrapt in /nfs/nfs9/home/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/site-packages (from smart-open>=1.8.1->gensim) (1.17.2)
+Downloading gensim-4.3.3-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (26.6 MB)
+[?25hInstalling collected packages: gensim
+Successfully installed gensim-4.3.3
+
+CELL 7 code exec=15
+import embcom
+
+
+def create_embedding(G, emb_params = {
+                                            "window_length": 10,
+                                            "walk_length": 80,
+                                            "num_walks": 10,
+                                            "dim" : 128,
+                                        }):
+  
+    model = embcom.embeddings.Node2Vec(window_length = emb_params['window_length'], walk_length=emb_params['walk_length'], num_walks=emb_params['num_walks'])
+            
+    net = nx.adjacency_matrix(G).astype(float)
+    model.fit(net)
+    emb = model.transform(dim=emb_params['dim'])
+
+    return emb
+
+G = nx.karate_club_graph()
+
+start_t = time.time()
+emb_p = create_embedding(G)
+print(time.time() - start_t)
+OUTPUT 0
+0.046953678131103516
+
+CELL 8 code exec=25
+from sklearn.metrics.pairwise import cosine_similarity
+
+
+def calculate_normalized_embedding_loss(V_a, V_b):
+    
+    
+    def center_embeddings(V):
+        # Subtract the mean of each column from the corresponding entries
+        return V - np.mean(V, axis=0)
+
+    
+    # Step 1: Center both embedding matrices
+    V_a_centered = center_embeddings(V_a)
+    V_b_centered = center_embeddings(V_b)
+    
+    # Step 2: Calculate cosine similarity matrices for centered embeddings
+    C_a = cosine_similarity(V_a_centered)
+    C_b = cosine_similarity(V_b_centered)
+    
+    # Step 3: Calculate the absolute differences between cosine similarities
+    N = V_a.shape[0]
+    loss = 0
+    
+    # Only sum over the upper triangular part of the matrix (i < j)
+    for i in range(N):
+        for j in range(i+1, N):
+            loss += np.abs(C_a[i, j] - C_b[i, j])
+    
+    # Step 4: Normalize the loss
+    normalized_loss = (2 / (N * (N - 1))) * loss
+    
+    return normalized_loss
+
+
+
+loss = calculate_normalized_embedding_loss(emb_p, embeddings)
+loss
+PLAIN 0.12090663118823636
+
+CELL 9 code exec=None

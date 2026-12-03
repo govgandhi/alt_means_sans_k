@@ -1,0 +1,120 @@
+CELL 0 exec None DUPLICATE 44 cell0
+CELL 1 exec None DUPLICATE 44 cell9
+CELL 2 exec 121 
+import numpy as np
+import networkx as nx
+from sklearn.cluster import KMeans
+from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# Step 1: Generate SBM Network
+n_communities = 8
+size = 2000
+p_intra = 0.1
+p_inter = 0.04
+sizes = [size // n_communities] * n_communities
+p_matrix = np.full((n_communities, n_communities), p_inter)
+np.fill_diagonal(p_matrix, p_intra)
+
+G = nx.stochastic_block_model(sizes, p_matrix)
+true_labels = [i for i, s in enumerate(sizes) for _ in range(s)]
+CELL 3 exec None DUPLICATE 44 cell11
+CELL 4 exec 122 
+import sys
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+from scripts.nets_and_embeddings import *
+emb = create_embedding(G, emb_params = {
+                                    "method": "node2vec",
+                                    "window_length": 10,
+                                    "walk_length": 80, #30,
+                                    "num_walks": 10, #200,
+                                    "dim" : 64 #128,
+                                        })
+
+
+CELL 5 exec None 
+### Call K-Means Clustering from previous notebook
+[For now, initialized in this notebook itself]
+CELL 6 exec 123 
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+from scipy.spatial.distance import cdist
+
+# Define distance metric functions
+def euclidean_distance(X, centroids):
+    return cdist(X, centroids, metric='euclidean')
+
+def cosine_distance(X, centroids):
+    return  - cosine_similarity(X, centroids)
+
+def dot_distance(X, centroids):
+    return -np.dot(X, centroids.T)
+
+def manhattan_distance(X, centroids):
+    return cdist(X, centroids, metric='cityblock')
+
+def jaccard_distance(X, centroids):
+    return cdist(X, centroids, metric='jaccard')
+
+# Define a mapping from metric names to functions
+distance_functions = {
+    'euclidean': euclidean_distance,
+    'cosine': cosine_distance,
+    'dot': dot_distance,
+    'manhattan': manhattan_distance,
+    'jaccard': jaccard_distance
+}
+
+# Custom K-Means class
+class CustomKMeans:
+    def __init__(self, n_clusters=8, metric='euclidean', max_iter=300, random_state=None):
+        self.n_clusters = n_clusters
+        self.metric = metric
+        self.max_iter = max_iter
+        self.random_state = random_state
+
+    def fit(self, X):
+        np.random.seed(self.random_state)
+        self.centroids_ = X[np.random.choice(X.shape[0], self.n_clusters, replace=False)]
+
+        for i in range(self.max_iter):
+            # Calculate distances using the selected metric
+            distances = distance_functions[self.metric](X, self.centroids_)
+
+            self.labels_ = np.argmin(distances, axis=1)
+            
+            # Ensure no empty clusters
+            new_centroids = []
+            for j in range(self.n_clusters):
+                points_in_cluster = X[self.labels_ == j]
+                if points_in_cluster.size == 0:
+                    # Reassign centroid to a random point
+                    new_centroids.append(X[np.random.choice(X.shape[0])])
+                else:
+                    new_centroids.append(points_in_cluster.mean(axis=0))
+            
+            new_centroids = np.array(new_centroids)
+            
+            # Check for convergence
+            if np.all(self.centroids_ == new_centroids):
+                break
+            
+            self.centroids_ = new_centroids
+        
+        return self
+
+    def predict(self, X): 
+        # Calculate distances using the selected metric
+        distances = distance_functions[self.metric](X, self.centroids_)
+        return np.argmin(distances, axis=1)
+CELL 7 exec 124 DUPLICATE 44 cell25
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/umap/umap_.py:1943: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+
+<Figure size 1800x1200 with 6 Axes>
+IMAGE saved
+CELL 8 exec None DUPLICATE 44 cell26
+CELL 9 exec None 
+
+CELL 10 exec None 

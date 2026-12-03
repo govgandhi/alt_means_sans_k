@@ -1,0 +1,22 @@
+commit 2666fc4065e50467a0f359fbb9f15a3ab5bb0f70 (+ scripts copied by scp, now committed as the Mac HEAD)
+host ember  date 2026-12-01T23:53:37-05:00
+gensim 4.4.0 numpy 2.4.1 scipy 1.17.1 networkx 3.6.1
+torch 2.14.1+cu126 numpy 2.5.5
+Tesla V100-PCIE-32GB, 580.178.04
+Tesla V100-PCIE-32GB, 580.178.04
+d4f4fb89ce1ccd4b7e2a183386c000773cc9362cc61f1be5b246a6d9c259da8f  data/external/blogcatalog/downloads/blogcatalog.mat
+56a0c6db1bb2f423f4dcb3151eb70dd7d0b554880282a4b8a7481f47d3bc1b55  scripts/sampled_target/blog.py
+65a94d8bef0d06369a9b824fa7c13a5b54f4c8cae02969e2b9ece6d3361698ef  scripts/sampled_target/check_loss_formula.py
+e1c4dc401c622681cd3a986135ec5a4fbf6b2687df413a387351bf5e9a4bb2d8  scripts/sampled_target/plot_loss_check.py
+6ccbe7955c12f33fcf121e2e04897239c684b8acc19112daabf2267c8e8578a5  scripts/sampled_target/plot_optimum.py
+d7e5e6662194d6859cf515e6b0477050fd74dfe468e0842f7d4ae1f86b9965fa  scripts/sampled_target/plot_runs.py
+015e2659d7e9bec6eea3e5a1cf298b5861ccd04c65932ed95d01a1f7ac3d019d  scripts/sampled_target/screen_peak.py
+76337372342c3ac24ecb44d91a8c90e3aea5b90eec1ffe3e158eb17c13bd428a  scripts/sampled_target/step1.py
+c72cdb678755c499344abac70df7fc116b2b310cbb9b4fe9b08bad214854beb6  scripts/sampled_target/target.py
+465463e9c1c13bd00d7f04a033302d53879aad6b9770d65f558aa05270453eff  scripts/sampled_target/run_blog.sh
+b58fb1a2e3c326a76ea4bc85d5f541c8de3354526ad4f3902cd828ba60c589bd  scripts/sampled_target/run_server.sh
+300cd8463f309e7beacc16592ddd12eb5bbcc6fed782fb97a914c41db7cf23ae  scripts/sampled_target/run_step1_bg.sh
+6a6a5608366d5b7fe95b32b4d2407e619c5dc677de59103dbe1f57b93f3c40cb  scripts/sampled_target/run_step1.sh
+f41da3b1c1910792cac4e0526e84105c8548ba148456abfc12301d14f4d9d2a2  scripts/sampled_target/track_blog.sh
+9ee8a44d7482f6f5e32afe90eb61867e1013aa6600094d7ca08a5a9e79f340e1  scripts/sampled_target/track_server.sh
+b44a1a6efcfbcb8a30bfc4bdaf1c173b8500174e7cc79e3704824e9a6ccd7152  scripts/sampled_target/track_step1.sh

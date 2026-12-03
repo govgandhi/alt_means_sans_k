@@ -40,4 +40,5 @@ SIZES="$PNAS/additional/Additional/2008-2019_inst_sizes.txt"
   --out results/step0/step0_problem.png
 "$PY" -I scripts/step0/figure_paper.py --runs "$RUNS" --anchor-factors "$FACTORS" --anchor-sizes "$SIZES" \
   --out results/step0/fig1_problem.pdf
-echo "step 0 rebuilt; copy results/step0/fig1_problem.pdf to the manuscript's figures/ folder"
+"$PY" -I scripts/step0/bin_support.py  # Fig. S1: nodes behind each Fig. 1 bin
+echo "step 0 rebuilt; copy results/step0/{fig1_problem,bin_support}.pdf to the manuscript's figures/ folder"

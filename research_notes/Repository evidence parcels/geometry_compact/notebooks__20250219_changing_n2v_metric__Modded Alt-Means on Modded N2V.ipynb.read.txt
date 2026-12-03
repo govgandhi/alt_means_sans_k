@@ -1,0 +1,181 @@
+notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V.ipynb
+CELL 0 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell0
+CELL 1 exec=6
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell1
+CELL 2 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell2
+CELL 3 exec=7
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell3
+PLAIN dict_keys(['cosine'])
+CELL 4 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell4
+CELL 5 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell5
+CELL 6 exec=2
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell6
+CELL 7 exec=28
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell7
+CELL 8 exec=29
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell8
+CELL 9 exec=30
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell9
+OUTPUT 0
+Initial sigma (median distance): 1.3874172
+{'proposed_dot': 0.9767038945388538, 'proposed_cosine': 0.9767038945388539}
+20.07363247871399
+CELL 10 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell10
+CELL 11 exec=5
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell11
+CELL 12 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell12
+CELL 13 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell13
+CELL 14 exec=None
+import os
+import numpy as np
+import pandas as pd
+import time
+import torch
+from tqdm import tqdm
+N = 10000
+K = 5
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+params_template = {
+    "N": N,
+    "k": K,
+    "maxk": int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+}
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+score_keys = { "proposed_cosine","proposed_dot"}
+output_dir = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{K}_3.0_minc50/"
+os.makedirs(output_dir, exist_ok=True)
+def process_run(run_no, mu):    
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50_immutable/Run_{run_no}/" 
+    emb_path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"  # A = sp.load_npz(net_path)
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv" # pd.read_csv()
+    emb_filename = emb_path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl" # embeddings_dict
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    results = []
+    for emb_key, emb in emb_dict.items():
+        result = clustering_method_values(net, community_table, emb, score_keys,device_name="cuda:0")
+        result_values = [result[key] for key in score_keys]
+        result_str = f"{run_no},{mu}," + ",".join(map(str, result_values))
+        results.append((emb_key, result_str))
+        print(f"Completed Run {run_no} with Mu {mu} for embedding '{emb_key}'")
+    return results
+def process_all_combinations_sequential():
+    runs_mu_combinations = [(run_no, mu) for run_no in range(1, 11) for mu in mu_values]
+    total_combinations = len(runs_mu_combinations)
+    start_time = time.time()
+    for run_no, mu in tqdm(runs_mu_combinations, total=total_combinations, desc="Processing combinations"):
+        run_results = process_run(run_no, mu)
+        for emb_key, result_str in run_results:
+            output_file = os.path.join(output_dir, f"n2v_{emb_key}_altmeans_clustering.txt")
+            if not os.path.exists(output_file):
+                with open(output_file, "w") as f:
+                    header = "run_no,mu," + ",".join(score_keys) + "\n"
+                    f.write(header)
+            with open(output_file, "a") as f:
+                f.write(result_str + "\n")
+    total_elapsed_time = time.time() - start_time
+    print(f"All combinations processed sequentially. Total elapsed time: {total_elapsed_time:.2f} seconds.")
+if __name__ == "__main__":
+    process_all_combinations_sequential()
+OUTPUT 1
+Completed Run 1 with Mu 0.05 for embedding 'cosine'
+OUTPUT 3
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+OUTPUT 5
+Completed Run 1 with Mu 0.15 for embedding 'cosine'
+OUTPUT 7
+Completed Run 1 with Mu 0.2 for embedding 'cosine'
+OUTPUT 9
+Completed Run 1 with Mu 0.25 for embedding 'cosine'
+OUTPUT 11
+Completed Run 1 with Mu 0.3 for embedding 'cosine'
+OUTPUT 13
+Completed Run 1 with Mu 0.35 for embedding 'cosine'
+OUTPUT 15
+Completed Run 1 with Mu 0.4 for embedding 'cosine'
+OUTPUT 17
+Completed Run 1 with Mu 0.45 for embedding 'cosine'
+OUTPUT 19
+Completed Run 1 with Mu 0.5 for embedding 'cosine'
+OUTPUT 21
+Completed Run 1 with Mu 0.55 for embedding 'cosine'
+OUTPUT 23
+Completed Run 1 with Mu 0.6 for embedding 'cosine'
+OUTPUT 25
+Completed Run 1 with Mu 0.65 for embedding 'cosine'
+OUTPUT 27
+Completed Run 1 with Mu 0.7 for embedding 'cosine'
+OUTPUT 29
+Completed Run 1 with Mu 0.75 for embedding 'cosine'
+OUTPUT 31
+Completed Run 1 with Mu 0.8 for embedding 'cosine'
+OUTPUT 33
+Completed Run 1 with Mu 0.85 for embedding 'cosine'
+OUTPUT 35
+Completed Run 1 with Mu 0.9 for embedding 'cosine'
+OUTPUT 37
+Completed Run 1 with Mu 0.95 for embedding 'cosine'
+OUTPUT 39
+Completed Run 1 with Mu 1.0 for embedding 'cosine'
+OUTPUT 41
+Completed Run 2 with Mu 0.05 for embedding 'cosine'
+OUTPUT 43
+Completed Run 2 with Mu 0.1 for embedding 'cosine'
+OUTPUT 45
+Completed Run 2 with Mu 0.15 for embedding 'cosine'
+OUTPUT 47
+Completed Run 2 with Mu 0.2 for embedding 'cosine'
+OUTPUT 49
+Completed Run 2 with Mu 0.25 for embedding 'cosine'
+OUTPUT 51
+Completed Run 2 with Mu 0.3 for embedding 'cosine'
+OUTPUT 53
+Completed Run 2 with Mu 0.35 for embedding 'cosine'
+OUTPUT 55
+Completed Run 2 with Mu 0.4 for embedding 'cosine'
+OUTPUT 57
+Completed Run 2 with Mu 0.45 for embedding 'cosine'
+OUTPUT 59
+Completed Run 2 with Mu 0.5 for embedding 'cosine'
+OUTPUT 61
+Completed Run 2 with Mu 0.55 for embedding 'cosine'
+OUTPUT 63
+Completed Run 2 with Mu 0.6 for embedding 'cosine'
+OUTPUT 65
+Completed Run 2 with Mu 0.65 for embedding 'cosine'
+OUTPUT 67
+Completed Run 2 with Mu 0.7 for embedding 'cosine'
+OUTPUT 69
+Completed Run 2 with Mu 0.75 for embedding 'cosine'
+OUTPUT 71
+Completed Run 2 with Mu 0.8 for embedding 'cosine'
+CELL 15 exec=85
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+PLAIN array([0.8 , 0.85, 0.9 , 0.95, 1.  ])
+CELL 16 exec=79
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell16
+OUTPUT 0
+Completed Run 1 with Mu 0.1 for embedding 'dot'
+Completed Run 1 with Mu 0.1 for embedding 'euclidean'
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+Direct call results: [('dot', '1,0.1,0.930774835825718,0.9078791558988919,0.8109024487542578,0.8850640546357088'), ('euclidean', '1,0.1,1.0,1.0,0.47745189633168655,1.0'), ('cosine', '1,0.1,0.9577367930235333,0.9694957803036819,0.7632839896711154,1.0')]
+72.08514332771301
+CELL 17 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

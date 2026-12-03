@@ -1,0 +1,167 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.18, ranksep=0.35, newrank=true];
+  node [shape=box, style="rounded,filled", fillcolor=white, fontname="Helvetica", fontsize=8, margin="0.06,0.03"];
+  edge [color="#555555", arrowsize=0.5, fontname="Helvetica"];
+  subgraph cluster_I {
+    label="I. Statistical latent-space and spectral geometry"; style=filled; color="#e8f0fb"; fontsize=11;
+    hoff02 [label="Hoff, Raftery & Handcock 2002
+projection model: activity = length,
+traits = direction", penwidth=2, color="#222222"];
+    kriv09 [label="Krivitsky et al. 2009
+no sociality term: degree goes into position", color="#888888"];
+    mamayuan20 [label="Ma, Ma & Yuan 2020
+split of degree between bias and norm
+is a convention", color="#888888"];
+    ys07 [label="Young & Scheinerman 2007
+RDPG", penwidth=2, color="#222222"];
+    lyz14 [label="Lyzinski et al. 2014
+DCSBM = rays; low-norm nodes
+have worst directions", color="#888888"];
+    grdpg22 [label="Rubin-Delanchy et al. 2022 GRDPG
+indefinite B: degree distribution
+shifts Euclidean angles", penwidth=2, color="#222222"];
+    mrd21 [label="Modell & Rubin-Delanchy 2021
+random-walk Laplacian removes degree", color="#888888"];
+    parkhao26 [label="Park & Hao 2026 (preprint)
+D^-a A D^-a: norm ~ theta^(1-a)", color="#888888"];
+    kn11 [label="Karrer & Newman 2011
+DCSBM", penwidth=2, color="#222222"];
+    qr13 [label="Qin & Rohe 2013
+regularized Laplacian: degree in length,
+community in direction", penwidth=2, color="#222222"];
+    jin15 [label="Jin 2015 SCORE
+eigenvector ratios cancel theta", penwidth=2, color="#222222"];
+    sesh20 [label="Seshadhri et al. 2020
+tied low-rank cannot fit triangles", color="#888888"];
+    chan20 [label="Chanpuriya et al. 2020
+untied factors can", color="#888888"];
+  }
+  subgraph cluster_II {
+    label="II. Hidden metric spaces and hyperbolic geometry"; style=filled; color="#eaf6ec"; fontsize=11;
+    s1_08 [label="Serrano, Krioukov & Boguna 2008
+S1: expected degree kappa is
+a separate hidden variable", penwidth=2, color="#222222"];
+    krio10 [label="Krioukov et al. 2010
+r = R - 2 ln kappa (by construction)", penwidth=2, color="#222222"];
+    bog10 [label="Boguna et al. 2010
+likelihood forces expected = observed degree", penwidth=2, color="#222222"];
+    pso12 [label="Papadopoulos et al. 2012
+radius = popularity, angle = similarity", penwidth=2, color="#222222"];
+    merc19 [label="Garcia-Perez et al. 2019 Mercator
+radius from degree matching", color="#888888"];
+    fopr18 [label="Faqeeh, Osat & Radicchi 2018
+angle ~ community", color="#888888"];
+    zyr21 [label="Zhang, Yang & Radicchi 2021
+node2vec centroid distance vs degree
+|rho| ~ 0.24 (Mercator 0.95)", color="#888888"];
+    nk17 [label="Nickel & Kiela 2017 Poincare
+norm ~ generality (empirical)", penwidth=2, color="#222222"];
+    tifrea19 [label="Tifrea et al. 2019 Poincare GloVe
+distance loss: origin not identified", color="#888888"];
+  }
+  subgraph cluster_III {
+    label="III. Skip-gram as factorization, on graphs"; style=filled; color="#fdf1e3"; fontsize=11;
+    mik13 [label="Mikolov et al. 2013
+SGNS, unigram^0.75 negatives", penwidth=2, color="#222222"];
+    lg14 [label="Levy & Goldberg 2014
+optimum = shifted PMI (scores, not factors)", penwidth=2, color="#222222"];
+    dw14 [label="DeepWalk 2014 / LINE 2015 /
+node2vec 2016", penwidth=2, color="#222222"];
+    netmf18 [label="Qiu et al. 2018 NetMF
+closed-form target at exponent 1", penwidth=2, color="#222222"];
+    carr19 [label="Carrington et al. 2019
+GL(d) gauge: norms, cosines
+not identified", color="#888888"];
+    zt23 [label="Zhang & Tang 2023
+DCSBM, exponent 1: target degree-free", color="#888888"];
+    r2v21 [label="Kojaku et al. 2021 residual2vec
+negatives = null model removed", penwidth=2, color="#222222"];
+    da23 [label="Davison & Austern 2023
+graphon limits; sampler is the model", penwidth=2, color="#222222"];
+    dmw24 [label="Davison, Morgan & Ward 2024
+exponent 1: minimizers degree-free
+(balanced gauge)", penwidth=2, color="#222222"];
+    hss21 [label="Huang, Silva & Singh 2021
+PMI norms ~ degree-free,
+autocovariance norms ~ degree", color="#888888"];
+    zls18 [label="Zhang, Lu & Shai 2018
+trained norm-degree order
+reverses with epochs", color="#888888"];
+  }
+  subgraph cluster_IV {
+    label="IV. Static word-vector norms and directions"; style=filled; color="#f6e9f4"; fontsize=11;
+    sw15 [label="Schakel & Wilson 2015
+norm rises then falls with frequency", penwidth=2, color="#222222"];
+    ws15 [label="Wilson & Schakel 2015
+controlled: frequency up, length up;
+noise up, length down", penwidth=2, color="#222222"];
+    arora16 [label="Arora et al. 2016 RAND-WALK
+norm^2 increases with log p", penwidth=2, color="#222222"];
+    eth19 [label="Ethayarajh et al. 2019
+norm^2 decreases with log p", color="#888888"];
+    mt17 [label="Mimno & Thompson 2017
+SGNS cone; W and C anti-aligned", penwidth=2, color="#222222"];
+    mv18 [label="Mu & Viswanath 2018
+common direction, frequency in top PCs", penwidth=2, color="#222222"];
+    murray23 [label="Murray et al. 2023 PNAS
+inverted-U; exposure vs context diversity", penwidth=2, color="#222222"];
+    yokoi20 [label="Yokoi et al. 2020 WRD
+norm = weight, direction = meaning", color="#888888"];
+    oyama23 [label="Oyama, Yokoi & Shimodaira 2023
+norm^2 ~ 2 KL at the optimum;
+inverted-U at 10 epochs only", penwidth=2, color="#222222"];
+    zw24 [label="Yokoi et al. 2024 Zipfian whitening
+base measure sets the sign", color="#888888"];
+  }
+  hoff02 -> kriv09;
+  kriv09 -> mamayuan20;
+  hoff02 -> mamayuan20;
+  ys07 -> lyz14;
+  lyz14 -> grdpg22;
+  grdpg22 -> mrd21;
+  mrd21 -> parkhao26;
+  kn11 -> qr13;
+  kn11 -> jin15;
+  qr13 -> parkhao26;
+  s1_08 -> krio10;
+  krio10 -> bog10;
+  krio10 -> pso12;
+  pso12 -> merc19;
+  pso12 -> fopr18;
+  merc19 -> zyr21;
+  nk17 -> tifrea19;
+  mik13 -> lg14;
+  mik13 -> dw14;
+  lg14 -> netmf18;
+  dw14 -> netmf18;
+  lg14 -> carr19;
+  netmf18 -> zt23;
+  netmf18 -> r2v21;
+  da23 -> dmw24;
+  netmf18 -> hss21;
+  dw14 -> zls18;
+  sw15 -> ws15;
+  sw15 -> murray23;
+  ws15 -> murray23;
+  yokoi20 -> oyama23;
+  sw15 -> oyama23;
+  oyama23 -> zw24;
+  arora16 -> mv18;
+  mv18 -> zw24;
+  qr13 -> zt23 [color="#1f5fbf", style=dashed];
+  kn11 -> dmw24 [color="#1f5fbf", style=dashed];
+  lg14 -> arora16 [color="#1f5fbf", style=dashed];
+  krio10 -> nk17 [color="#1f5fbf", style=dashed];
+  dw14 -> zyr21 [color="#1f5fbf", style=dashed];
+  murray23 -> zls18 [color="#1f5fbf", style=dashed];
+  sesh20 -> chan20 [dir=none, color="#c0392b", penwidth=1.4, label="untied refutes", fontsize=7, fontcolor="#c0392b"];
+  arora16 -> eth19 [dir=none, color="#c0392b", penwidth=1.4, label="opposite sign", fontsize=7, fontcolor="#c0392b"];
+  arora16 -> zw24 [dir=none, color="#c0392b", penwidth=1.4, label="reconciled", fontsize=7, fontcolor="#c0392b"];
+  zt23 -> dmw24 [dir=none, color="#c0392b", penwidth=1.4, label="exponent != 1:
+symmetric vs ordered", fontsize=7, fontcolor="#c0392b"];
+  r2v21 -> zw24 [dir=none, color="#7d7d7d", style=dotted, penwidth=1.4, label="null / base measure
+decides placement", fontsize=7, fontcolor="#555555", constraint=false];
+  mrd21 -> zt23 [dir=none, color="#7d7d7d", style=dotted, penwidth=1.4, label="same cancellation", fontsize=7, fontcolor="#555555", constraint=false];
+  bog10 -> r2v21 [dir=none, color="#7d7d7d", style=dotted, penwidth=1.4, label="uniform null puts
+degree in a node bias", fontsize=7, fontcolor="#555555", constraint=false];
+}

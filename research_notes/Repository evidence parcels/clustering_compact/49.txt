@@ -1,0 +1,24 @@
+CELL 0 exec 1 
+import lfr
+import embcom
+CELL 1 exec 2 DUPLICATE 02 cell1
+CELL 2 exec 9 
+model = embcom.embeddings.Node2Vec(window_length = 10, walk_length=80, num_walks=10)
+
+model.fit(net)
+
+emb = model.transform(dim=64)
+CELL 3 exec None 
+file_name = f"LFR_n_{params['N']}_tau1_{params['tau']}_tau2_{params['tau2']}_mu_{params['mu']}_k_{params['k']}_mincomm_{params['minc']}_seed_{data['seed']}"
+path_name = "/nobackup/gogandhi/kmeans/data/"
+embedding_name = f"sadamori_node2vec_window_length_{window_length}_dim_{dim}"
+sparse.save_npz(path_name+"net_"+file_name + ".npz" ,net) 
+#np.savez_compressed(path_name+"community_table"+file_name+ ".npz",community_table)
+community_table.to_csv(path_name+"community_table"+file_name+ ".npz",index=False)
+np.savez_compressed(path_name+"emb"+file_name + embedding_name+ ".npz",emb = emb)
+
+CELL 4 exec None 
+net = sparse.load_npz(path_name+"net_"+file_name + ".npz")
+community_table = pd.read_csv(path_name+"community_table"+file_name+ ".npz")
+emb = np.load(path_name+"emb"+file_name + embedding_name+ ".npz")['emb']
+CELL 5 exec None 

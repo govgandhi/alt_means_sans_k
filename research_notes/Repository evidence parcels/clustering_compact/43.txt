@@ -1,0 +1,97 @@
+CELL 0 exec 11 
+import sys
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.nets_and_embeddings import create_and_save_network_and_embedding
+#from scripts.clustering_methods import clustering_method_values
+from scripts.nets_and_embeddings import load_net_and_embedding
+from scripts.nets_and_embeddings import create_embedding
+import numpy as np
+
+N=1000
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+params = {
+    "N": N,
+    "k": 10,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 5,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+    }
+
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+run_no = 1
+path_name= f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_3.0_immutable/Run_{run_no}/"
+#path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_3.0_immutable/Run_{run_no}/"
+#community_table_LFR_n_1000_tau1_3.0_tau2_1.0_mu_0.0_k_10_mincomm_5.npz
+#"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_0.1_k_50_mincomm_50.npz"
+
+net, community_table, emb = load_net_and_embedding(params, emb_params, path_name)
+CELL 1 exec 15 
+from sklearn.metrics.pairwise import cosine_similarity
+import numpy as np
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+emb = create_embedding(net,emb_params,'node2vec')
+
+
+
+# Calculate cosine similarity for all pairs
+cosine_sim = cosine_similarity(emb)
+
+# Get only the upper triangular part (excluding the diagonal)
+upper_tri_sim = cosine_sim[np.triu_indices_from(cosine_sim, k=1)]
+
+# Calculate mean and standard deviation
+mean_similarity = np.mean(upper_tri_sim)
+std_similarity = np.std(upper_tri_sim)
+
+print(min(upper_tri_sim)),print(max(upper_tri_sim))
+-0.16317337344418895
+0.972041054729678
+
+(None, None)
+CELL 2 exec 5 
+print("Mean Cosine Similarity:", mean_similarity)
+print("Standard Deviation of Cosine Similarity:", std_similarity)
+ERROR NameError: name 'mean_similarity' is not defined
+CELL 3 exec None DUPLICATE 38 cell2
+<Figure size 800x600 with 2 Axes>
+IMAGE saved
+CELL 4 exec None DUPLICATE 38 cell3
+CELL 5 exec 2 DUPLICATE 38 cell4
+CELL 6 exec 3 DUPLICATE 38 cell5
+CELL 7 exec 22 DUPLICATE 38 cell6
+<Figure size 1200x800 with 4 Axes>
+IMAGE saved
+CELL 8 exec 4 DUPLICATE 38 cell7
+CELL 9 exec 3 DUPLICATE 38 cell8
+<10000x10000 sparse matrix of type '<class 'numpy.float64'>'
+	with 500670 stored elements in Compressed Sparse Row format>
+CELL 10 exec None DUPLICATE 38 cell9
+CELL 11 exec 9 DUPLICATE 38 cell10
+CELL 12 exec 12 DUPLICATE 38 cell11
+<Figure size 1200x800 with 4 Axes>
+IMAGE saved
+CELL 13 exec None 
+
+<Figure size 1200x800 with 4 Axes>
+IMAGE saved
+CELL 14 exec None 

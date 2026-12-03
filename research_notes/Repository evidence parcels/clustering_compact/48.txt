@@ -1,0 +1,6 @@
+CELL 0 exec 1 DUPLICATE 01 cell0
+CELL 1 exec None DUPLICATE 01 cell1
+CELL 2 exec 31 DUPLICATE 01 cell2
+<Figure size 640x480 with 1 Axes>
+IMAGE saved
+CELL 3 exec 14 

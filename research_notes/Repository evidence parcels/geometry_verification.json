@@ -1,0 +1,111 @@
+{
+  "numpy_version": "2.4.1",
+  "metric_identity_max_error": 1.3322676295501878e-15,
+  "walk_congruence_max_error": 4.440892098500626e-16,
+  "noiseless_signed_phase_recovery_max_error": 2.220446049250313e-16,
+  "unsigned_phase_cycle_sum_radians": 1.4,
+  "effective_rank_gaussian_1000_by_64": 61.98788147473848,
+  "issue28": {
+    "scope": "Deterministic algebra checks and synthetic counterexample only",
+    "numpy_version": "2.4.1",
+    "sympy_version": "1.14.0",
+    "symbolic_identities": "passed",
+    "parameter_translation": "passed",
+    "first_order_normalization_is_radial": "passed",
+    "counterexample": "K=2 disconnected population blocks; connected realizations within blocks",
+    "max_direction_error": 0.0,
+    "raw_rows": [
+      {
+        "node": 0,
+        "community": 0,
+        "theta": 0.5,
+        "proxy_expected_degree": 0.25,
+        "observed_degree": 1,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 1.7763568394002505e-15
+      },
+      {
+        "node": 1,
+        "community": 0,
+        "theta": 0.75,
+        "proxy_expected_degree": 0.375,
+        "observed_degree": 3,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 0.9999999999999984
+      },
+      {
+        "node": 2,
+        "community": 0,
+        "theta": 1.0,
+        "proxy_expected_degree": 0.5,
+        "observed_degree": 2,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 1.5543122344752192e-15
+      },
+      {
+        "node": 3,
+        "community": 0,
+        "theta": 1.25,
+        "proxy_expected_degree": 0.625,
+        "observed_degree": 3,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 0.2000000000000013
+      },
+      {
+        "node": 4,
+        "community": 0,
+        "theta": 1.5,
+        "proxy_expected_degree": 0.75,
+        "observed_degree": 1,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 0.6666666666666663
+      },
+      {
+        "node": 5,
+        "community": 1,
+        "theta": 0.5,
+        "proxy_expected_degree": 0.30000000000000004,
+        "observed_degree": 1,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 1.7763568394002505e-15
+      },
+      {
+        "node": 6,
+        "community": 1,
+        "theta": 0.75,
+        "proxy_expected_degree": 0.45,
+        "observed_degree": 3,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 0.9999999999999984
+      },
+      {
+        "node": 7,
+        "community": 1,
+        "theta": 1.0,
+        "proxy_expected_degree": 0.6000000000000001,
+        "observed_degree": 2,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 1.5543122344752192e-15
+      },
+      {
+        "node": 8,
+        "community": 1,
+        "theta": 1.25,
+        "proxy_expected_degree": 0.7499999999999999,
+        "observed_degree": 3,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 0.2000000000000013
+      },
+      {
+        "node": 9,
+        "community": 1,
+        "theta": 1.5,
+        "proxy_expected_degree": 0.9,
+        "observed_degree": 1,
+        "direction_error": 0.0,
+        "relative_squared_radius_error": 0.6666666666666663
+      }
+    ]
+  },
+  "scope": "Algebra and exact finite examples only; does not verify empirical notebook training or cited concentration theorem"
+}

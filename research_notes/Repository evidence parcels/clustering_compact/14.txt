@@ -1,0 +1,165 @@
+CELL 0 exec None DUPLICATE 05 cell0
+CELL 1 exec None DUPLICATE 05 cell1
+CELL 2 exec None DUPLICATE 08 cell2
+CELL 3 exec None 
+parallel = False
+
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+import concurrent.futures
+
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import get_scores
+
+
+
+def process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, params,csv_file_path):
+    start_time = time.perf_counter()
+
+    if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+        os.mkdir(f"{path_name}/Run_{run_no}/")
+
+    params['mu'] = mu
+    result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, mu] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu,elapsed_time/60)
+    return run_no, mu, result_run_mu
+
+params = {
+    "N": 10000,
+    "k": 50,
+    "maxk": 1000,
+    "minc": 5,
+    "maxc": 1000,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+#If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+score_keys = ['kmeans','dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}_testrun"
+
+num_cores = 10
+#runs = np.arange(1, 11)
+runs = [1]
+
+#mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+mu_values = [0.6, 0.8]
+
+device_names = [f"cuda:{i}" for i in [1,2,3,4]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+path_name = create_unique_folder(path_name)
+csv_file_path = path_name + "/result_stream.csv"
+
+print("Hello, you can find results at:\n",path_name)
+
+with open(csv_file_path, 'w', newline='') as csv_file:
+    csv_writer = csv.writer(csv_file)
+    csv_writer.writerow(['run_no', 'mu'] + score_keys)
+    
+if parallel == False:
+
+    for run_no in runs:
+        start_time = time.perf_counter()
+
+        for mu, device_name in zip(mu_values, cycle(device_names)):
+
+            run_no, mu, result_run_mu = process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params),csv_file_path)
+
+#             with open(csv_file_path, 'a', newline='') as csv_file:
+#                 csv_writer = csv.writer(csv_file)
+#                 csv_writer.writerow([run_no, mu] + [result_run_mu[key] for key in score_keys])
+        print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+
+else:
+    
+
+    def process_and_save_result_wrapper(args):
+        run_no, mu, path_name, score_keys, device_name, emb_params, params, csv_file_path = args
+        return process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params),csv_file_path)
+
+    def parallelize_runs(runs, mu_values, device_names, path_name, score_keys, emb_params, params, csv_file_path):
+        #with concurrent.futures.ThreadPoolExecutor() as executor:
+
+        with concurrent.futures.ProcessPoolExecutor(max_workers=20) as executor:
+
+            futures = []
+
+            for run_no in runs:
+                for mu, device_name in zip(mu_values, cycle(device_names)):
+                    args = (run_no, mu, path_name, score_keys, device_name, emb_params, params,csv_file_path)
+                    futures.append(executor.submit(process_and_save_result_wrapper, args))
+
+            for future in concurrent.futures.as_completed(futures):
+                result = future.result()
+                run_no, mu, result_run_mu = result
+
+#                 with open(csv_file_path, 'a', newline='') as csv_file:
+#                     csv_writer = csv.writer(csv_file)
+#                     csv_writer.writerow([run_no, mu] + [result_run_mu[key] for key in score_keys])
+
+
+    parallelize_runs(runs, mu_values, device_names, path_name, score_keys, emb_params, params, csv_file_path)
+
+Hello, you can find results at:
+ /nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_testrun
+
+CELL 4 exec 3 
+parallel
+True
+CELL 5 exec 43 DUPLICATE 08 cell4
+<Figure size 700x400 with 1 Axes>
+IMAGE saved
+CELL 6 exec 47 
+
+10
+CELL 7 exec None DUPLICATE 08 cell6

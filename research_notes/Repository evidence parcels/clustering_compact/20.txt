@@ -1,0 +1,141 @@
+CELL 0 exec 4 
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+from scipy import sparse
+import networkx as nx
+import gensim
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.cluster import KMeans 
+from sklearn.cluster import OPTICS, DBSCAN
+from fastnode2vec import Graph, Node2Vec
+import faiss
+import lfr
+import embcom
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import *
+from scripts.nets_and_embeddings import *
+CELL 1 exec 10 
+params = {
+    "N": 1000,
+    "k": 50,
+    "maxk": 1000,
+    "minc": 50,
+    "maxc": 1000, #maxc > maxk and minc > mink has to be satisfied.
+    "tau": 3.0,
+    "tau2": 1.2,
+    "mu": 0.20,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+score_keys = ['kmeans', 'xmeans', 'infomap','proposed']
+device_name="cuda:3"
+CELL 2 exec 11 
+net, community_table, emb = create_and_save_network_and_embedding(params, emb_params, None, False)
+CELL 3 exec 14 
+# Need net, node_table and emb files
+# net is G, emb files are wv, node_table probably
+# has some info about ground truth community labels or smth like that.
+
+# Define a function that calculates element-centric similarity:
+def calc_esim(y, ypred):
+
+    ylab, y = np.unique(y, return_inverse=True)
+    ypredlab, ypred = np.unique(ypred, return_inverse=True)
+    
+    Ka, Kb = len(ylab), len(ypredlab)
+    K = np.maximum(Ka, Kb) # Max # of communities
+    N = len(y) # # of nodes
+    
+    UA = sparse.csr_matrix((np.ones_like(y), (np.arange(y.size), y)), shape=(N,K))
+    UB = sparse.csr_matrix((np.ones_like(ypred), (np.arange(ypred.size), ypred)), shape=(N, K))    
+    
+    nA = np.array(UA.sum(axis=0)).reshape(-1)
+    nB = np.array(UB.sum(axis=0)).reshape(-1)
+
+# nAB[i][j] is read as the number of elements that belong to ith ground truth label and jth predicrted label.
+# nAB[1][0] = 1 For ground truth label with index 1 and predicted label 0 we have 1 element. i.e. 0000|1| vs 1110|0|
+
+    nAB = (UA.T @ UB).toarray()
+    nAB_rand = np.outer(nA, nB) / N
+    
+# assuming that each element has an equal probability of being assigned to any label,
+# and the expected counts are calculated based on label frequencies.
+
+
+    # Calc element-centric similarity
+    Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    Q = 1 / np.maximum(Q, 1)
+    S = np.sum(np.multiply(Q, (nAB**2))) / N
+    
+    # Calc the expected element-centric similarity for random partitions
+    Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    Q = 1 / np.maximum(Q, 1)
+    Srand = np.sum(np.multiply(Q, (nAB_rand**2))) / N
+    Scorrected = (S - Srand) / (1 - Srand)
+    return Scorrected
+
+
+#wv_array = np.vstack([wv[node] for node in list(G.nodes())])
+
+# Normalize the vector of each node to have unit length. This normalization improves clustering.
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+X = emb.copy()
+# Clustering
+kmeans = KMeans(n_clusters= len(set(community_table["community_id"])), random_state=0).fit(X)
+
+
+# Evaluate the clustering
+score_kmeans = calc_esim(community_table["community_id"], kmeans.labels_)
+
+
+print(f"Element-centric similarity:") 
+print(f"K-means: {score_kmeans}")
+
+1000 0    1
+1    1
+2    1
+3    1
+4    1
+5    1
+6    2
+7    3
+8    1
+9    1
+Name: community_id, dtype: int64
+1000 [0 0 0 0 0 0 1 2 0 0]
+Element-centric similarity:
+K-means: 0.9999999999999997
+
+CELL 4 exec None DUPLICATE 00 cell24
+CELL 5 exec None DUPLICATE 00 cell26
+CELL 6 exec None DUPLICATE 00 cell28
+CELL 7 exec None DUPLICATE 00 cell29
+CELL 8 exec None DUPLICATE 00 cell30
+CELL 9 exec None DUPLICATE 00 cell31
+CELL 10 exec None DUPLICATE 00 cell33
+CELL 11 exec None 
+
+CELL 12 exec None 
+
+CELL 13 exec None 

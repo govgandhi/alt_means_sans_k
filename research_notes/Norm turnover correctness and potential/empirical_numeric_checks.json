@@ -1,0 +1,7 @@
+{
+  "finite_difference_sgns_center_max_error": 2.5260349367783874e-12,
+  "finite_difference_sgns_context_max_error": 2.7334743626580837e-12,
+  "balanced_vs_full_svd_max_error": 1.7763568394002505e-15,
+  "balanced_gauge_invariance_max_error": 1.7763568394002505e-15,
+  "raw_norm_change": 6.3482520629997
+}

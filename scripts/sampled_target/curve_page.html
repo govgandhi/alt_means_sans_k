@@ -1,0 +1,133 @@
+<title>Norm–Degree Curve Over Training</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one large chart under a control strip; series toggles beside the legend. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1d2330; --muted: #5f6878; --rule: #d9dde4; --grid: #eceff3;
+  --gensim: #c2410c; --smooth: #2f5fd0; --target: #1d2330;
+  --sans: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --panel: #1a1f27; --fg: #e6e9ef; --muted: #98a1b1; --rule: #2d3440; --grid: #232a34;
+  --gensim: #fb8a4c; --smooth: #7ea2ff; --target: #e6e9ef; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1f27; --fg: #e6e9ef; --muted: #98a1b1; --rule: #2d3440; --grid: #232a34;
+  --gensim: #fb8a4c; --smooth: #7ea2ff; --target: #e6e9ef; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { font-size: 1.45rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 76ch; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+button { font: 600 0.9rem var(--sans); color: var(--panel); background: var(--fg); border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; min-width: 74px; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--smooth); outline-offset: 2px; }
+#t { flex: 1 1 260px; min-width: 0; accent-color: var(--smooth); }
+.readout { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; gap: 16px; flex-wrap: wrap; }
+.readout b { color: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+.legend label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.sw { display: inline-block; width: 20px; height: 3px; border-radius: 2px; }
+.dash { background: repeating-linear-gradient(90deg, var(--target) 0 5px, transparent 5px 8px); }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; }
+canvas { width: 100%; aspect-ratio: 16 / 10; max-width: 100%; display: block; }
+.notes { font-size: 0.85rem; color: var(--muted); display: grid; gap: 4px; max-width: 90ch; }
+code { font-family: var(--mono); font-size: 0.8rem; }
+</style>
+
+<main>
+  <header>
+    <h1>Norm–degree curve over training</h1>
+    <p class="lede">BlogCatalog at Gensim's default settings. The dashed curve is the exact optimum of the expected loss; it does not move. The two solid curves are training at the same moment: Gensim (one fresh-walk run) and the smooth walk (Gensim's average update, so no sampling noise). Lines are medians per degree bin; shading spans the middle half of the nodes.</p>
+  </header>
+
+  <div class="controls">
+    <button id="play" type="button">Play</button>
+    <input id="t" type="range" min="0" max="26" step="1" value="0" aria-label="Training progress">
+    <div class="readout" aria-live="polite"><span>epoch <b id="ep">0.00</b> of <span id="etot">5</span></span><span>step size <b id="lr">0.0250</b></span></div>
+  </div>
+
+  <div class="legend">
+    <span><i class="sw dash"></i> optimum</span>
+    <label><input type="checkbox" id="cg" checked> <i class="sw" style="background:var(--gensim)"></i> Gensim</label>
+    <label><input type="checkbox" id="cs" checked> <i class="sw" style="background:var(--smooth)"></i> smooth walk</label>
+    <label><input type="checkbox" id="cb" checked> middle-half bands</label>
+    <label><input type="checkbox" id="cf"> show end of training (faint)</label>
+  </div>
+
+  <figure><canvas id="c"></canvas></figure>
+
+  <div class="notes">
+    <span>Norms are balanced (each score split equally between centre and context vectors). Bins: 4 per factor of 10 in degree, at least 10 nodes each; all 10,312 nodes are used.</span>
+    <span>Sources: <code>scripts/sampled_target/trajectory.py</code> (Gensim snapshots), <code>smooth_walk.py</code> (smooth walk, run on ash), <code>curve_page.py</code> (this page); optimum <code>results/sampled_target/blog/defaults/opt_s0.npz</code>.</span>
+  </div>
+</main>
+
+<script>
+const D = /*DATA*/null, S = D.progress.length - 1, E = D.epochs || 5;
+document.getElementById("etot").textContent = E;
+if (D.title) { document.querySelector("h1").textContent = D.title; document.title = D.title; }
+if (D.lede) document.querySelector(".lede").textContent = D.lede + (D.live ? " " + D.live + "; the page is republished as the runs continue." : "");
+const slider = document.getElementById("t"); slider.max = S;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const on = id => document.getElementById(id).checked;
+let ymax = 0;
+for (const k of ["gensim", "smooth"]) for (const s of D[k]) ymax = Math.max(ymax, ...s[2]);
+const last = k => D[k].length - 1;  // a series may be shorter while a run is still going
+ymax = Math.max(ymax, ...D.opt[2]) * 1.05;
+
+function draw() {
+  const s = +slider.value, c = document.getElementById("c"), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = r.width, h = r.height, M = { l: 52, r: 12, t: 10, b: 38 };
+  const lx1 = Math.log10(Math.max(...D.deg) * 1.25);
+  const sx = d => M.l + Math.log10(d) / lx1 * (w - M.l - M.r), sy = v => h - M.b - v / ymax * (h - M.t - M.b);
+  g.strokeStyle = tok("--grid"); g.fillStyle = tok("--muted"); g.lineWidth = 1; g.font = `11px ${tok("--mono")}`;
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (const d of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000]) if (Math.log10(d) <= lx1) {
+    const x = sx(d); g.beginPath(); g.moveTo(x, M.t); g.lineTo(x, h - M.b); g.stroke(); g.fillText(String(d), x, h - M.b + 5); }
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (let v = 0; v <= ymax; v += 0.5) { const y = sy(v); g.beginPath(); g.moveTo(M.l, y); g.lineTo(w - M.r, y); g.stroke(); g.fillText(v.toFixed(1), M.l - 6, y); }
+  g.font = `12px ${tok("--sans")}`; g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText("degree", (M.l + w - M.r) / 2, h - 2);
+  g.save(); g.translate(13, (M.t + h - M.b) / 2); g.rotate(-Math.PI / 2); g.textBaseline = "middle"; g.fillText("balanced norm", 0, 0); g.restore();
+
+  const band = (q, color) => { g.globalAlpha = 0.16; g.fillStyle = color; g.beginPath();
+    q[2].forEach((v, k) => { const x = sx(D.deg[k]), y = sy(v); k ? g.lineTo(x, y) : g.moveTo(x, y); });
+    for (let k = q[0].length - 1; k >= 0; k--) g.lineTo(sx(D.deg[k]), sy(q[0][k])); g.closePath(); g.fill(); g.globalAlpha = 1; };
+  const line = (ys, color, lw, dash = [], alpha = 1, dots = false) => { g.globalAlpha = alpha; g.strokeStyle = color; g.lineWidth = lw; g.setLineDash(dash); g.beginPath();
+    ys.forEach((v, k) => { const x = sx(D.deg[k]), y = sy(v); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+    if (dots) { g.fillStyle = color; ys.forEach((v, k) => { g.beginPath(); g.arc(sx(D.deg[k]), sy(v), 3, 0, 7); g.fill(); }); } g.globalAlpha = 1; };
+
+  if (on("cb")) band(D.opt, tok("--target"));
+  line(D.opt[1], tok("--target"), 1.8, [6, 4]);
+  for (const [k, id, colr] of [["gensim", "cg", "--gensim"], ["smooth", "cs", "--smooth"]]) {
+    if (!on(id) || s > last(k)) continue;
+    if (on("cf")) line(D[k][last(k)][1], tok(colr), 1.2, [2, 3], 0.6);
+    if (on("cb")) band(D[k][s], tok(colr));
+    line(D[k][s][1], tok(colr), 2.4, [], 1, true);
+  }
+  const p = D.progress[s];
+  document.getElementById("ep").textContent = (p * E).toFixed(E > 5 ? 1 : 2);
+  document.getElementById("lr").textContent = (0.025 - (0.025 - 0.0001) * p).toFixed(4);
+}
+let timer = null;
+const btn = document.getElementById("play"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+btn.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; btn.textContent = "Play"; return; }
+  if (+slider.value >= S) slider.value = 0;
+  btn.textContent = "Pause";
+  timer = setInterval(() => { if (+slider.value >= S) { clearInterval(timer); timer = null; btn.textContent = "Play"; return; } slider.value = +slider.value + 1; draw(); }, reduce ? 900 : 400);
+});
+slider.addEventListener("input", draw);
+for (const id of ["cg", "cs", "cb", "cf"]) document.getElementById(id).addEventListener("change", draw);
+addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+slider.value = Math.min(S, D.start ?? 10);
+document.fonts.ready.then(draw);
+draw();
+</script>

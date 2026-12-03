@@ -1,0 +1,98 @@
+CELL 0 exec 1 
+# The hypothesis is that network creation is problematic for certain
+# parameters and the way LFR handles it causes the code to get stuck 
+CELL 1 exec 1 
+import lfr
+import numpy as np
+from copy import deepcopy
+
+def create(params):
+    ng = lfr.NetworkGenerator()
+    data = ng.generate(**params)
+    print(params['mu'])
+
+params = {
+    "N": 1000,
+    "k": 10,
+    "maxk": 100,
+    "minc": 10,
+    "maxc": 100,
+    "tau": 2.1,
+    "tau2": 1.0,
+    "mu": 0.9,
+}
+
+for i in range(1,11):
+    for mu in np.round(np.arange(0, 1.05, 0.05),decimals=2):
+        temp_param = deepcopy(params)
+        temp_param['mu'] = mu
+        create(temp_param)
+print("subam")
+0.0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+0.55
+0.6
+0.65
+0.7
+0.75
+0.8
+0.85
+0.9
+0.95
+1.0
+0.0
+0.05
+0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+0.55
+0.6
+0.65
+0.7
+0.75
+0.8
+0.85
+0.9
+
+ERROR FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp8et8n_x2/network.dat'
+CELL 2 exec 23 
+import inspect
+print(inspect.getsource(lfr.NetworkGenerator().generate))
+[full stream in extraction]
+rate_lfr_net(
+            N=N, k=k, maxk=maxk, minc=minc, maxc=maxc, tau=tau, tau2=tau2, mu=mu
+        )
+
+        N = community_table.shape[0]
+        A = sparse.csr_matrix(
+            (
+                np.ones(edge_table.shape[0]),
+                (edge_table["source"], edge_table["target"]),
+            ),
+            shape=(N, N),
+        )
+
+        networks = {
+            "net": A,
+            "community_table": community_table,
+            "seed": seed,
+        }
+        return networks
+
+
+CELL 3 exec None 

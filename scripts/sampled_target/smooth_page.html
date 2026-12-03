@@ -1,0 +1,210 @@
+<title>Smooth Walk vs Gensim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: verdict strip, control strip, then a 2x2 grid of linked panels (one column on phones). */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1d2330; --muted: #5f6878; --rule: #d9dde4; --grid: #eceff3;
+  --gensim: #c2410c; --smooth: #2f5fd0; --target: #1d2330;
+  --sans: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --panel: #1a1f27; --fg: #e6e9ef; --muted: #98a1b1; --rule: #2d3440; --grid: #232a34;
+  --gensim: #fb8a4c; --smooth: #7ea2ff; --target: #e6e9ef; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1f27; --fg: #e6e9ef; --muted: #98a1b1; --rule: #2d3440; --grid: #232a34;
+  --gensim: #fb8a4c; --smooth: #7ea2ff; --target: #e6e9ef; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+main { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-size: 1.45rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 78ch; }
+.verdict { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--smooth); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; }
+.verdict b { font-size: 1rem; }
+.verdict span { color: var(--muted); font-size: 0.9rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+button { font: 600 0.9rem var(--sans); color: var(--panel); background: var(--fg); border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; min-width: 74px; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--smooth); outline-offset: 2px; }
+#t { flex: 1 1 260px; min-width: 0; accent-color: var(--smooth); }
+.readout { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.readout b { color: var(--fg); font-weight: 600; }
+.legend { display: flex; align-items: center; gap: 10px 16px; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
+.ramp { width: 160px; height: 10px; border-radius: 3px; }
+.sw { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; display: grid; gap: 6px; min-width: 0; }
+figcaption { font-size: 0.86rem; color: var(--muted); }
+figcaption strong { display: block; color: var(--fg); font-size: 0.95rem; }
+canvas.plot { width: 100%; aspect-ratio: 4 / 3; max-width: 100%; display: block; }
+.notes { font-size: 0.85rem; color: var(--muted); max-width: 92ch; display: grid; gap: 4px; }
+code { font-family: var(--mono); font-size: 0.8rem; }
+table { border-collapse: collapse; font: 0.8rem var(--mono); font-variant-numeric: tabular-nums; }
+td, th { padding: 3px 10px; text-align: right; border-bottom: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+</style>
+
+<main>
+  <header>
+    <h1>Smooth walk vs Gensim</h1>
+    <p class="lede">Two walkers on the same expected loss, from the same start, with the same step sizes for 5 epochs. Gensim takes noisy steps from sampled pairs (fresh walks each epoch). The smooth walker takes the exact average of Gensim's step, so it has no sampling noise. Where they end apart, the difference is caused by the noise.</p>
+  </header>
+
+  <div class="verdict" id="verdict"></div>
+
+  <div class="controls">
+    <button id="play" type="button">Play</button>
+    <input id="t" type="range" min="0" max="26" step="1" value="0" aria-label="Training progress">
+    <div class="readout" aria-live="polite">
+      <span>epoch <b id="ep">0.00</b> of 5</span>
+      <span>step size <b id="lr">0.0250</b></span>
+      <span>degree-1 nodes reached: Gensim <b id="g1">0%</b> · smooth <b id="s1">0%</b></span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span>node degree</span><canvas class="ramp" id="ramp" width="160" height="10"></canvas><span id="rampLabels"></span>
+    <span><i class="sw" style="background:var(--gensim)"></i>Gensim</span>
+    <span><i class="sw" style="background:var(--smooth)"></i>smooth walk</span>
+  </div>
+
+  <div class="panels">
+    <figure>
+      <figcaption><strong>Gensim: each node in its own frame</strong>Horizontal: fraction of the node's optimal vector reached (1 = arrived). Vertical: the part pointing elsewhere. Every node's optimum is the ring at (1, 0).</figcaption>
+      <canvas class="plot" id="fg"></canvas>
+    </figure>
+    <figure>
+      <figcaption><strong>Smooth walk: each node in its own frame</strong>Same axes, same nodes, same moment in training.</figcaption>
+      <canvas class="plot" id="fs"></canvas>
+    </figure>
+    <figure>
+      <figcaption><strong>Norm reached, all 10,312 nodes</strong>Trained norm ÷ optimal norm, median per degree bin. Solid: now. Faint: end of training. 1 = the optimum.</figcaption>
+      <canvas class="plot" id="curve"></canvas>
+    </figure>
+    <figure>
+      <figcaption><strong>Expected loss during training</strong>Smooth walk over time (line), its value now (dot), the optimum (dashed), and where the five Gensim fresh-walk runs end (band).</figcaption>
+      <canvas class="plot" id="loss"></canvas>
+    </figure>
+  </div>
+
+  <figure>
+    <figcaption><strong>Final norm ÷ optimal norm by degree bin</strong>The numbers the pass rule was applied to.</figcaption>
+    <div class="tablewrap"><table id="tab"></table></div>
+  </figure>
+
+  <div class="notes" id="notes"></div>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const S = D.progress.length - 1, N = D.node.deg.length;
+const slider = document.getElementById("t"); slider.max = S;
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const stops = [[232, 89, 12], [194, 37, 115], [28, 126, 214]];
+const lmax = Math.log10(Math.max(...D.bins.deg) * 1.3);
+function col(d, a = 1) {
+  const u = Math.min(1, Math.log10(d) / lmax) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(u)), f = u - i;
+  const c = stops[i].map((v, k) => Math.round(v + f * (stops[i + 1][k] - v)));
+  return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+}
+(function ramp() {
+  const c = document.getElementById("ramp"), g = c.getContext("2d");
+  for (let x = 0; x < c.width; x++) { g.fillStyle = col(10 ** (x / c.width * lmax)); g.fillRect(x, 0, 1, c.height); }
+  document.getElementById("rampLabels").textContent = `1 → ${Math.round(10 ** lmax / 1.3)}`;
+})();
+document.getElementById("verdict").innerHTML = `<b>${D.verdict.headline}</b><span>${D.verdict.detail}</span>`;
+document.getElementById("notes").innerHTML = D.notes.map(n => `<span>${n}</span>`).join("");
+(function table() {
+  const b = D.bins, f = v => v.toFixed(3);
+  let h = "<tr><th>degree</th>" + b.deg.map(d => `<th>${d < 10 ? d.toFixed(1) : Math.round(d)}</th>`).join("") + "</tr>";
+  h += "<tr><th>nodes</th>" + b.n.map(v => `<td>${v}</td>`).join("") + "</tr>";
+  h += "<tr><th>Gensim (5 fresh runs)</th>" + b.gensim_final.map(v => `<td>${f(v)}</td>`).join("") + "</tr>";
+  h += "<tr><th>smooth walk</th>" + b.smooth_ratio[S].map(v => `<td>${f(v)}</td>`).join("") + "</tr>";
+  document.getElementById("tab").innerHTML = h;
+})();
+
+function setup(id) {
+  const c = document.getElementById(id), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w: r.width, h: r.height };
+}
+function axes(g, w, h, m, sx, sy, xt, yt, xl, yl) {
+  g.strokeStyle = tok("--grid"); g.lineWidth = 1; g.fillStyle = tok("--muted"); g.font = `11px ${tok("--mono")}`;
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (const v of xt) { const x = sx(v.v); g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, h - m.b); g.stroke(); g.fillText(v.l, x, h - m.b + 4); }
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (const v of yt) { const y = sy(v.v); g.beginPath(); g.moveTo(m.l, y); g.lineTo(w - m.r, y); g.stroke(); g.fillText(v.l, m.l - 5, y); }
+  g.font = `12px ${tok("--sans")}`; g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(xl, (m.l + w - m.r) / 2, h - 2);
+  g.save(); g.translate(12, (m.t + h - m.b) / 2); g.rotate(-Math.PI / 2); g.textBaseline = "middle"; g.fillText(yl, 0, 0); g.restore();
+}
+const order = [...Array(N).keys()].sort((a, b) => D.node.deg[b] - D.node.deg[a]);
+let px = 1.1, py = 0.3;
+for (const k of ["g", "s"]) for (let s = 0; s <= S; s++) for (let i = 0; i < N; i++) { px = Math.max(px, D.node[k + "par"][s][i]); py = Math.max(py, D.node[k + "perp"][s][i]); }
+px = Math.min(px * 1.03, 1.6); py = Math.min(py * 1.08, 1.3);
+
+function drawFrame(id, k, s) {
+  const { g, w, h } = setup(id), M = { l: 50, r: 8, t: 8, b: 34 };
+  const sx = v => M.l + v / px * (w - M.l - M.r), sy = v => h - M.b - v / py * (h - M.t - M.b);
+  axes(g, w, h, M, sx, sy, [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5].filter(v => v <= px).map(v => ({ v, l: v.toFixed(2) })),
+       [0, 0.25, 0.5, 0.75, 1, 1.25].filter(v => v <= py).map(v => ({ v, l: v.toFixed(2) })), "fraction of optimal vector reached", "part pointing elsewhere");
+  g.strokeStyle = tok("--target"); g.lineWidth = 1.5; g.beginPath(); g.arc(sx(1), sy(0), 7, 0, 7); g.stroke();
+  for (const i of order) { g.fillStyle = col(D.node.deg[i], 0.8); g.beginPath(); g.arc(sx(D.node[k + "par"][s][i]), sy(D.node[k + "perp"][s][i]), 2.5, 0, 7); g.fill(); }
+}
+function drawCurve(s) {
+  const { g, w, h } = setup("curve"), M = { l: 50, r: 8, t: 8, b: 34 };
+  const lx1 = Math.log10(Math.max(...D.bins.deg) * 1.2);
+  let ymax = 1.1; for (const a of [D.bins.gensim_ratio, D.bins.smooth_ratio]) for (const r of a) for (const v of r) ymax = Math.max(ymax, v);
+  const sx = d => M.l + Math.log10(d) / lx1 * (w - M.l - M.r), sy = v => h - M.b - v / (ymax * 1.05) * (h - M.t - M.b);
+  axes(g, w, h, M, sx, sy, [1, 10, 100, 1000].filter(d => Math.log10(d) <= lx1).map(v => ({ v, l: String(v) })),
+       [0, 0.25, 0.5, 0.75, 1].map(v => ({ v, l: v.toFixed(2) })), "degree", "norm ÷ optimal norm");
+  g.strokeStyle = tok("--target"); g.setLineDash([6, 4]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(M.l, sy(1)); g.lineTo(w - M.r, sy(1)); g.stroke(); g.setLineDash([]);
+  const line = (ys, c, lw, alpha) => { g.globalAlpha = alpha; g.strokeStyle = c; g.lineWidth = lw; g.beginPath();
+    ys.forEach((v, k) => { const x = sx(D.bins.deg[k]), y = sy(v); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.globalAlpha = 1; };
+  line(D.bins.gensim_ratio[S], tok("--gensim"), 1.2, 0.35); line(D.bins.smooth_ratio[S], tok("--smooth"), 1.2, 0.35);
+  line(D.bins.gensim_ratio[s], tok("--gensim"), 2.4, 1); line(D.bins.smooth_ratio[s], tok("--smooth"), 2.4, 1);
+}
+function drawLoss(s) {
+  const { g, w, h } = setup("loss"), M = { l: 64, r: 8, t: 8, b: 34 };
+  const rel = v => (v / D.loss.optimum - 1) * 100;  // percent above the optimum
+  const ys = D.loss.smooth.slice(1).map(rel), gmin = rel(D.loss.gensim_final[0]), gmax = rel(D.loss.gensim_final[1]);
+  const top = Math.max(gmax * 3, Math.min(Math.max(...ys), gmax * 8));
+  const sx = p => M.l + p * 5 / 5 * (w - M.l - M.r), sy = v => h - M.b - Math.min(v, top) / top * (h - M.t - M.b);
+  const yt = []; const st = top > 4 ? 1 : top > 2 ? 0.5 : 0.25; for (let v = 0; v <= top; v += st) yt.push({ v, l: v.toFixed(2) + "%" });
+  axes(g, w, h, M, sx, sy, [0, 0.2, 0.4, 0.6, 0.8, 1].map(p => ({ v: p, l: String(p * 5) })), yt, "epoch", "above optimum");
+  g.fillStyle = tok("--gensim"); g.globalAlpha = 0.25; g.fillRect(M.l, sy(gmax), w - M.l - M.r, Math.max(2, sy(gmin) - sy(gmax))); g.globalAlpha = 1;
+  g.fillStyle = tok("--gensim"); g.font = `11px ${tok("--sans")}`; g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText("Gensim ends here", w - M.r - 4, sy(gmax) - 2);
+  g.strokeStyle = tok("--target"); g.setLineDash([6, 4]); g.beginPath(); g.moveTo(M.l, sy(0)); g.lineTo(w - M.r, sy(0)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = tok("--smooth"); g.lineWidth = 2; g.beginPath();
+  D.progress.slice(1).forEach((p, k) => { const x = sx(p), y = sy(ys[k]); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  if (s > 0) { g.fillStyle = tok("--smooth"); g.beginPath(); g.arc(sx(D.progress[s]), sy(ys[s - 1]), 4, 0, 7); g.fill(); }
+}
+function draw() {
+  const s = +slider.value, p = D.progress[s];
+  drawFrame("fg", "g", s); drawFrame("fs", "s", s); drawCurve(s); drawLoss(s);
+  document.getElementById("ep").textContent = (p * 5).toFixed(2);
+  document.getElementById("lr").textContent = (0.025 - (0.025 - 0.0001) * p).toFixed(4);
+  document.getElementById("g1").textContent = Math.round(D.bins.gensim_ratio[s][0] * 100) + "%";
+  document.getElementById("s1").textContent = Math.round(D.bins.smooth_ratio[s][0] * 100) + "%";
+}
+let timer = null;
+const btn = document.getElementById("play"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+btn.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; btn.textContent = "Play"; return; }
+  if (+slider.value >= S) slider.value = 0;
+  btn.textContent = "Pause";
+  timer = setInterval(() => { if (+slider.value >= S) { clearInterval(timer); timer = null; btn.textContent = "Play"; return; } slider.value = +slider.value + 1; draw(); }, reduce ? 900 : 450);
+});
+slider.addEventListener("input", draw);
+addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+slider.value = 6;
+document.fonts.ready.then(draw);
+draw();
+</script>

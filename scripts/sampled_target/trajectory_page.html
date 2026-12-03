@@ -1,0 +1,233 @@
+<title>BlogCatalog Training Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: control strip on top, three linked panels below that reflow to one column on phones. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1d2330; --muted: #5f6878; --rule: #d9dde4;
+  --accent: #2f5fd0; --target: #1d2330; --grid: #eceff3;
+  --sans: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --panel: #1a1f27; --fg: #e6e9ef; --muted: #98a1b1; --rule: #2d3440;
+  --accent: #7ea2ff; --target: #e6e9ef; --grid: #232a34; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --panel: #1a1f27; --fg: #e6e9ef; --muted: #98a1b1; --rule: #2d3440;
+  --accent: #7ea2ff; --target: #e6e9ef; --grid: #232a34; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+main { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+h1 { font-size: 1.45rem; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.lede { margin: 4px 0 0; color: var(--muted); max-width: 72ch; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+button { font: 600 0.9rem var(--sans); color: var(--panel); background: var(--accent); border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; min-width: 74px; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#t { flex: 1 1 260px; min-width: 0; accent-color: var(--accent); }
+.readout { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.readout b { color: var(--fg); font-weight: 600; }
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 980px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; display: grid; gap: 6px; min-width: 0; position: relative; }
+figcaption { font-size: 0.86rem; color: var(--muted); }
+figcaption strong { display: block; color: var(--fg); font-size: 0.95rem; }
+canvas { width: 100%; aspect-ratio: 1 / 1; max-width: 100%; display: block; }
+.legend { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
+.ramp { width: 160px; height: 10px; border-radius: 3px; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.notes { font-size: 0.85rem; color: var(--muted); max-width: 90ch; display: grid; gap: 4px; }
+#tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--panel); font: 0.75rem/1.35 var(--mono); padding: 5px 7px; border-radius: 4px; white-space: nowrap; }
+</style>
+
+<main>
+  <header>
+    <h1>BlogCatalog training replay</h1>
+    <p class="lede">One Gensim run at default settings, read at 26 points during training (and at the start). Rings are each node's optimal vector (the exact minimum of the expected loss); dots are where training has got to. Drag the slider and watch which nodes arrive late.</p>
+  </header>
+
+  <div class="controls">
+    <button id="play" type="button">Play</button>
+    <input id="t" type="range" min="0" max="25" step="1" value="0" aria-label="Training progress">
+    <div class="readout" aria-live="polite">
+      <span>epoch <b id="ep">0.00</b> of 5</span>
+      <span>step size <b id="lr">0.0250</b></span>
+      <span>updates × step, degree-1 node <b id="t1">0</b></span>
+      <span>degree-100 node <b id="t100">0</b></span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span>node degree</span><canvas class="ramp" id="ramp" width="160" height="10"></canvas>
+    <span id="rampLabels"></span>
+    <span class="key">○ optimal position</span><span class="key">● trained so far</span>
+  </div>
+
+  <div class="panels">
+    <figure>
+      <figcaption><strong>Vectors on the optimum's two main directions</strong>A 2D view of the 100-dimensional vectors, after rotating the trained vectors onto the optimum (the loss does not fix a rotation). Lines join each dot to its ring.</figcaption>
+      <canvas id="map"></canvas>
+    </figure>
+    <figure>
+      <figcaption><strong>Each node in its own frame</strong>Horizontal: how much of the node's optimal vector it has reached (1 = arrived). Vertical: the part pointing elsewhere. Every ring sits at (1, 0).</figcaption>
+      <canvas id="frame"></canvas>
+      <div id="tip" hidden></div>
+    </figure>
+    <figure>
+      <figcaption><strong>Norm against degree, all 10,312 nodes</strong>Dashed: optimal norm. Solid: trained norm now (median per degree bin). Faint: trained norm at the end.</figcaption>
+      <canvas id="curve"></canvas>
+    </figure>
+  </div>
+
+  <div class="notes">
+    <span>Shown: 40 nodes per degree bin (466 in panels 1–2); panel 3 uses every node. Norms are in the balanced split of each score between centre and context vectors.</span>
+    <span>"Updates × step" is each node's training clock: the number of times Gensim updates its vector, times the step size at the time, summed so far.</span>
+    <span>Source: <code>scripts/sampled_target/trajectory.py</code> (snapshots) and <code>trajectory_page.py</code> (this page); optimum from <code>results/sampled_target/blog/defaults/opt_s0.npz</code>.</span>
+  </div>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const S = D.progress.length - 1;
+const N = D.node.deg.length;
+const slider = document.getElementById("t");
+slider.max = S;
+document.querySelector(".notes span").textContent =
+  `Shown: up to 40 nodes per degree bin (${N} in panels 1–2); panel 3 uses every node. Norms are in the balanced split of each score between centre and context vectors.`;
+
+const css = () => getComputedStyle(document.documentElement);
+const tok = n => css().getPropertyValue(n).trim();
+const stops = [[232, 89, 12], [194, 37, 115], [28, 126, 214]];
+const lmax = Math.log10(Math.max(...D.bins.deg) * 1.3);
+function col(d, a = 1) {
+  const u = Math.min(1, Math.log10(d) / lmax) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(u)), f = u - i;
+  const c = stops[i].map((v, k) => Math.round(v + f * (stops[i + 1][k] - v)));
+  return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+}
+(function ramp() {
+  const c = document.getElementById("ramp"), g = c.getContext("2d");
+  for (let x = 0; x < c.width; x++) { g.fillStyle = col(10 ** (x / c.width * lmax)); g.fillRect(x, 0, 1, c.height); }
+  document.getElementById("rampLabels").textContent = `1 → ${Math.round(10 ** lmax / 1.3)}`;
+})();
+
+function setup(id) {
+  const c = document.getElementById(id), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = r.width * dpr; c.height = r.height * dpr;
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w: r.width, h: r.height, c };
+}
+function axes(g, w, h, m, sx, sy, xt, yt, xl, yl) {
+  g.strokeStyle = tok("--grid"); g.lineWidth = 1; g.fillStyle = tok("--muted"); g.font = `11px ${tok("--mono")}`;
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (const v of xt) { const x = sx(v.v); g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, h - m.b); g.stroke(); g.fillText(v.l, x, h - m.b + 4); }
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (const v of yt) { const y = sy(v.v); g.beginPath(); g.moveTo(m.l, y); g.lineTo(w - m.r, y); g.stroke(); g.fillText(v.l, m.l - 5, y); }
+  g.font = `12px ${tok("--sans")}`; g.textAlign = "center"; g.textBaseline = "bottom"; g.fillText(xl, (m.l + w - m.r) / 2, h - 2);
+  g.save(); g.translate(12, (m.t + h - m.b) / 2); g.rotate(-Math.PI / 2); g.textBaseline = "middle"; g.fillText(yl, 0, 0); g.restore();
+}
+// draw low-degree nodes last so the late arrivals are on top
+const order = [...Array(N).keys()].sort((a, b) => D.node.deg[b] - D.node.deg[a]);
+
+let ext = null;
+function extent() {
+  const b = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const p of [...D.node.opt_xy, ...D.node.xy.flat()]) { b[0] = Math.min(b[0], p[0]); b[1] = Math.max(b[1], p[0]); b[2] = Math.min(b[2], p[1]); b[3] = Math.max(b[3], p[1]); }
+  const padx = (b[1] - b[0]) * 0.05, pady = (b[3] - b[2]) * 0.05;
+  let px = 1.1, py = 0.3;
+  for (let s = 0; s <= S; s++) for (let i = 0; i < N; i++) { px = Math.max(px, D.node.par[s][i]); py = Math.max(py, D.node.perp[s][i]); }
+  const nmax = Math.max(...D.bins.opt, ...D.bins.norm.flat());
+  return { x0: b[0] - padx, x1: b[1] + padx, y0: b[2] - pady, y1: b[3] + pady, px: Math.min(px * 1.03, 1.6), py: Math.min(py * 1.08, 1.2), nmax: nmax * 1.08 };
+}
+
+function drawMap(s) {
+  const { g, w, h } = setup("map"), M = { l: 50, r: 8, t: 8, b: 34 };
+  const sx = v => M.l + (v - ext.x0) / (ext.x1 - ext.x0) * (w - M.l - M.r), sy = v => h - M.b - (v - ext.y0) / (ext.y1 - ext.y0) * (h - M.t - M.b);
+  const ticks = (a, z) => { const st = 10 ** Math.floor(Math.log10((z - a) / 3)), k = (z - a) / st > 8 ? 2 * st : st; const o = []; for (let v = Math.ceil(a / k) * k; v <= z; v += k) o.push({ v, l: (+v.toFixed(3)).toString() }); return o; };
+  axes(g, w, h, M, sx, sy, ticks(ext.x0, ext.x1), ticks(ext.y0, ext.y1), "direction 1", "direction 2");
+  for (const i of order) {
+    const [ox, oy] = D.node.opt_xy[i], [x, y] = D.node.xy[s][i], d = D.node.deg[i];
+    g.strokeStyle = col(d, 0.25); g.lineWidth = 1; g.beginPath(); g.moveTo(sx(x), sy(y)); g.lineTo(sx(ox), sy(oy)); g.stroke();
+    g.strokeStyle = col(d, 0.55); g.beginPath(); g.arc(sx(ox), sy(oy), 3.2, 0, 7); g.stroke();
+  }
+  for (const i of order) { const [x, y] = D.node.xy[s][i]; g.fillStyle = col(D.node.deg[i], 0.9); g.beginPath(); g.arc(sx(x), sy(y), 2.4, 0, 7); g.fill(); }
+}
+
+let frameScale = null;
+function drawFrame(s) {
+  const { g, w, h } = setup("frame"), M = { l: 50, r: 8, t: 8, b: 34 };
+  const sx = v => M.l + v / ext.px * (w - M.l - M.r), sy = v => h - M.b - v / ext.py * (h - M.t - M.b);
+  frameScale = { sx, sy };
+  const xt = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5].filter(v => v <= ext.px).map(v => ({ v, l: v.toFixed(2) }));
+  const yt = [0, 0.25, 0.5, 0.75, 1].filter(v => v <= ext.py).map(v => ({ v, l: v.toFixed(2) }));
+  axes(g, w, h, M, sx, sy, xt, yt, "fraction of optimal vector reached", "part pointing elsewhere");
+  g.strokeStyle = tok("--target"); g.lineWidth = 1.5; g.beginPath(); g.arc(sx(1), sy(0), 7, 0, 7); g.stroke();
+  for (const i of order) { g.fillStyle = col(D.node.deg[i], 0.8); g.beginPath(); g.arc(sx(D.node.par[s][i]), sy(D.node.perp[s][i]), 2.6, 0, 7); g.fill(); }
+}
+
+function drawCurve(s) {
+  const { g, w, h } = setup("curve"), M = { l: 50, r: 8, t: 8, b: 34 };
+  const lx0 = 0, lx1 = Math.log10(Math.max(...D.bins.deg) * 1.2);
+  const sx = d => M.l + (Math.log10(d) - lx0) / (lx1 - lx0) * (w - M.l - M.r), sy = v => h - M.b - v / ext.nmax * (h - M.t - M.b);
+  const xt = [1, 10, 100, 1000].filter(d => Math.log10(d) <= lx1).map(v => ({ v, l: String(v) }));
+  const yt = [0, 1, 2, 3, 4].filter(v => v <= ext.nmax).map(v => ({ v, l: String(v) }));
+  axes(g, w, h, M, sx, sy, xt, yt, "degree", "balanced norm");
+  const line = (ys, color, width, dash) => {
+    g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.beginPath();
+    ys.forEach((v, k) => { const x = sx(D.bins.deg[k]), y = sy(v); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+  };
+  line(D.bins.norm[S], tok("--muted"), 1, [2, 3]);
+  line(D.bins.opt, tok("--target"), 1.6, [6, 4]);
+  line(D.bins.norm[s], tok("--accent"), 2.2, []);
+  D.bins.norm[s].forEach((v, k) => { g.fillStyle = col(D.bins.deg[k]); g.beginPath(); g.arc(sx(D.bins.deg[k]), sy(v), 3.2, 0, 7); g.fill(); });
+}
+
+function readout(s) {
+  const p = D.progress[s];
+  document.getElementById("ep").textContent = (p * 5).toFixed(2);
+  document.getElementById("lr").textContent = (0.025 - (0.025 - 0.0001) * p).toFixed(4);
+  const clock = d => { let best = 0, bd = Infinity; D.node.deg.forEach((x, i) => { const e = Math.abs(Math.log(x / d)); if (e < bd) { bd = e; best = i; } }); return D.node.per_epoch[best] * D.sum_alpha[s]; };
+  document.getElementById("t1").textContent = clock(1).toFixed(1);
+  document.getElementById("t100").textContent = clock(100).toFixed(0);
+}
+
+function draw() { const s = +slider.value; drawMap(s); drawFrame(s); drawCurve(s); readout(s); }
+
+const tip = document.getElementById("tip");
+document.getElementById("frame").addEventListener("pointermove", e => {
+  if (!frameScale) return;
+  const r = e.target.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, s = +slider.value;
+  let best = -1, bd = 64;
+  for (let i = 0; i < N; i++) { const dx = frameScale.sx(D.node.par[s][i]) - x, dy = frameScale.sy(D.node.perp[s][i]) - y, d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = i; } }
+  if (best < 0) { tip.hidden = true; return; }
+  tip.hidden = false;
+  tip.textContent = `degree ${D.node.deg[best]} · reached ${(D.node.par[s][best] * 100).toFixed(0)}% · clock ${(D.node.per_epoch[best] * D.sum_alpha[s]).toFixed(1)}`;
+  const fr = e.target.parentElement.getBoundingClientRect();
+  tip.style.left = Math.min(e.clientX - fr.left + 10, fr.width - 220) + "px"; tip.style.top = (e.clientY - fr.top + 12) + "px";
+});
+document.getElementById("frame").addEventListener("pointerleave", () => { tip.hidden = true; });
+
+let timer = null;
+const btn = document.getElementById("play");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+btn.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; btn.textContent = "Play"; return; }
+  if (+slider.value >= S) slider.value = 0;
+  btn.textContent = "Pause";
+  timer = setInterval(() => {
+    if (+slider.value >= S) { clearInterval(timer); timer = null; btn.textContent = "Play"; return; }
+    slider.value = +slider.value + 1; draw();
+  }, reduce ? 900 : 450);
+});
+slider.addEventListener("input", draw);
+addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+ext = extent();
+slider.value = 3;
+document.fonts.ready.then(draw);
+draw();
+</script>

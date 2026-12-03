@@ -1,0 +1,274 @@
+CELL 0 exec 2 DUPLICATE 15 cell0
+CELL 1 exec 3 
+N=10000
+params = {
+    "N": N,
+    "k": 50,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+    }
+
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+
+num_cores = 10
+
+runs = np.arange(1, 11)
+
+test_run=False
+
+device_names = [f"cuda:{i}" for i in [0,1]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_winlen_change_{params['N']}_{params['k']}_{params['tau']}"
+if test_run:
+    path_name += "_test_run"
+
+
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+#path_name = create_unique_folder(path_name)
+path_name = "/nobackup/gogandhi/alt_means_sans_k/data/experiment_winlen_change_10000_50_3.0"
+CELL 2 exec 7 
+# First let's create networks and embeddings first, and then run clustering:
+#runs = np.arange(1, 11)
+device_names = [f"cuda:{i}" for i in [0,1]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+mu_values = [0.05]
+#window_lengths = [10,20,50,100,250]
+window_lengths = [250]
+
+#runs = np.arange(1,11)
+runs = [4,5,6,7,8]
+for window_length in window_lengths:
+    
+    start_dim_time = time.perf_counter()
+    temp_emb_params = deepcopy(emb_params)
+    temp_emb_params['window_length']= window_length
+    if not os.path.exists(f"{path_name}/Winlen_{temp_emb_params['window_length']}/"):
+        os.mkdir(f"{path_name}/Winlen_{temp_emb_params['window_length']}/")
+        
+    for run_no in runs:
+        start_time = time.perf_counter()
+        
+
+        if not os.path.exists(f"{path_name}/Winlen_{temp_emb_params['window_length']}/Run_{run_no}/"):
+            os.mkdir(f"{path_name}/Winlen_{temp_emb_params['window_length']}/Run_{run_no}/")
+        
+        for mu in mu_values:
+            
+            temp_params = deepcopy(params)
+            
+            temp_params['mu']= mu
+            
+            net, comm, emb = create_and_save_network_and_embedding(temp_params,temp_emb_params, f"{path_name}/Winlen_{temp_emb_params['window_length']}/Run_{run_no}/")
+            print(window_length, run_no, mu)
+
+        print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+    print(f"Window_length {window_length} took:{time.perf_counter() - start_dim_time} ") 
+250 4 0.05
+Run took: 243.9442284591496, avg time per mu_val: 243.94423755072057
+250 5 0.05
+Run took: 255.72035213932395, avg time per mu_val: 255.72036059573293
+250 6 0.05
+Run took: 254.93826090171933, avg time per mu_val: 254.93826923333108
+250 7 0.05
+Run took: 255.67593703232706, avg time per mu_val: 255.6759432759136
+250 8 0.05
+Run took: 267.82594262622297, avg time per mu_val: 267.8259501196444
+Window_length 250 took:1278.1059611402452 
+
+CELL 3 exec None 
+# win len 
+# 250 0, 0.05 for all runs
+# Checlk files just in case
+CELL 4 exec 8 
+# Once all networks are gotten, get all scores. 
+# We are doing 5 x 10 x 20 nets for some 6
+# and get their similarity scores.
+
+def process_and_save_result(run_no, mu, window_length, path_name, score_keys, device_name, emb_params, params,csv_file_path):
+    start_time = time.perf_counter()
+
+#     if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+#         os.mkdir(f"{path_name}/Run_{run_no}/")
+
+    params['mu'] = mu
+    emb_params['window_length'] = window_length
+    
+    result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Winlen_{window_length}/Run_{run_no}/", device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, mu, window_length] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu,window_length, elapsed_time)
+    return run_no, mu, result_run_mu
+CELL 5 exec 13 
+#If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+score_keys = ['kmeans', 'proposed']
+runs = np.arange(1, 11)
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+window_lengths = [10,20,50,100,250]
+
+runs =[4,5,6,7,8,9,10]
+#window_lengths = [100, 250]
+
+csv_file_path = path_name + "/result_stream.csv"
+
+print("Hello, you can find results at:\n",path_name)
+
+with open(csv_file_path, 'w', newline='') as csv_file:
+    csv_writer = csv.writer(csv_file)
+    csv_writer.writerow(['run_no', 'mu','window_length'] + score_keys)
+    
+    
+
+for run_no in runs:
+    start_dim_time = time.perf_counter()
+
+    for window_length in window_lengths:
+
+        start_time = time.perf_counter()
+
+        for mu, device_name in zip(mu_values, cycle(device_names)):
+
+            run_no, mu, result_run_mu = process_and_save_result(run_no, mu,window_length, path_name, score_keys, device_name, deepcopy(emb_params), deepcopy(params), csv_file_path)
+
+        print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+    
+    print(f"Run took: {time.perf_counter() - start_dim_time}")
+[full stream in extraction]
+160515330732
+6 1.0 20 167.0480984840542
+Run took: 1137.712362760678, avg time per mu_val: 56.88561894856393
+6 0.05 50 18.400027561932802
+6 0.1 50 18.95270994491875
+6 0.15 50 18.74654796347022
+6 0.2 50 18.66693213582039
+6 0.25 50 18.81967411749065
+6 0.3 50 18.453195745125413
+6 0.35 50 18.76145407371223
+6 0.4 50 18.488950287923217
+6 0.45 50 19.18495448678732
+6 0.5 50 19.646701399236917
+6 0.55 50 18.753354033455253
+6 0.6 50 19.696485524997115
+6 0.65 50 19.571443393826485
+6 0.7 50 27.31095485202968
+
+[full stream in extraction]
+98511
+8 0.7 250 150.39902719855309
+8 0.75 250 135.4998093713075
+8 0.8 250 130.2463222388178
+8 0.85 250 193.01514095626771
+8 0.9 250 483.0277070812881
+8 0.95 250 446.917130086571
+8 1.0 250 446.5893998965621
+Run took: 2273.778356080875, avg time per mu_val: 113.68891826486215
+Run took: 7193.33163089864
+9 0.05 10 19.309725599363446
+9 0.1 10 19.594754241406918
+9 0.15 10 19.76837762631476
+9 0.2 10 19.313299080356956
+9 0.25 10 19.504016004502773
+9 0.3 10 19.787742467597127
+9 0.35 10 19.58313599973917
+
+[full stream in extraction]
+0039799511433
+10 0.4 250 19.277589611709118
+10 0.45 250 18.74537419527769
+10 0.5 250 19.41029161773622
+10 0.55 250 19.661635506898165
+10 0.6 250 23.70491829700768
+10 0.65 250 57.97314433567226
+10 0.7 250 102.74637255072594
+10 0.75 250 141.57256540842354
+10 0.8 250 177.2429794818163
+10 0.85 250 197.66535486653447
+10 0.9 250 141.50508614815772
+10 0.95 250 146.7859307732433
+10 1.0 250 178.2398027703166
+Run took: 1375.3186217080802, avg time per mu_val: 68.76593176880851
+Run took: 6199.660292699933
+
+CELL 6 exec None 
+
+CELL 7 exec None 
+import matplotlib.pyplot as plt
+#def plotting_mu_change(path_name, params):
+
+csv_file_path = path_name + "/result_stream.csv"
+
+result_df = pd.read_csv(csv_file_path)
+runs = result_df['run_no'].unique()
+df_grouped = result_df.groupby(['mu', 'window_length']).agg(['mean', 'std'])
+
+# Create subplots
+fig, axes = plt.subplots(1, 2, figsize=(15, 5))
+
+# Plot for the "proposed" column
+
+for i in range(len(axes)):
+    ax0 = axes[i]
+    for window_length in df_grouped.index.levels[1]:
+        index = [i for i,j in list(df_grouped.loc(axis=0)[:, window_length][score_keys[i]]['mean'].index)]
+        mean_values = df_grouped.loc(axis=0)[:, window_length][score_keys[i]]['mean']
+        std_values = df_grouped.loc(axis=0)[:, window_length][score_keys[i]]['std']
+
+        ax0.plot(index, mean_values, '-o', label=f'Window length={window_length}')
+        ax0.fill_between(index, mean_values - std_values, mean_values + std_values, alpha=0.2)
+
+    ax0.set_xlabel(r'Mixing Parameter: $\mu$')
+    ax0.set_ylabel(f"Element Centric Similarity")
+    ax0.legend(title="Window length", loc='upper right', bbox_to_anchor=(1.3, 0.8))
+    ax0.grid(True)
+    ax0.set_title(f"Method: {score_keys[i]}")
+    
+plt.suptitle(rf'Runs: {len(runs)} | Nodes: {params["N"]} | $\tau$: {params["tau"]} | $<k>$: {params["k"]}')
+
+# Adjust layout
+plt.tight_layout()
+
+# Save the figure
+plt.savefig(f"{path_name}/changing_window_length_plot.png", bbox_inches='tight')
+#plt.close()
+
+#    returnzv
+CELL 8 exec 30 
+
+<Figure size 1500x500 with 2 Axes>
+IMAGE saved
+CELL 9 exec None 

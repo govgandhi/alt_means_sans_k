@@ -1,0 +1,372 @@
+notebooks/20240227_text_embedding_sos/Getting Embedding Data of papers.ipynb
+
+=== CELL 0 [code] execution=1 ===
+import numpy as np
+import pandas as pd
+from scipy import sparse
+import sys
+import time
+
+
+=== CELL 1 [code] execution=2 ===
+st = time.perf_counter()
+
+emb_path = "/data/sg/authordynamics/data/scisci/embeddings/paper_embedding~c379080bfadbae77a7893eb56d052551_model~instemb.npz"
+emb = np.load(emb_path)["emb"] # Embedding data of papers
+
+end = time.perf_counter()
+end - st
+OUTPUT 0 error
+[0;31m---------------------------------------------------------------------------[0m[0;31mFileNotFoundError[0m                         Traceback (most recent call last)Cell [0;32mIn[2], line 4[0m
+[1;32m      1[0m st [38;5;241m=[39m time[38;5;241m.[39mperf_counter()
+[1;32m      3[0m emb_path [38;5;241m=[39m [38;5;124m"[39m[38;5;124m/data/sg/authordynamics/data/scisci/embeddings/paper_embedding~c379080bfadbae77a7893eb56d052551_model~instemb.npz[39m[38;5;124m"[39m
+[0;32m----> 4[0m emb [38;5;241m=[39m [43mnp[49m[38;5;241;43m.[39;49m[43mload[49m[43m([49m[43memb_path[49m[43m)[49m[[38;5;124m"[39m[38;5;124memb[39m[38;5;124m"[39m] [38;5;66;03m# Embedding data of papers[39;00m
+[1;32m      6[0m end [38;5;241m=[39m time[38;5;241m.[39mperf_counter()
+[1;32m      7[0m end [38;5;241m-[39m st
+File [0;32m/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/numpy/lib/npyio.py:405[0m, in [0;36mload[0;34m(file, mmap_mode, allow_pickle, fix_imports, encoding, max_header_size)[0m
+[1;32m    403[0m     own_fid [38;5;241m=[39m [38;5;28;01mFalse[39;00m
+[1;32m    404[0m [38;5;28;01melse[39;00m:
+[0;32m--> 405[0m     fid [38;5;241m=[39m stack[38;5;241m.[39menter_context([38;5;28;43mopen[39;49m[43m([49m[43mos_fspath[49m[43m([49m[43mfile[49m[43m)[49m[43m,[49m[43m [49m[38;5;124;43m"[39;49m[38;5;124;43mrb[39;49m[38;5;124;43m"[39;49m[43m)[49m)
+[1;32m    406[0m     own_fid [38;5;241m=[39m [38;5;28;01mTrue[39;00m
+[1;32m    408[0m [38;5;66;03m# Code to distinguish from NumPy binary files and pickles.[39;00m
+[0;31mFileNotFoundError[0m: [Errno 2] No such file or directory: '/data/sg/authordynamics/data/scisci/embeddings/paper_embedding~c379080bfadbae77a7893eb56d052551_model~instemb.npz'
+
+=== CELL 2 [code] execution=None ===
+st = time.perf_counter()
+
+file_path = "/data/sg/authordynamics/data/derived/preprocessed/scisci/paper_table.csv" # papers' metadata
+
+df = pd.read_csv(file_path)
+
+paper_id_column = df["paper_id"] # paper_id indicates index of embedding array
+
+end = time.perf_counter()
+end - st
+
+=== CELL 3 [code] execution=13 ===
+keyword2paper_file = "/data/sg/authordynamics/data/derived/preprocessed/scisci/keywords/keyword2paper_keyword~wos.npz"
+# Ground truth subject categories
+
+keyword2paper_net = sparse.csr_matrix(sparse.load_npz(keyword2paper_file))
+
+=== CELL 4 [code] execution=14 ===
+np.shape(emb)
+OUTPUT 0 execute_result
+text/plain: (95565418, 256)
+
+=== CELL 5 [code] execution=16 ===
+df.head()
+OUTPUT 0 execute_result
+text/html: <div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>PaperID</th>
+      <th>doi</th>
+      <th>title</th>
+      <th>year</th>
+      <th>date</th>
+      <th>journal_id</th>
+      <th>paper_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2789336</td>
+      <td>NaN</td>
+      <td>Inheritance and Polymorphism in Datalog: an ex...</td>
+      <td>2008</td>
+      <td>2008-01-01</td>
+      <td>8176</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>9552966</td>
+      <td>NaN</td>
+      <td>The effect of milk on plasmatic and tissue lev...</td>
+      <td>2005</td>
+      <td>2005-05-01</td>
+      <td>21619</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2769674369</td>
+      <td>NaN</td>
+      <td>The effect of milk on plasmatic and tissue lev...</td>
+      <td>2005</td>
+      <td>2005-01-01</td>
+      <td>27200</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>14355006</td>
+      <td>NaN</td>
+      <td>Realizing the Asian Century: A Strategic Frame...</td>
+      <td>2011</td>
+      <td>2011-01-01</td>
+      <td>15452</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>2953327271</td>
+      <td>NaN</td>
+      <td>The Adaptive Priority Queue with Elimination a...</td>
+      <td>2014</td>
+      <td>2014-08-05</td>
+      <td>5636</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+text/plain:       PaperID  doi                                              title  year  \
+0     2789336  NaN  Inheritance and Polymorphism in Datalog: an ex...  2008   
+1     9552966  NaN  The effect of milk on plasmatic and tissue lev...  2005   
+2  2769674369  NaN  The effect of milk on plasmatic and tissue lev...  2005   
+3    14355006  NaN  Realizing the Asian Century: A Strategic Frame...  2011   
+4  2953327271  NaN  The Adaptive Priority Queue with Elimination a...  2014   
+
+         date  journal_id  paper_id  
+0  2008-01-01        8176         0  
+1  2005-05-01       21619         1  
+2  2005-01-01       27200         2  
+3  2011-01-01       15452         3  
+4  2014-08-05        5636         4  
+
+=== CELL 6 [code] execution=23 ===
+su=0
+for i in range(keyword2paper_net.shape[0]):
+    x = np.sum(keyword2paper_net[i])
+    print(x)
+    su+=x
+OUTPUT 0 stream
+283561
+44493
+66553
+362364
+261907
+138701
+95740
+13990
+273672
+694803
+40933
+230550
+169866
+441581
+1834892
+61435
+317626
+143911
+366981
+1104104
+50913
+466886
+4610205
+1099920
+1174543
+177031
+261742
+69154
+367076
+347548
+117533
+318867
+118274
+146737
+136274
+577059
+253632
+2673692
+270683
+435178
+176800
+74351
+241351
+134617
+721722
+368794
+313535
+100259
+96132
+393997
+151466
+133881
+323187
+412645
+107549
+104687
+7183
+674388
+234283
+208621
+50413
+18376
+314
+298566
+1413398
+38333
+1204246
+215182
+26455
+8630
+139383
+2258299
+144178
+201177
+492509
+22015
+24943
+5504
+1410668
+39226
+217818
+9627
+690064
+113982
+352245
+267767
+473834
+42948
+1468447
+116159
+523862
+519930
+61647
+335739
+165569
+55835
+136649
+214105
+545606
+139070
+704638
+1874401
+214908
+700496
+340334
+83481
+355270
+82137
+628625
+4084
+511196
+141855
+40077
+26942
+168252
+179589
+18030
+108357
+89349
+175187
+215400
+84335
+624133
+35798
+316619
+178573
+34256
+19122
+5114
+423073
+445431
+147496
+241354
+220538
+
+
+=== CELL 7 [code] execution=27 ===
+su, keyword2paper_net.shape[1], # Only half of the papers have ground truth subject categories
+OUTPUT 0 execute_result
+text/plain: (49501226, 95565418)
+
+=== CELL 8 [code] execution=30 ===
+community_table = pd.DataFrame(keyword2paper_net.T)  # Assuming subject categories are indexed from 1 to 130
+
+# Find the index of the maximum value (subject category) for each paper
+community_table['community_id'] = community_table.idxmax(axis=1)
+
+
+
+=== CELL 9 [code] execution=31 ===
+community_table.head()
+OUTPUT 0 execute_result
+text/html: <div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>0</th>
+      <th>community_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>(0, 66)\t1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td></td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td></td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td></td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td></td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+text/plain:               0  community_id
+0    (0, 66)\t1             0
+1                           0
+2                           0
+3                           0
+4                           0
+
+=== CELL 10 [code] execution=None ===

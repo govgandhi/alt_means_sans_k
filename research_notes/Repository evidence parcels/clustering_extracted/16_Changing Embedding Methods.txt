@@ -1,0 +1,1270 @@
+notebooks/20231210_varying_embeddings/Changing Embedding Methods.ipynb
+
+=== CELL 0 [code] execution=2 ===
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import get_scores
+from scripts.nets_and_embeddings import *
+
+=== CELL 1 [code] execution=15 ===
+# First testing if different embedding methods give result
+
+
+params = {
+    "N": 1000,
+    "k": 50,
+    "maxk": 100,
+    "minc": 5,
+    "maxc": 100,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+score_keys = ['kmeans','dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+
+=== CELL 2 [code] execution=20 ===
+num_cores = 15
+runs = np.arange(1, 11)
+
+
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+test_run=False
+
+device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_{params['N']}_{params['k']}_{params['tau']}"
+if test_run:
+    path_name += "_test_run"
+    
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+path_name = create_unique_folder(path_name)
+
+# Just for this parameter set.
+path_name =  "/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_1000_50_3.0"
+
+
+csv_file_path = path_name + "/result_stream.csv"
+
+print("Hello, you can find results at:\n",path_name)
+
+with open(csv_file_path, 'w', newline='') as csv_file:
+    csv_writer = csv.writer(csv_file)
+    csv_writer.writerow(['run_no','emb', 'mu'] + score_keys)
+
+=== CELL 3 [code] execution=None ===
+emb_methods = ['node2vec', 'deepwalk', 'leigenmap', 'modspectralemb', 'nonbackspectralemb']
+runs = np.arange(1, 11)
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+
+# First let's create networks and embeddings first, and then run clustering:
+
+
+for run_no in runs:
+    
+    start_run_time = time.perf_counter()
+   
+    for emb_method in emb_methods:
+        temp_emb_params = deepcopy(emb_params)
+        temp_emb_params['method'] = emb_method
+    
+        start_time = time.perf_counter()
+        
+        if not os.path.exists(f"{path_name}/Run_{run_no}/"):
+            os.mkdir(f"{path_name}/Run_{run_no}/")
+        
+        for mu in mu_values:
+            
+            temp_params = deepcopy(params)
+            
+            temp_params['mu']= mu
+            
+            net, comm, emb = create_and_save_network_and_embedding(temp_params,temp_emb_params, f"{path_name}/Run_{run_no}/")
+            print(run_no, emb_method, mu)
+        
+        print(f"Emb Method {emb_method} took:{time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}") 
+        
+    print(f"Run took: {time.perf_counter() - start_run_time}")
+    
+
+=== CELL 4 [code] execution=27 ===
+path_name
+OUTPUT 0 execute_result
+text/plain: '/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_1000_50_3.0'
+
+=== CELL 5 [code] execution=56 ===
+def process_and_save_result(run_no, mu, emb_method, path_name, score_keys, device_name, emb_params, params, csv_file_path):
+    start_time = time.perf_counter()
+
+
+    result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, emb_method, mu] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu, emb_method, elapsed_time)
+    return run_no, mu, result_run_mu
+
+device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+emb_methods = ['node2vec', 'deepwalk', 'leigenmap', 'modspectralemb', 'nonbackspectralemb']
+runs = np.arange(2, 11)
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+op_time = time.perf_counter()
+for run_no in runs:
+    
+    start_run_time = time.perf_counter()
+   
+    for emb_method in emb_methods:
+        
+        temp_emb_params = deepcopy(emb_params)
+        temp_emb_params['method'] = emb_method
+    
+        start_time = time.perf_counter()
+        
+        if not os.path.exists(f"{path_name}/Run_{run_no}/"):
+            os.mkdir(f"{path_name}/Run_{run_no}/")
+        
+        for mu, device_name in zip(mu_values,cycle(device_names)):
+            
+            temp_params = deepcopy(params)
+            
+            temp_params['mu']= mu
+            run_no, mu, result_run_mu = process_and_save_result(run_no, mu, emb_method, path_name, score_keys, device_name, temp_emb_params, temp_params, csv_file_path)
+        
+        print(f"Emb Method {emb_method} took:{time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}") 
+        
+    print(f"Run took: {time.perf_counter() - start_run_time}")
+    
+print("Everything took: ", (time.perf_counter() - op_time)/3600)
+OUTPUT 0 stream
+2 0.0 node2vec 4.229314178228378
+2 0.05 node2vec 4.528935115784407
+2 0.1 node2vec 4.657626748085022
+2 0.15 node2vec 6.178723042830825
+2 0.2 node2vec 7.782901383936405
+2 0.25 node2vec 5.308530382812023
+2 0.3 node2vec 5.477804414927959
+2 0.35 node2vec 5.932547366246581
+2 0.4 node2vec 6.3533720802515745
+2 0.45 node2vec 6.343867041170597
+2 0.5 node2vec 24.555959021672606
+2 0.55 node2vec 6.945269325748086
+2 0.6 node2vec 7.785874513909221
+2 0.65 node2vec 10.059770485386252
+2 0.7 node2vec 9.46304777637124
+2 0.75 node2vec 9.254694217815995
+2 0.8 node2vec 10.922136262059212
+2 0.85 node2vec 12.028272837400436
+2 0.9 node2vec 11.809780279174447
+2 0.95 node2vec 12.429207617416978
+2 1.0 node2vec 12.350750794634223
+Emb Method node2vec took:184.40123376995325, avg time per mu_val: 8.781011316570497
+2 0.0 deepwalk 4.5212700590491295
+2 0.05 deepwalk 4.6478546392172575
+2 0.1 deepwalk 5.216182364150882
+2 0.15 deepwalk 5.131478605791926
+2 0.2 deepwalk 5.7681386154145
+2 0.25 deepwalk 5.94403656385839
+2 0.3 deepwalk 5.408192187547684
+2 0.35 deepwalk 6.028217105194926
+2 0.4 deepwalk 5.941252933815122
+2 0.45 deepwalk 6.391926916316152
+2 0.5 deepwalk 7.688180491328239
+2 0.55 deepwalk 7.037610333412886
+2 0.6 deepwalk 9.57820700854063
+2 0.65 deepwalk 9.581072667613626
+2 0.7 deepwalk 10.552324037998915
+2 0.75 deepwalk 13.717308336868882
+2 0.8 deepwalk 12.459293514490128
+2 0.85 deepwalk 11.14923732727766
+2 0.9 deepwalk 11.044551592320204
+2 0.95 deepwalk 12.302170224487782
+2 1.0 deepwalk 11.092561937868595
+Emb Method deepwalk took:171.20364204607904, avg time per mu_val: 8.15255453260172
+2 0.0 leigenmap 4.966590836644173
+2 0.05 leigenmap 4.776715252548456
+2 0.1 leigenmap 4.839451689273119
+2 0.15 leigenmap 5.211524793878198
+2 0.2 leigenmap 5.158755516633391
+2 0.25 leigenmap 5.582933686673641
+2 0.3 leigenmap 6.318373952060938
+2 0.35 leigenmap 6.304577816277742
+2 0.4 leigenmap 6.025155108422041
+2 0.45 leigenmap 6.403536384925246
+2 0.5 leigenmap 6.632689168676734
+2 0.55 leigenmap 7.510297866538167
+2 0.6 leigenmap 8.832902697846293
+2 0.65 leigenmap 8.336613796651363
+2 0.7 leigenmap 9.017079262062907
+2 0.75 leigenmap 9.366725463420153
+2 0.8 leigenmap 12.152213264256716
+2 0.85 leigenmap 11.354741506278515
+2 0.9 leigenmap 11.380226904526353
+2 0.95 leigenmap 11.394246881827712
+2 1.0 leigenmap 11.517606345936656
+Emb Method leigenmap took:163.08567670732737, avg time per mu_val: 7.765984757936427
+2 0.0 modspectralemb 5.41585973277688
+2 0.05 modspectralemb 4.997559854760766
+2 0.1 modspectralemb 5.253600271418691
+2 0.15 modspectralemb 5.4940844886004925
+2 0.2 modspectralemb 6.710603810846806
+2 0.25 modspectralemb 6.715428091585636
+2 0.3 modspectralemb 5.373805399984121
+2 0.35 modspectralemb 5.7867974899709225
+2 0.4 modspectralemb 8.708005590364337
+2 0.45 modspectralemb 6.214119991287589
+2 0.5 modspectralemb 10.316987726837397
+2 0.55 modspectralemb 7.637185540050268
+2 0.6 modspectralemb 7.7105962205678225
+2 0.65 modspectralemb 14.820443103089929
+2 0.7 modspectralemb 9.155007502064109
+2 0.75 modspectralemb 9.222705010324717
+2 0.8 modspectralemb 13.007764337584376
+2 0.85 modspectralemb 13.131422514095902
+2 0.9 modspectralemb 11.605351911857724
+2 0.95 modspectralemb 12.599576223641634
+2 1.0 modspectralemb 13.653726192191243
+Emb Method modspectralemb took:183.5333822928369, avg time per mu_val: 8.739685042983009
+2 0.0 nonbackspectralemb 4.047584569081664
+2 0.05 nonbackspectralemb 4.422422436997294
+2 0.1 nonbackspectralemb 4.509323427453637
+2 0.15 nonbackspectralemb 6.162193536758423
+2 0.2 nonbackspectralemb 5.868088500574231
+2 0.25 nonbackspectralemb 7.040286520496011
+2 0.3 nonbackspectralemb 5.228722259402275
+2 0.35 nonbackspectralemb 5.600280815735459
+2 0.4 nonbackspectralemb 5.757533835247159
+2 0.45 nonbackspectralemb 6.104909660294652
+2 0.5 nonbackspectralemb 8.143103858456016
+2 0.55 nonbackspectralemb 9.287177667021751
+2 0.6 nonbackspectralemb 7.726755170151591
+2 0.65 nonbackspectralemb 17.32074429281056
+2 0.7 nonbackspectralemb 8.195705043151975
+2 0.75 nonbackspectralemb 11.46685503795743
+2 0.8 nonbackspectralemb 12.522588923573494
+2 0.85 nonbackspectralemb 13.721171395853162
+2 0.9 nonbackspectralemb 12.231169197708368
+2 0.95 nonbackspectralemb 13.225879667326808
+2 1.0 nonbackspectralemb 12.6358134560287
+Emb Method nonbackspectralemb took:181.22115002386272, avg time per mu_val: 8.629578930991036
+Run took: 883.4452483952045
+3 0.0 node2vec 4.704598043113947
+3 0.05 node2vec 4.821937270462513
+3 0.1 node2vec 4.6520678121596575
+3 0.15 node2vec 5.104143973439932
+3 0.2 node2vec 5.365796729922295
+3 0.25 node2vec 5.733416806906462
+3 0.3 node2vec 5.4999609757214785
+3 0.35 node2vec 6.07871332578361
+3 0.4 node2vec 5.756422629579902
+3 0.45 node2vec 5.8807731587439775
+3 0.5 node2vec 6.372300893068314
+3 0.55 node2vec 6.944042772054672
+3 0.6 node2vec 7.2871991246938705
+3 0.65 node2vec 8.090504515916109
+3 0.7 node2vec 8.590300602838397
+3 0.75 node2vec 10.19090580008924
+3 0.8 node2vec 10.431466499343514
+3 0.85 node2vec 11.656521867960691
+3 0.9 node2vec 11.303497284650803
+3 0.95 node2vec 11.180674532428384
+3 1.0 node2vec 10.672488808631897
+Emb Method node2vec took:156.3207738492638, avg time per mu_val: 7.443846536800265
+3 0.0 deepwalk 4.7592900190502405
+3 0.05 deepwalk 4.82699766010046
+3 0.1 deepwalk 5.1730044931173325
+3 0.15 deepwalk 5.207141313701868
+3 0.2 deepwalk 5.837287155911326
+3 0.25 deepwalk 5.627733524888754
+3 0.3 deepwalk 5.493824383243918
+3 0.35 deepwalk 6.400368684902787
+3 0.4 deepwalk 5.848068129271269
+3 0.45 deepwalk 6.609018938615918
+3 0.5 deepwalk 7.466957299038768
+3 0.55 deepwalk 7.553082536906004
+3 0.6 deepwalk 9.73932558298111
+3 0.65 deepwalk 9.63229058496654
+3 0.7 deepwalk 9.514258284121752
+3 0.75 deepwalk 11.812019973993301
+3 0.8 deepwalk 11.623868815600872
+3 0.85 deepwalk 12.569943871349096
+3 0.9 deepwalk 11.394111381843686
+3 0.95 deepwalk 13.028015721589327
+3 1.0 deepwalk 12.60225823521614
+Emb Method deepwalk took:172.7215173896402, avg time per mu_val: 8.224834314769222
+3 0.0 leigenmap 4.198910152539611
+3 0.05 leigenmap 4.341888777911663
+3 0.1 leigenmap 4.575350154191256
+3 0.15 leigenmap 5.245904114097357
+3 0.2 leigenmap 5.7244223933666945
+3 0.25 leigenmap 5.328457558527589
+3 0.3 leigenmap 5.647903926670551
+3 0.35 leigenmap 5.939247647300363
+3 0.4 leigenmap 5.902449583634734
+3 0.45 leigenmap 6.53349438123405
+3 0.5 leigenmap 8.284865885972977
+3 0.55 leigenmap 7.4241058230400085
+3 0.6 leigenmap 7.879619404673576
+3 0.65 leigenmap 8.854368386790156
+3 0.7 leigenmap 8.712871117517352
+3 0.75 leigenmap 11.007563542574644
+3 0.8 leigenmap 11.379276759922504
+3 0.85 leigenmap 12.094933595508337
+3 0.9 leigenmap 11.584916409105062
+3 0.95 leigenmap 12.161685172468424
+3 1.0 leigenmap 11.915552739053965
+Emb Method leigenmap took:164.7409722879529, avg time per mu_val: 7.844808528554582
+3 0.0 modspectralemb 5.195123828947544
+3 0.05 modspectralemb 5.1014508455991745
+3 0.1 modspectralemb 5.832172194495797
+3 0.15 modspectralemb 5.29147208109498
+3 0.2 modspectralemb 5.3616196643561125
+3 0.25 modspectralemb 5.344787646085024
+3 0.3 modspectralemb 5.39582228846848
+3 0.35 modspectralemb 6.4477426167577505
+3 0.4 modspectralemb 5.793085258454084
+3 0.45 modspectralemb 6.0581366792321205
+3 0.5 modspectralemb 6.280515316873789
+3 0.55 modspectralemb 7.063565609976649
+3 0.6 modspectralemb 7.463865032419562
+3 0.65 modspectralemb 9.05808874219656
+3 0.7 modspectralemb 8.684771941974759
+3 0.75 modspectralemb 24.802511293441057
+3 0.8 modspectralemb 10.2563861515373
+3 0.85 modspectralemb 11.769141776487231
+3 0.9 modspectralemb 11.294270545244217
+3 0.95 modspectralemb 14.87909291870892
+3 1.0 modspectralemb 13.38223715312779
+Emb Method modspectralemb took:180.75880444794893, avg time per mu_val: 8.607562286867982
+3 0.0 nonbackspectralemb 4.050265314057469
+3 0.05 nonbackspectralemb 4.493744719773531
+3 0.1 nonbackspectralemb 5.201499497517943
+3 0.15 nonbackspectralemb 5.102918546646833
+3 0.2 nonbackspectralemb 6.269760444760323
+3 0.25 nonbackspectralemb 5.322975212708116
+3 0.3 nonbackspectralemb 5.75639203004539
+3 0.35 nonbackspectralemb 10.572659699246287
+3 0.4 nonbackspectralemb 6.1081027910113335
+3 0.45 nonbackspectralemb 5.925561426207423
+3 0.5 nonbackspectralemb 7.00244559161365
+3 0.55 nonbackspectralemb 6.71200711093843
+
+OUTPUT 1 stream
+3 0.6 nonbackspectralemb 7.197338204830885
+3 0.65 nonbackspectralemb 8.070938309654593
+3 0.7 nonbackspectralemb 8.35311940126121
+3 0.75 nonbackspectralemb 10.917008919641376
+3 0.8 nonbackspectralemb 14.538394642993808
+3 0.85 nonbackspectralemb 13.444910205900669
+3 0.9 nonbackspectralemb 16.492734303697944
+3 0.95 nonbackspectralemb 13.167750902473927
+3 1.0 nonbackspectralemb 12.014562852680683
+Emb Method nonbackspectralemb took:176.71746689267457, avg time per mu_val: 8.41511762700975
+Run took: 851.2597047910094
+4 0.0 node2vec 4.078237695619464
+4 0.05 node2vec 4.522034892812371
+4 0.1 node2vec 4.801649713888764
+4 0.15 node2vec 4.81348635815084
+4 0.2 node2vec 5.044154582545161
+4 0.25 node2vec 5.131459478288889
+4 0.3 node2vec 5.640213185921311
+4 0.35 node2vec 5.6822694055736065
+4 0.4 node2vec 6.10489733889699
+4 0.45 node2vec 6.81513424217701
+4 0.5 node2vec 6.596826147288084
+4 0.55 node2vec 6.891079636290669
+4 0.6 node2vec 7.150957591831684
+4 0.65 node2vec 8.012352561578155
+4 0.7 node2vec 10.373912122100592
+4 0.75 node2vec 10.24622024409473
+4 0.8 node2vec 11.280657965689898
+4 0.85 node2vec 12.049197969958186
+4 0.9 node2vec 11.330577306449413
+4 0.95 node2vec 11.637003351002932
+4 1.0 node2vec 12.038370857015252
+Emb Method node2vec took:160.24379709921777, avg time per mu_val: 7.6306571458422
+4 0.0 deepwalk 5.260476939380169
+4 0.05 deepwalk 4.614159353077412
+4 0.1 deepwalk 5.162640104070306
+4 0.15 deepwalk 5.032549699768424
+4 0.2 deepwalk 5.767393140122294
+4 0.25 deepwalk 5.266610763967037
+4 0.3 deepwalk 5.548557937145233
+4 0.35 deepwalk 5.821793656796217
+4 0.4 deepwalk 6.1361007038503885
+4 0.45 deepwalk 7.09154861420393
+4 0.5 deepwalk 11.12732570618391
+4 0.55 deepwalk 37.62761051021516
+4 0.6 deepwalk 8.16541674733162
+4 0.65 deepwalk 9.274082943797112
+4 0.7 deepwalk 9.349536316469312
+4 0.75 deepwalk 11.219261825084686
+4 0.8 deepwalk 11.256053421646357
+4 0.85 deepwalk 11.213615763932467
+4 0.9 deepwalk 11.922228798270226
+4 0.95 deepwalk 14.508391933515668
+4 1.0 deepwalk 12.45491954497993
+Emb Method deepwalk took:203.82293327711523, avg time per mu_val: 9.70585412399045
+4 0.0 leigenmap 4.432254305109382
+4 0.05 leigenmap 4.586780143901706
+4 0.1 leigenmap 4.862279122695327
+4 0.15 leigenmap 5.086525794118643
+4 0.2 leigenmap 11.982962338253856
+4 0.25 leigenmap 6.654656998813152
+4 0.3 leigenmap 6.156987996771932
+4 0.35 leigenmap 6.5857220478355885
+4 0.4 leigenmap 6.223046887665987
+4 0.45 leigenmap 7.400957614183426
+4 0.5 leigenmap 6.9772855415940285
+4 0.55 leigenmap 7.2168133817613125
+4 0.6 leigenmap 7.71147470548749
+4 0.65 leigenmap 8.467503687366843
+4 0.7 leigenmap 8.635313954204321
+4 0.75 leigenmap 11.189571989700198
+4 0.8 leigenmap 15.261791568249464
+4 0.85 leigenmap 11.145622605457902
+4 0.9 leigenmap 13.013687584549189
+4 0.95 leigenmap 11.171751353889704
+4 1.0 leigenmap 11.22043371386826
+Emb Method leigenmap took:175.9862614683807, avg time per mu_val: 8.380298314261294
+4 0.0 modspectralemb 4.8704585544765
+4 0.05 modspectralemb 4.786288606002927
+4 0.1 modspectralemb 5.274065915495157
+4 0.15 modspectralemb 5.853233112022281
+4 0.2 modspectralemb 5.903151514008641
+4 0.25 modspectralemb 5.65361044742167
+4 0.3 modspectralemb 5.63491440191865
+4 0.35 modspectralemb 5.857527833431959
+4 0.4 modspectralemb 6.152109861373901
+4 0.45 modspectralemb 6.661365248262882
+4 0.5 modspectralemb 8.442379705607891
+4 0.55 modspectralemb 6.9678775947541
+4 0.6 modspectralemb 7.802513211965561
+4 0.65 modspectralemb 8.382972767576575
+4 0.7 modspectralemb 9.144899325445294
+4 0.75 modspectralemb 9.83539279922843
+4 0.8 modspectralemb 10.37269814684987
+4 0.85 modspectralemb 12.103786109015346
+4 0.9 modspectralemb 13.461030185222626
+4 0.95 modspectralemb 11.605777449905872
+4 1.0 modspectralemb 13.435255808755755
+Emb Method modspectralemb took:168.20433933474123, avg time per mu_val: 8.009730882233097
+4 0.0 nonbackspectralemb 3.9849944561719894
+4 0.05 nonbackspectralemb 5.064209703356028
+4 0.1 nonbackspectralemb 4.7199758142232895
+4 0.15 nonbackspectralemb 4.8720763605087996
+4 0.2 nonbackspectralemb 5.205540644004941
+4 0.25 nonbackspectralemb 5.341496657580137
+4 0.3 nonbackspectralemb 5.520783690735698
+4 0.35 nonbackspectralemb 9.7119973693043
+4 0.4 nonbackspectralemb 6.179950131103396
+4 0.45 nonbackspectralemb 6.0262108370661736
+4 0.5 nonbackspectralemb 6.916581843048334
+4 0.55 nonbackspectralemb 6.650787713006139
+4 0.6 nonbackspectralemb 7.202010523527861
+4 0.65 nonbackspectralemb 7.504341678693891
+4 0.7 nonbackspectralemb 8.141888499259949
+4 0.75 nonbackspectralemb 11.109939936548471
+4 0.8 nonbackspectralemb 10.991461761295795
+4 0.85 nonbackspectralemb 11.562165271490812
+4 0.9 nonbackspectralemb 13.896642277017236
+4 0.95 nonbackspectralemb 12.988266345113516
+4 1.0 nonbackspectralemb 12.307210205122828
+Emb Method nonbackspectralemb took:165.90184409543872, avg time per mu_val: 7.9000879771830075
+Run took: 874.1593504864722
+5 0.0 node2vec 4.063200248405337
+5 0.05 node2vec 4.503685537725687
+5 0.1 node2vec 4.649386158213019
+5 0.15 node2vec 4.963744340464473
+5 0.2 node2vec 5.175691982731223
+5 0.25 node2vec 5.337825419381261
+5 0.3 node2vec 5.517523927614093
+5 0.35 node2vec 6.071835217997432
+5 0.4 node2vec 5.768701625987887
+5 0.45 node2vec 5.985254745930433
+5 0.5 node2vec 6.077976869419217
+5 0.55 node2vec 7.258323151618242
+5 0.6 node2vec 7.2257822919636965
+5 0.65 node2vec 8.611270796507597
+5 0.7 node2vec 8.902970874682069
+5 0.75 node2vec 10.720224818214774
+5 0.8 node2vec 9.96779890358448
+5 0.85 node2vec 10.501288793981075
+5 0.9 node2vec 12.1156019680202
+5 0.95 node2vec 12.43514415062964
+5 1.0 node2vec 11.432218383997679
+Emb Method node2vec took:157.28814309835434, avg time per mu_val: 7.489911944738457
+5 0.0 deepwalk 5.00414208509028
+5 0.05 deepwalk 4.852159632369876
+5 0.1 deepwalk 4.958054136484861
+5 0.15 deepwalk 5.123952459543943
+5 0.2 deepwalk 6.7353569604456425
+5 0.25 deepwalk 5.62635500356555
+5 0.3 deepwalk 5.866700787097216
+5 0.35 deepwalk 6.050670921802521
+5 0.4 deepwalk 7.691670937463641
+5 0.45 deepwalk 6.519112905487418
+5 0.5 deepwalk 6.176915530115366
+5 0.55 deepwalk 8.753038851544261
+5 0.6 deepwalk 8.621753118932247
+5 0.65 deepwalk 27.166636114940047
+5 0.7 deepwalk 10.975124279037118
+5 0.75 deepwalk 11.39848061837256
+5 0.8 deepwalk 11.538737388327718
+5 0.85 deepwalk 12.14012024924159
+5 0.9 deepwalk 12.218398218974471
+5 0.95 deepwalk 11.721870994195342
+5 1.0 deepwalk 12.152666239067912
+Emb Method deepwalk took:191.29478531517088, avg time per mu_val: 9.109275648459082
+5 0.0 leigenmap 4.449724333360791
+5 0.05 leigenmap 4.572307799011469
+5 0.1 leigenmap 4.6835398226976395
+5 0.15 leigenmap 4.818826837465167
+5 0.2 leigenmap 4.942655131220818
+5 0.25 leigenmap 5.513346532359719
+5 0.3 leigenmap 5.630383720621467
+5 0.35 leigenmap 6.326528729870915
+5 0.4 leigenmap 6.009644148871303
+5 0.45 leigenmap 6.126218732446432
+5 0.5 leigenmap 5.8871132135391235
+5 0.55 leigenmap 7.575377214699984
+5 0.6 leigenmap 8.078853599727154
+5 0.65 leigenmap 8.693491943180561
+5 0.7 leigenmap 9.560159400105476
+5 0.75 leigenmap 11.030707772821188
+5 0.8 leigenmap 12.076476475223899
+5 0.85 leigenmap 10.904153851792216
+5 0.9 leigenmap 11.357321301475167
+5 0.95 leigenmap 11.111121516674757
+5 1.0 leigenmap 11.124616982415318
+Emb Method leigenmap took:160.4750504400581, avg time per mu_val: 7.641669221311098
+5 0.0 modspectralemb 5.22818579338491
+5 0.05 modspectralemb 5.139935776591301
+5 0.1 modspectralemb 5.1881704442203045
+5 0.15 modspectralemb 5.906109765172005
+5 0.2 modspectralemb 5.653796646744013
+5 0.25 modspectralemb 5.248050572350621
+5 0.3 modspectralemb 5.459086561575532
+5 0.35 modspectralemb 5.834787795320153
+5 0.4 modspectralemb 6.355446171015501
+5 0.45 modspectralemb 6.739532424136996
+5 0.5 modspectralemb 6.113724756985903
+5 0.55 modspectralemb 7.02184166572988
+5 0.6 modspectralemb 7.957825034856796
+5 0.65 modspectralemb 9.206841826438904
+5 0.7 modspectralemb 10.604615712538362
+5 0.75 modspectralemb 11.009741542860866
+5 0.8 modspectralemb 13.252090187743306
+5 0.85 modspectralemb 11.897749777883291
+5 0.9 modspectralemb 11.577448427677155
+5 0.95 modspectralemb 13.606239015236497
+5 1.0 modspectralemb 12.900640962645411
+Emb Method modspectralemb took:171.90472617931664, avg time per mu_val: 8.185939687171153
+
+OUTPUT 2 stream
+5 0.0 nonbackspectralemb 3.989389594644308
+5 0.05 nonbackspectralemb 4.785603543743491
+5 0.1 nonbackspectralemb 4.546405175700784
+5 0.15 nonbackspectralemb 4.98739611171186
+5 0.2 nonbackspectralemb 5.432769820094109
+5 0.25 nonbackspectralemb 5.176010064780712
+5 0.3 nonbackspectralemb 5.8544619884341955
+5 0.35 nonbackspectralemb 6.047182995826006
+5 0.4 nonbackspectralemb 5.677664799615741
+5 0.45 nonbackspectralemb 5.901714542880654
+5 0.5 nonbackspectralemb 5.964870970696211
+5 0.55 nonbackspectralemb 6.679902533069253
+5 0.6 nonbackspectralemb 7.604472313076258
+5 0.65 nonbackspectralemb 8.485088054090738
+5 0.7 nonbackspectralemb 8.841040762141347
+5 0.75 nonbackspectralemb 12.020530551671982
+5 0.8 nonbackspectralemb 12.448190482333302
+5 0.85 nonbackspectralemb 13.093751024454832
+5 0.9 nonbackspectralemb 11.913829132914543
+5 0.95 nonbackspectralemb 12.423510175198317
+5 1.0 nonbackspectralemb 12.162068374454975
+Emb Method nonbackspectralemb took:164.03922033682466, avg time per mu_val: 7.811391615530565
+Run took: 845.0021136198193
+6 0.0 node2vec 4.116510853171349
+6 0.05 node2vec 5.185497580096126
+6 0.1 node2vec 5.0706752743572
+6 0.15 node2vec 4.877373233437538
+6 0.2 node2vec 5.937347866594791
+6 0.25 node2vec 5.370655223727226
+6 0.3 node2vec 5.364324662834406
+6 0.35 node2vec 5.436921598389745
+6 0.4 node2vec 5.492061970755458
+6 0.45 node2vec 5.951650552451611
+6 0.5 node2vec 14.003792505711317
+6 0.55 node2vec 6.517210528254509
+6 0.6 node2vec 7.194010302424431
+6 0.65 node2vec 7.673084877431393
+6 0.7 node2vec 8.2783416043967
+6 0.75 node2vec 9.74235738068819
+6 0.8 node2vec 12.039645152166486
+6 0.85 node2vec 12.001031560823321
+6 0.9 node2vec 12.073079239577055
+6 0.95 node2vec 11.660050993785262
+6 1.0 node2vec 11.746220655739307
+Emb Method node2vec took:165.73421461507678, avg time per mu_val: 7.89210579366911
+6 0.0 deepwalk 5.099327072501183
+6 0.05 deepwalk 5.046063447371125
+6 0.1 deepwalk 4.90377133525908
+6 0.15 deepwalk 5.018558548763394
+6 0.2 deepwalk 5.302564112469554
+6 0.25 deepwalk 5.361302999779582
+6 0.3 deepwalk 7.6834356766194105
+6 0.35 deepwalk 5.832736840471625
+6 0.4 deepwalk 5.87788699939847
+6 0.45 deepwalk 6.131398981437087
+6 0.5 deepwalk 6.710093524307013
+6 0.55 deepwalk 12.326811688020825
+6 0.6 deepwalk 8.239646768197417
+6 0.65 deepwalk 35.39588940702379
+6 0.7 deepwalk 11.046146031469107
+6 0.75 deepwalk 10.99304549396038
+6 0.8 deepwalk 11.315357230603695
+6 0.85 deepwalk 14.086301663890481
+6 0.9 deepwalk 11.186994068324566
+6 0.95 deepwalk 12.259010003879666
+6 1.0 deepwalk 11.563855051994324
+Emb Method deepwalk took:201.38339019566774, avg time per mu_val: 9.589685416913458
+6 0.0 leigenmap 4.128911476582289
+6 0.05 leigenmap 5.2347291354089975
+6 0.1 leigenmap 5.2486969865858555
+6 0.15 leigenmap 5.733302276581526
+6 0.2 leigenmap 5.7066366877406836
+6 0.25 leigenmap 5.971700133755803
+6 0.3 leigenmap 5.81491488404572
+6 0.35 leigenmap 6.1962125692516565
+6 0.4 leigenmap 5.920907109975815
+6 0.45 leigenmap 6.420865057036281
+6 0.5 leigenmap 7.171386133879423
+6 0.55 leigenmap 7.090834159404039
+6 0.6 leigenmap 7.803781805559993
+6 0.65 leigenmap 7.867778394371271
+6 0.7 leigenmap 8.377447316423059
+6 0.75 leigenmap 10.319417275488377
+6 0.8 leigenmap 10.789930513128638
+6 0.85 leigenmap 11.376864423975348
+6 0.9 leigenmap 12.90944697149098
+6 0.95 leigenmap 11.358928764238954
+6 1.0 leigenmap 12.038908451795578
+Emb Method leigenmap took:163.48451144248247, avg time per mu_val: 7.784976896342068
+6 0.0 modspectralemb 4.667319916188717
+6 0.05 modspectralemb 5.2868312411010265
+6 0.1 modspectralemb 5.05838113091886
+6 0.15 modspectralemb 6.001023964956403
+6 0.2 modspectralemb 5.349311476573348
+6 0.25 modspectralemb 5.378531318157911
+6 0.3 modspectralemb 5.296900704503059
+6 0.35 modspectralemb 5.500591559335589
+6 0.4 modspectralemb 5.752359444275498
+6 0.45 modspectralemb 5.978324407711625
+6 0.5 modspectralemb 6.299000281840563
+6 0.55 modspectralemb 7.452385812997818
+6 0.6 modspectralemb 7.414307717233896
+6 0.65 modspectralemb 7.720985779538751
+6 0.7 modspectralemb 8.798323111608624
+6 0.75 modspectralemb 9.873739298433065
+6 0.8 modspectralemb 11.056787671521306
+6 0.85 modspectralemb 12.814956493675709
+6 0.9 modspectralemb 11.247173080220819
+6 0.95 modspectralemb 12.362269902601838
+6 1.0 modspectralemb 13.560954757034779
+Emb Method modspectralemb took:162.87318730540574, avg time per mu_val: 7.755866203457117
+6 0.0 nonbackspectralemb 4.081812547519803
+6 0.05 nonbackspectralemb 4.50076512619853
+6 0.1 nonbackspectralemb 4.644458282738924
+6 0.15 nonbackspectralemb 5.130283627659082
+6 0.2 nonbackspectralemb 5.622171243652701
+6 0.25 nonbackspectralemb 5.272893533110619
+6 0.3 nonbackspectralemb 5.733392829075456
+6 0.35 nonbackspectralemb 5.6431413274258375
+6 0.4 nonbackspectralemb 6.136500254273415
+6 0.45 nonbackspectralemb 6.030761996284127
+6 0.5 nonbackspectralemb 6.55735769495368
+6 0.55 nonbackspectralemb 6.54628817923367
+6 0.6 nonbackspectralemb 7.021496694535017
+6 0.65 nonbackspectralemb 7.392035335302353
+6 0.7 nonbackspectralemb 7.802455583587289
+6 0.75 nonbackspectralemb 10.083680475130677
+6 0.8 nonbackspectralemb 12.112116433680058
+6 0.85 nonbackspectralemb 15.722487166523933
+6 0.9 nonbackspectralemb 11.33724981918931
+6 0.95 nonbackspectralemb 12.702855996787548
+6 1.0 nonbackspectralemb 11.108595430850983
+Emb Method nonbackspectralemb took:161.18621368519962, avg time per mu_val: 7.6755343689804985
+Run took: 854.6617105063051
+7 0.0 node2vec 4.06855764053762
+7 0.05 node2vec 4.838863540440798
+7 0.1 node2vec 4.6091373059898615
+7 0.15 node2vec 4.945267830044031
+7 0.2 node2vec 5.075640048831701
+7 0.25 node2vec 5.101922469213605
+7 0.3 node2vec 5.846630644053221
+7 0.35 node2vec 5.513046409934759
+7 0.4 node2vec 6.214840192347765
+7 0.45 node2vec 5.965359231457114
+7 0.5 node2vec 6.343959575518966
+7 0.55 node2vec 7.647593269124627
+7 0.6 node2vec 7.137010436505079
+7 0.65 node2vec 9.046331144869328
+7 0.7 node2vec 9.947912747040391
+7 0.75 node2vec 9.831476939842105
+7 0.8 node2vec 10.26869492791593
+7 0.85 node2vec 12.992071138694882
+7 0.9 node2vec 11.49947170726955
+7 0.95 node2vec 11.418140586465597
+7 1.0 node2vec 12.216149346902966
+Emb Method node2vec took:160.53080907650292, avg time per mu_val: 7.644324575063019
+7 0.0 deepwalk 4.51798053458333
+7 0.05 deepwalk 4.55329592525959
+7 0.1 deepwalk 4.678240526467562
+7 0.15 deepwalk 5.197060959413648
+7 0.2 deepwalk 5.685540828853846
+7 0.25 deepwalk 5.489270772784948
+7 0.3 deepwalk 5.4137655682861805
+7 0.35 deepwalk 5.900991352275014
+7 0.4 deepwalk 6.136898882687092
+7 0.45 deepwalk 7.537390448153019
+7 0.5 deepwalk 7.495845139026642
+7 0.55 deepwalk 7.626454850658774
+7 0.6 deepwalk 8.167722459882498
+7 0.65 deepwalk 8.523418808355927
+7 0.7 deepwalk 10.511173037812114
+7 0.75 deepwalk 11.84238119237125
+7 0.8 deepwalk 10.928702367469668
+7 0.85 deepwalk 11.355190064758062
+7 0.9 deepwalk 11.42158068716526
+7 0.95 deepwalk 11.233154729008675
+7 1.0 deepwalk 12.336197411641479
+Emb Method deepwalk took:166.55468426831067, avg time per mu_val: 7.9311756163480736
+7 0.0 leigenmap 4.0268544387072325
+7 0.05 leigenmap 4.815577020868659
+7 0.1 leigenmap 4.800591977313161
+7 0.15 leigenmap 4.820220712572336
+7 0.2 leigenmap 5.127898529171944
+7 0.25 leigenmap 5.994360210373998
+7 0.3 leigenmap 5.360478539019823
+7 0.35 leigenmap 5.889374602586031
+7 0.4 leigenmap 6.067766550928354
+7 0.45 leigenmap 6.4347568564116955
+7 0.5 leigenmap 7.092793043702841
+7 0.55 leigenmap 7.352580223232508
+7 0.6 leigenmap 7.09953117929399
+7 0.65 leigenmap 7.778086977079511
+7 0.7 leigenmap 9.5704933013767
+7 0.75 leigenmap 9.94861814379692
+7 0.8 leigenmap 11.186079543083906
+7 0.85 leigenmap 11.93313218280673
+7 0.9 leigenmap 12.268559616059065
+7 0.95 leigenmap 11.760937377810478
+7 1.0 leigenmap 12.202212417498231
+Emb Method leigenmap took:161.53367279469967, avg time per mu_val: 7.692079988175204
+7 0.0 modspectralemb 4.578832605853677
+7 0.05 modspectralemb 5.080285836011171
+7 0.1 modspectralemb 5.613892810419202
+7 0.15 modspectralemb 5.6665176674723625
+7 0.2 modspectralemb 5.246997671201825
+7 0.25 modspectralemb 5.981360096484423
+7 0.3 modspectralemb 5.4549646358937025
+7 0.35 modspectralemb 5.573785409331322
+7 0.4 modspectralemb 5.677186718210578
+7 0.45 modspectralemb 6.362613581120968
+7 0.5 modspectralemb 6.404425006359816
+
+OUTPUT 3 stream
+7 0.55 modspectralemb 7.144753765314817
+7 0.6 modspectralemb 6.938356960192323
+7 0.65 modspectralemb 7.487686695531011
+7 0.7 modspectralemb 8.855433139950037
+7 0.75 modspectralemb 11.235602485015988
+7 0.8 modspectralemb 11.912282723933458
+7 0.85 modspectralemb 12.466736262664199
+7 0.9 modspectralemb 14.610611580312252
+7 0.95 modspectralemb 20.717129005119205
+7 1.0 modspectralemb 14.735238561406732
+Emb Method modspectralemb took:177.7474407684058, avg time per mu_val: 8.464163997521004
+7 0.0 nonbackspectralemb 4.091952921822667
+7 0.05 nonbackspectralemb 4.879647724330425
+7 0.1 nonbackspectralemb 4.472642112523317
+7 0.15 nonbackspectralemb 4.832032905891538
+7 0.2 nonbackspectralemb 5.054022068157792
+7 0.25 nonbackspectralemb 5.188898937776685
+7 0.3 nonbackspectralemb 5.400018226355314
+7 0.35 nonbackspectralemb 5.516199097037315
+7 0.4 nonbackspectralemb 5.719715209677815
+7 0.45 nonbackspectralemb 6.191534848883748
+7 0.5 nonbackspectralemb 6.2840816881507635
+7 0.55 nonbackspectralemb 6.514457065612078
+7 0.6 nonbackspectralemb 7.033221499994397
+7 0.65 nonbackspectralemb 7.271303575485945
+7 0.7 nonbackspectralemb 8.284943744540215
+7 0.75 nonbackspectralemb 11.778670504689217
+7 0.8 nonbackspectralemb 16.397141184657812
+7 0.85 nonbackspectralemb 11.825290327891707
+7 0.9 nonbackspectralemb 11.532106688246131
+7 0.95 nonbackspectralemb 13.025039054453373
+7 1.0 nonbackspectralemb 14.559206770732999
+Emb Method nonbackspectralemb took:165.8548014089465, avg time per mu_val: 7.897847837724147
+Run took: 832.2216151189059
+8 0.0 node2vec 4.7473997082561255
+8 0.05 node2vec 4.508681649342179
+8 0.1 node2vec 6.379567839205265
+8 0.15 node2vec 5.62284005433321
+8 0.2 node2vec 5.222580606117845
+8 0.25 node2vec 5.249633191153407
+8 0.3 node2vec 5.525883674621582
+8 0.35 node2vec 5.616557279601693
+8 0.4 node2vec 5.418990612030029
+8 0.45 node2vec 6.104412864893675
+8 0.5 node2vec 6.298272157087922
+8 0.55 node2vec 6.63989326916635
+8 0.6 node2vec 7.281476736068726
+8 0.65 node2vec 8.187954960390925
+8 0.7 node2vec 10.01595383696258
+8 0.75 node2vec 9.364028871059418
+8 0.8 node2vec 9.919248595833778
+8 0.85 node2vec 12.894881648942828
+8 0.9 node2vec 12.523930398747325
+8 0.95 node2vec 11.549291504547
+8 1.0 node2vec 12.088272051885724
+Emb Method node2vec took:161.16263060830534, avg time per mu_val: 7.674411146502409
+8 0.0 deepwalk 4.862811118364334
+8 0.05 deepwalk 5.369078457355499
+8 0.1 deepwalk 5.684276236221194
+8 0.15 deepwalk 5.7153919860720634
+8 0.2 deepwalk 5.285970525816083
+8 0.25 deepwalk 5.515380539000034
+8 0.3 deepwalk 5.622565500438213
+8 0.35 deepwalk 5.812190797179937
+8 0.4 deepwalk 5.438201794400811
+8 0.45 deepwalk 6.281659131869674
+8 0.5 deepwalk 7.175059646368027
+8 0.55 deepwalk 8.786316525191069
+8 0.6 deepwalk 8.06821091286838
+8 0.65 deepwalk 9.884562043473125
+8 0.7 deepwalk 10.06569611467421
+8 0.75 deepwalk 10.719314752146602
+8 0.8 deepwalk 11.374360701069236
+8 0.85 deepwalk 13.139282681047916
+8 0.9 deepwalk 12.133957669138908
+8 0.95 deepwalk 12.917297849431634
+8 1.0 deepwalk 12.755706802010536
+Emb Method deepwalk took:172.61002226918936, avg time per mu_val: 8.21952503662379
+8 0.0 leigenmap 4.165832782164216
+8 0.05 leigenmap 4.616623988375068
+8 0.1 leigenmap 4.818804629147053
+8 0.15 leigenmap 6.409168189391494
+8 0.2 leigenmap 6.057101568207145
+8 0.25 leigenmap 5.488559978082776
+8 0.3 leigenmap 5.650766646489501
+8 0.35 leigenmap 5.832509458065033
+8 0.4 leigenmap 5.950828064233065
+8 0.45 leigenmap 6.3393714632838964
+8 0.5 leigenmap 7.388965595513582
+8 0.55 leigenmap 7.01541150175035
+8 0.6 leigenmap 8.317908566445112
+8 0.65 leigenmap 8.910260859876871
+8 0.7 leigenmap 9.50047997198999
+8 0.75 leigenmap 10.00801906362176
+8 0.8 leigenmap 11.260579595342278
+8 0.85 leigenmap 10.926394822075963
+8 0.9 leigenmap 11.21877632662654
+8 0.95 leigenmap 12.253250557929277
+8 1.0 leigenmap 13.126885045319796
+Emb Method leigenmap took:165.25974537059665, avg time per mu_val: 7.869511824189907
+8 0.0 modspectralemb 4.932460777461529
+8 0.05 modspectralemb 5.2007163017988205
+8 0.1 modspectralemb 5.331874098628759
+8 0.15 modspectralemb 5.649573426693678
+8 0.2 modspectralemb 5.755433660000563
+8 0.25 modspectralemb 5.446187736466527
+8 0.3 modspectralemb 6.180808724835515
+8 0.35 modspectralemb 5.830288277938962
+8 0.4 modspectralemb 6.519354650750756
+8 0.45 modspectralemb 5.959257761016488
+8 0.5 modspectralemb 6.4097227193415165
+8 0.55 modspectralemb 6.776898719370365
+8 0.6 modspectralemb 7.407418055459857
+8 0.65 modspectralemb 8.719301389530301
+8 0.7 modspectralemb 8.898970380425453
+8 0.75 modspectralemb 9.866311326622963
+8 0.8 modspectralemb 9.641883868724108
+8 0.85 modspectralemb 12.430884074419737
+8 0.9 modspectralemb 11.943526197224855
+8 0.95 modspectralemb 11.6923240236938
+8 1.0 modspectralemb 11.604641824960709
+Emb Method modspectralemb took:162.2008100990206, avg time per mu_val: 7.723848257568621
+8 0.0 nonbackspectralemb 4.644392091780901
+8 0.05 nonbackspectralemb 5.040235681459308
+8 0.1 nonbackspectralemb 4.718196127563715
+8 0.15 nonbackspectralemb 5.104513701051474
+8 0.2 nonbackspectralemb 5.0470089092850685
+8 0.25 nonbackspectralemb 9.385312464088202
+8 0.3 nonbackspectralemb 5.463527347892523
+8 0.35 nonbackspectralemb 6.375647932291031
+8 0.4 nonbackspectralemb 5.348496964201331
+8 0.45 nonbackspectralemb 6.802104599773884
+8 0.5 nonbackspectralemb 6.429931402206421
+8 0.55 nonbackspectralemb 6.430826587602496
+8 0.6 nonbackspectralemb 7.044669393450022
+8 0.65 nonbackspectralemb 7.980050591751933
+8 0.7 nonbackspectralemb 8.63242332264781
+8 0.75 nonbackspectralemb 11.197948278859258
+8 0.8 nonbackspectralemb 11.379736253991723
+8 0.85 nonbackspectralemb 17.854884712025523
+8 0.9 nonbackspectralemb 12.6035400275141
+8 0.95 nonbackspectralemb 11.299667304381728
+8 1.0 nonbackspectralemb 14.676500683650374
+Emb Method nonbackspectralemb took:173.46252170018852, avg time per mu_val: 8.260120432557803
+Run took: 834.6958660949022
+9 0.0 node2vec 4.034822771325707
+9 0.05 node2vec 4.760062700137496
+9 0.1 node2vec 5.67577301710844
+9 0.15 node2vec 5.4806678127497435
+9 0.2 node2vec 5.7808232475072145
+9 0.25 node2vec 5.067973859608173
+9 0.3 node2vec 5.384555308148265
+9 0.35 node2vec 6.127471620216966
+9 0.4 node2vec 5.655325835570693
+9 0.45 node2vec 6.829707968980074
+9 0.5 node2vec 6.426850015297532
+9 0.55 node2vec 6.5366437286138535
+9 0.6 node2vec 7.028086123988032
+9 0.65 node2vec 7.337116023525596
+9 0.7 node2vec 8.222165217623115
+9 0.75 node2vec 8.98265040293336
+9 0.8 node2vec 10.45848928950727
+9 0.85 node2vec 11.188052425161004
+9 0.9 node2vec 11.801683159545064
+9 0.95 node2vec 13.322131376713514
+9 1.0 node2vec 11.514998411759734
+Emb Method node2vec took:157.61966763995588, avg time per mu_val: 7.505698604331839
+9 0.0 deepwalk 4.837359745055437
+9 0.05 deepwalk 4.827961103990674
+9 0.1 deepwalk 4.903698010370135
+9 0.15 deepwalk 5.269542632624507
+9 0.2 deepwalk 5.95170571282506
+9 0.25 deepwalk 5.343159383162856
+9 0.3 deepwalk 5.996366199105978
+9 0.35 deepwalk 6.025040358304977
+9 0.4 deepwalk 6.212655520066619
+9 0.45 deepwalk 6.684641866013408
+9 0.5 deepwalk 6.739756375551224
+9 0.55 deepwalk 7.491635542362928
+9 0.6 deepwalk 7.9631018452346325
+9 0.65 deepwalk 9.611253753304482
+9 0.7 deepwalk 10.684496778994799
+9 0.75 deepwalk 11.007896626368165
+9 0.8 deepwalk 11.813732348382473
+9 0.85 deepwalk 12.873148210346699
+9 0.9 deepwalk 12.792798219248652
+9 0.95 deepwalk 12.063029015436769
+9 1.0 deepwalk 11.718817068263888
+Emb Method deepwalk took:170.81435286439955, avg time per mu_val: 8.134016946312927
+9 0.0 leigenmap 4.117845932021737
+9 0.05 leigenmap 4.588551934808493
+9 0.1 leigenmap 4.680186007171869
+9 0.15 leigenmap 4.8373595383018255
+9 0.2 leigenmap 5.142888147383928
+9 0.25 leigenmap 5.387033583596349
+9 0.3 leigenmap 5.9603731743991375
+9 0.35 leigenmap 6.048726189881563
+9 0.4 leigenmap 6.0718420427292585
+9 0.45 leigenmap 6.645305924117565
+9 0.5 leigenmap 7.299149660393596
+9 0.55 leigenmap 7.38349599763751
+9 0.6 leigenmap 7.492261754348874
+9 0.65 leigenmap 8.083359703421593
+9 0.7 leigenmap 8.695172311738133
+9 0.75 leigenmap 14.440930532291532
+9 0.8 leigenmap 13.189186913892627
+9 0.85 leigenmap 10.703849716112018
+9 0.9 leigenmap 12.341535760089755
+9 0.95 leigenmap 12.006588973104954
+9 1.0 leigenmap 11.163091687485576
+Emb Method leigenmap took:166.2812446244061, avg time per mu_val: 7.918154652718277
+
+OUTPUT 4 stream
+9 0.0 modspectralemb 5.365266161039472
+9 0.05 modspectralemb 5.085801878944039
+9 0.1 modspectralemb 4.839212840422988
+9 0.15 modspectralemb 5.500682542100549
+9 0.2 modspectralemb 5.268406407907605
+9 0.25 modspectralemb 8.325295710936189
+9 0.3 modspectralemb 5.368180904537439
+9 0.35 modspectralemb 6.622429260984063
+9 0.4 modspectralemb 6.168926822021604
+9 0.45 modspectralemb 6.373654555529356
+9 0.5 modspectralemb 6.462999511510134
+9 0.55 modspectralemb 6.715038374066353
+9 0.6 modspectralemb 7.415705384686589
+9 0.65 modspectralemb 7.396119510754943
+9 0.7 modspectralemb 8.358894439414144
+9 0.75 modspectralemb 10.04536453075707
+9 0.8 modspectralemb 11.864323571324348
+9 0.85 modspectralemb 12.589701611548662
+9 0.9 modspectralemb 11.56839899905026
+9 0.95 modspectralemb 10.801652371883392
+9 1.0 modspectralemb 12.128062209114432
+Emb Method modspectralemb took:164.26697227358818, avg time per mu_val: 7.822237119344728
+9 0.0 nonbackspectralemb 4.1077007204294205
+9 0.05 nonbackspectralemb 4.521642131730914
+9 0.1 nonbackspectralemb 4.645775677636266
+9 0.15 nonbackspectralemb 4.89481888525188
+9 0.2 nonbackspectralemb 5.218748169019818
+9 0.25 nonbackspectralemb 5.4546716418117285
+9 0.3 nonbackspectralemb 5.306095223873854
+9 0.35 nonbackspectralemb 6.202967885881662
+9 0.4 nonbackspectralemb 5.570574896410108
+9 0.45 nonbackspectralemb 6.457825366407633
+9 0.5 nonbackspectralemb 6.042953867465258
+9 0.55 nonbackspectralemb 7.445827649906278
+9 0.6 nonbackspectralemb 7.104157868772745
+9 0.65 nonbackspectralemb 7.792783543467522
+9 0.7 nonbackspectralemb 8.080626368522644
+9 0.75 nonbackspectralemb 17.273798778653145
+9 0.8 nonbackspectralemb 13.409145960584283
+9 0.85 nonbackspectralemb 14.339637292549014
+9 0.9 nonbackspectralemb 17.437187287956476
+9 0.95 nonbackspectralemb 12.114176511764526
+9 1.0 nonbackspectralemb 15.229625025764108
+Emb Method nonbackspectralemb took:178.65393420495093, avg time per mu_val: 8.507330355190096
+Run took: 837.636342190206
+10 0.0 node2vec 4.149209471419454
+10 0.05 node2vec 4.491971934214234
+10 0.1 node2vec 5.066639037802815
+10 0.15 node2vec 4.920974871143699
+10 0.2 node2vec 5.303936103358865
+10 0.25 node2vec 5.66794496960938
+10 0.3 node2vec 5.60325637832284
+10 0.35 node2vec 5.706933464854956
+10 0.4 node2vec 6.628736659884453
+10 0.45 node2vec 5.9625244699418545
+10 0.5 node2vec 6.3332838006317616
+10 0.55 node2vec 6.867893001064658
+10 0.6 node2vec 7.259719725698233
+10 0.65 node2vec 8.329668771475554
+10 0.7 node2vec 8.547494849190116
+10 0.75 node2vec 9.457783073186874
+10 0.8 node2vec 9.802290288731456
+10 0.85 node2vec 11.645199347287416
+10 0.9 node2vec 12.228395197540522
+10 0.95 node2vec 11.977448876947165
+10 1.0 node2vec 11.407743036746979
+Emb Method node2vec took:157.36185109987855, avg time per mu_val: 7.49342165372911
+10 0.0 deepwalk 4.792444819584489
+10 0.05 deepwalk 5.202440641820431
+10 0.1 deepwalk 5.10785286873579
+10 0.15 deepwalk 5.6172029748559
+10 0.2 deepwalk 5.423073062673211
+10 0.25 deepwalk 5.698568996042013
+10 0.3 deepwalk 6.065911293029785
+10 0.35 deepwalk 5.999649019911885
+10 0.4 deepwalk 6.643984518945217
+10 0.45 deepwalk 6.643168719485402
+10 0.5 deepwalk 7.199913941323757
+10 0.55 deepwalk 7.492422200739384
+10 0.6 deepwalk 9.685772471129894
+10 0.65 deepwalk 9.446184339001775
+10 0.7 deepwalk 10.867380551993847
+10 0.75 deepwalk 10.505255019292235
+10 0.8 deepwalk 11.825598346069455
+10 0.85 deepwalk 13.711259773001075
+10 0.9 deepwalk 12.038175730034709
+10 0.95 deepwalk 11.391186201944947
+10 1.0 deepwalk 11.171551344916224
+Emb Method deepwalk took:172.53197697363794, avg time per mu_val: 8.215808572779808
+10 0.0 leigenmap 4.738271374255419
+10 0.05 leigenmap 4.95634432695806
+10 0.1 leigenmap 4.665164351463318
+10 0.15 leigenmap 5.690765613690019
+10 0.2 leigenmap 6.030815869569778
+10 0.25 leigenmap 6.1912988647818565
+10 0.3 leigenmap 6.29075382463634
+10 0.35 leigenmap 5.821597695350647
+10 0.4 leigenmap 6.757134556770325
+10 0.45 leigenmap 5.93037761375308
+10 0.5 leigenmap 6.898292796686292
+10 0.55 leigenmap 7.474199082702398
+10 0.6 leigenmap 8.496869079768658
+10 0.65 leigenmap 7.893850442022085
+10 0.7 leigenmap 9.281675148755312
+10 0.75 leigenmap 10.35309649631381
+10 0.8 leigenmap 11.483592832461
+10 0.85 leigenmap 11.414375411346555
+10 0.9 leigenmap 13.778088670223951
+10 0.95 leigenmap 11.073988381773233
+10 1.0 leigenmap 12.519577082246542
+Emb Method leigenmap took:167.74291345104575, avg time per mu_val: 7.987757955012577
+10 0.0 modspectralemb 4.659017032012343
+10 0.05 modspectralemb 4.963759321719408
+10 0.1 modspectralemb 5.093354068696499
+10 0.15 modspectralemb 6.170119404792786
+10 0.2 modspectralemb 5.357865633442998
+10 0.25 modspectralemb 6.016392568126321
+10 0.3 modspectralemb 6.267750719562173
+10 0.35 modspectralemb 5.641241043806076
+10 0.4 modspectralemb 6.9106195364147425
+10 0.45 modspectralemb 6.51522427238524
+10 0.5 modspectralemb 7.881902944296598
+10 0.55 modspectralemb 6.901612555608153
+10 0.6 modspectralemb 7.370790805667639
+10 0.65 modspectralemb 8.207284718751907
+10 0.7 modspectralemb 9.561110395938158
+10 0.75 modspectralemb 9.843460461124778
+10 0.8 modspectralemb 10.026457158848643
+10 0.85 modspectralemb 13.516741398721933
+10 0.9 modspectralemb 12.744686594232917
+10 0.95 modspectralemb 12.90878689289093
+10 1.0 modspectralemb 15.513738283887506
+Emb Method modspectralemb took:172.07505114749074, avg time per mu_val: 8.194050209774147
+10 0.0 nonbackspectralemb 4.070951608940959
+10 0.05 nonbackspectralemb 4.86473904363811
+10 0.1 nonbackspectralemb 5.099142402410507
+10 0.15 nonbackspectralemb 4.890036467462778
+10 0.2 nonbackspectralemb 5.703282479196787
+10 0.25 nonbackspectralemb 5.194471733644605
+10 0.3 nonbackspectralemb 5.53210948035121
+10 0.35 nonbackspectralemb 5.855657236650586
+10 0.4 nonbackspectralemb 7.787941318005323
+10 0.45 nonbackspectralemb 5.852513141930103
+10 0.5 nonbackspectralemb 6.210310580208898
+10 0.55 nonbackspectralemb 6.470390914008021
+10 0.6 nonbackspectralemb 7.6221340000629425
+10 0.65 nonbackspectralemb 8.18838325329125
+10 0.7 nonbackspectralemb 8.419260270893574
+10 0.75 nonbackspectralemb 10.945956997573376
+10 0.8 nonbackspectralemb 14.21403444185853
+10 0.85 nonbackspectralemb 10.90597539395094
+10 0.9 nonbackspectralemb 11.25163265503943
+10 0.95 nonbackspectralemb 13.757450820878148
+10 1.0 nonbackspectralemb 14.263857703655958
+Emb Method nonbackspectralemb took:167.10283990204334, avg time per mu_val: 7.957278472415748
+Run took: 836.8147679623216
+Everything took:  2.1249714871832275
+
+
+=== CELL 6 [code] execution=87 ===
+import matplotlib.pyplot as plt
+#def plotting_mu_change(path_name, params):
+
+csv_file_path = path_name + "/result_stream.csv"
+
+result_df = pd.read_csv(csv_file_path)
+runs = result_df['run_no'].unique()
+df_grouped = result_df.groupby(['mu', 'emb']).agg(['mean', 'std'])
+
+# Create subplots
+fig, axes = plt.subplots(len(score_keys), 1, figsize=(8, 20))
+
+# Plot for the "proposed" column
+
+for i in range(-1, -1 + len(axes)):
+    ax0 = axes[i+1]
+    for dim_value in df_grouped.index.levels[1]:
+        index = [i for i,j in list(df_grouped.loc(axis=0)[:, dim_value]['kmeans']['mean'].index)]
+        mean_values = df_grouped.loc(axis=0)[:, dim_value][score_keys[i]]['mean']
+        std_values = df_grouped.loc(axis=0)[:, dim_value][score_keys[i]]['std']
+
+        ax0.plot(index, mean_values, '-o', label=f'dim={dim_value}')
+        ax0.fill_between(index, mean_values - std_values, mean_values + std_values, alpha=0.2)
+
+    ax0.set_xlabel(r'Mixing Parameter: $\mu$')
+    ax0.set_ylabel(f"Element Centric Similarity")
+    ax0.legend(title="Embedding Method", loc='upper right', bbox_to_anchor=(1.3, 1))
+    ax0.grid(True)
+    ax0.set_title(f"Method: {score_keys[i]}")
+    
+plt.suptitle(rf'Runs: {len(runs)} | Nodes: {params["N"]} | $\tau$: {params["tau"]} | $<k>$: {params["k"]}',y=1.001)
+
+# Adjust layout
+plt.tight_layout()
+
+# Save the figure
+plt.savefig(f"{path_name}/changing_embeddings_plot.png", bbox_inches='tight')
+#plt.close()
+
+#    returnzv
+OUTPUT 0 display_data
+IMAGE 16_cell6_out0.png
+text/plain: <Figure size 800x2000 with 7 Axes>
+
+=== CELL 7 [code] execution=86 ===
+
+OUTPUT 0 display_data
+IMAGE 16_cell7_out0.png
+text/plain: <Figure size 800x2000 with 7 Axes>
+
+=== CELL 8 [code] execution=52 ===
+# # Regenerating a corrupted file:
+# temp_emb_params = deepcopy(emb_params)
+# temp_emb_params['method'] = "nonbackspectralemb"
+# temp_params = deepcopy(params)
+# temp_params['mu']= 0.85
+
+# net, comm, emb = create_and_save_network_and_embedding(temp_params,temp_emb_params, f"{path_name}/Run_{1}/")
+# # Testing it
+# for method in emb_methods:
+#     for r in runs:
+#         for mu_val in mu_values:
+#             try:
+#                 emb = np.load(f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_1000_50_3.0/Run_{r}/emb_LFR_n_1000_tau1_3.0_tau2_1.0_mu_{mu_val}_k_50_mincomm_5_{method}_window_length_10_dim_64.npz")['emb']    
+
+#             except:
+#                 print(r, mu_val)
+
+=== CELL 9 [code] execution=57 ===
+score_keys
+OUTPUT 0 execute_result
+text/plain: ['kmeans', 'dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+
+=== CELL 10 [code] execution=None ===

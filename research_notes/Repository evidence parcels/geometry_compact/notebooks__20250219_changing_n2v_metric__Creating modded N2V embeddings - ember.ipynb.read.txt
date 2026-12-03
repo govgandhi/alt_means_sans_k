@@ -1,0 +1,101 @@
+notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - ember.ipynb
+CELL 0 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb cell0
+CELL 1 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Creating modded N2V embeddings - cinder.ipynb cell1
+CELL 2 exec=None
+import os
+import numpy as np
+import scipy.sparse as sp
+import pandas as pd
+import pickle
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from tqdm import tqdm
+from node2vecs import TorchNode2Vec
+def process_task(task):
+    """
+    Process a single task: load the network and community table, train embeddings using three similarity metrics,
+    and save embeddings, network, and community table to the output directory.
+    task: tuple (k, run, mu, task_idx)
+    """
+    k, run, mu, task_idx = task
+    device = f"cuda:{task_idx % 2}"
+    input_base = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_{k}_3.0_minc50"
+    output_base = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_cosine_change_10000_{k}_3.0_minc50"
+    input_run_dir = os.path.join(input_base, f"Run_{run}")
+    output_run_dir = os.path.join(output_base, f"Run_{run}")
+    os.makedirs(output_run_dir, exist_ok=True)
+    mu_str = f"{mu}"
+    net_filename = f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.npz"
+    comm_filename = f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.npz"
+    net_path = os.path.join(input_run_dir, net_filename)
+    comm_path = os.path.join(input_run_dir, comm_filename)
+    if not os.path.exists(net_path):
+        print(f"[Task {task_idx}] Network file not found: {net_path}")
+        return
+    if not os.path.exists(comm_path):
+        print(f"[Task {task_idx}] Community file not found: {comm_path}")
+        return
+    try:
+        A = sp.load_npz(net_path)
+    except Exception as e:
+        print(f"[Task {task_idx}] Error loading network file {net_path}: {e}")
+        return
+    try:
+        community_table = pd.read_csv(comm_path)
+    except Exception as e:
+        print(f"[Task {task_idx}] Error loading community file {comm_path}: {e}")
+        return
+    similarity_measures = ["cosine"]
+    embeddings_dict = {}
+    for sim in similarity_measures:
+        print(f"[Task {task_idx}] Training model using {sim} similarity for Run {run}, mu {mu_str}, k {k} on {device}...")
+        try:
+            model = TorchNode2Vec(
+                vector_size=64,
+                similarity_metric=sim,
+                device=device,
+                num_workers=1
+            )
+            model.fit(A)
+            emb = model.transform()
+            embeddings_dict[sim] = emb
+        except Exception as e:
+            print(f"[Task {task_idx}] Error training {sim} model for Run {run}, mu {mu_str}, k {k} on {device}: {e}")
+            continue
+    out_filename = f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu_str}_k_{k}_mincomm_50.pkl"
+    out_path = os.path.join(output_run_dir, out_filename)
+    try:
+        with open(out_path, "wb") as f:
+            pickle.dump(embeddings_dict, f)
+        print(f"[Task {task_idx}] Saved embeddings to {out_path}")
+    except Exception as e:
+        print(f"[Task {task_idx}] Error saving embeddings to {out_path}: {e}")
+for k in [50]:
+    tasks = []
+    mu_values = [round(x, 2) for x in np.arange(0.05, 1.01, 0.05)]
+    task_idx = 0
+    for run in range(1, 11):
+        for mu in mu_values:
+            tasks.append((k, run, mu, task_idx))
+            task_idx += 1
+    with ProcessPoolExecutor(max_workers=20) as executor:
+        futures = [executor.submit(process_task, task) for task in tasks]
+        for _ in tqdm(as_completed(futures), total=len(futures), desc=f"Processing k={k}"):
+            pass
+OUTPUT 1
+[Task 2] Training model using cosine similarity for Run 1, mu 0.15, k 50 on cuda:0...
+[Task 11] Training model using cosine similarity for Run 1, mu 0.6, k 50 on cuda:1...[Task 6] Training model using cosine similarity for Run 1, mu 0.35, k 50 on cuda:0...
+[Task 12] Training model using cosine similarity for Run 1, mu 0.65, k 50 on cuda:0...[Task 1] Training model using cosine similarity for Run 1, mu 0.1, k 50 on cuda:1...
+[Task 8] Training model using cosine similarity for Run 1, mu 0.45, k 50 on cuda:0...
+[Task 9] Training model using cosine similarity for Run 1, mu 0.5, k 50 on cuda:1...
+[Task 4] Training model using cosine similarity for Run 1, mu 0.25, k 50 on cuda:0...
+[Task 0] Training model using cosine similarity for Run 1, mu 0.05, k 50 on cuda:0...[Task 13] Training model using cosine similarity for Run 1, mu 0.7, k 50 on cuda:1...
+[Task 10] Training model using cosine similarity for Run 1, mu 0.55, k 50 on cuda:0...
+[Task 5] Training model using cosine similarity for Run 1, mu 0.3, k 50 on cuda:1...[Task 7] Training model using cosine similarity for Run 1, mu 0.4, k 50 on cuda:1...
+[Task 15] Training model using cosine similarity for Run 1, mu 0.8, k 50 on cuda:1...[Task 16] Training model using cosine similarity for Run 1, mu 0.85, k 50 on cuda:0...
+[Task 14] Training model using cosine similarity for Run 1, mu 0.75, k 50 on cuda:0...[Task 17] Training model using cosine similarity for Run 1, mu 0.9, k 50 on cuda:1...
+[Task 18] Training model using cosine similarity for Run 1, mu 0.95, k 50 on cuda:0...[Task 19] Training model using cosine similarity for Run 1, mu 1.0, k 50 on cuda:1...
+[Task 3] Training model using cosine similarity for Run 1, mu 0.2, k 50 on cuda:1...
+CELL 3 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

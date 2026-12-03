@@ -1,0 +1,827 @@
+{
+  "cases": [
+    {
+      "command": [
+        "/private/tmp/pre-issue17-fixed-env/bin/python",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/tmp/issue29-balance/scripts/simulate_exact_center_exposure.py",
+        "--output-dir",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/exact_center_reproduction"
+      ],
+      "differences": [
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.347907192004587,
+          "original": 3.3479071920045875,
+          "path": "/conditions/proportional_on/balanced_norm/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 5.500272109616265,
+          "original": 5.500272109616266,
+          "path": "/conditions/proportional_on/balanced_norm/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 2.152364917611678,
+          "original": 2.1523649176116786,
+          "path": "/conditions/proportional_on/balanced_norm/highest_minus_lowest"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 5.500272109616265,
+          "original": 5.500272109616266,
+          "path": "/conditions/proportional_on/balanced_norm/peak"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 3.4682578604997736,
+          "original": 3.4682578604997727,
+          "path": "/conditions/equalized_off/balanced_norm/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": -0.5993947033079174,
+          "original": -0.5993947033079183,
+          "path": "/conditions/equalized_off/balanced_norm/highest_minus_lowest"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": -0.6304604742313278,
+          "original": -0.6304604742313287,
+          "path": "/conditions/equalized_off/balanced_norm/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.084220727623196,
+          "original": 4.084220727623195,
+          "path": "/conditions/equalized_on/balanced_norm/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 1.3322676295501878e-15,
+          "new": 3.4595047247544533,
+          "original": 3.459504724754452,
+          "path": "/conditions/equalized_on/balanced_norm/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": -0.6247160028687424,
+          "original": -0.6247160028687428,
+          "path": "/conditions/equalized_on/balanced_norm/highest_minus_lowest"
+        },
+        {
+          "absolute_difference": 1.7763568394002505e-15,
+          "new": 4.118804325309632,
+          "original": 4.11880432530963,
+          "path": "/conditions/equalized_on/balanced_norm/peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": -0.6592996005551783,
+          "original": -0.6592996005551779,
+          "path": "/conditions/equalized_on/balanced_norm/highest_minus_peak"
+        }
+      ],
+      "family": "exact_center_exposure",
+      "max_summary_difference": 1.7763568394002505e-15,
+      "node_rows": 12000,
+      "original_summary_sha256": "bcd9d5859c0fe01eff80704951ee1ee104291d7d09ba0a4b26fa1cc84085c6bd",
+      "output_sha256": {
+        "exact_center_exposure.png": "3af20ea22790d7e1dc9cf2b40dddc46024e6ddc322944a69973d90772a3e5ab1",
+        "graph_curves.json": "4b1679f8648e2c1dc103e4676908d0383af8410ec5143e92b90cda551698c0ef",
+        "node_results.csv": "d76d7fd7db83bc372220be3e0ce0d4893dda924038cf40a0d4c860f2ac56c8ec",
+        "summary.json": "39c4161a52a77e888ba864dedfda5a7b729eafa5acc62ec8162b82a008d2a9b2"
+      },
+      "source_sha256": {
+        "scripts/audit_realized_graph.py": "de70965a3f1cb854397424e6efa8934002a68c15d9bee94419c15c90fa1055c0",
+        "scripts/build_control_gensim.py": "ff4466995f33259a55fcb590a1f74b0108f2ae8e84c6592b51e693ca0c0735dd",
+        "scripts/check_control_gensim.py": "0e424f7e1d3e3d8e170c848c991cb48bb665092def1c7c5c1567500ed4ac7d29",
+        "scripts/check_revalidation_repeat.py": "d0439ce2c6963f5b1510b336a2bc43ac1f1e12c7cf5a150b9dcea94de50696eb",
+        "scripts/check_sgns_norm_boundary.py": "ef4391a48ddbcc0f4001abb010c7787c637c3904ebed3104c6a45ffe1617be76",
+        "scripts/check_subsampling_origin.py": "cc067617346d8b4eb9eb669e59ddbb183201cf6c8d4ed5fadeed09ff5f18a013",
+        "scripts/clustering_method_metric_change.py": "381b8b0f5991e62b26a9d8bf91aad3318663f7aa32db043d57ad41c4fdf78588",
+        "scripts/clustering_methods.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/factor_balance.py": "5555cc171cf286641dde1b80762a1d1a3fcd1548b45420908de8c51b8a32440d",
+        "scripts/gensim_training.py": "eb2e8344d6835bb3ede1466e3b3a295f6f3feb8d2b1c609131f7103b0653c74b",
+        "scripts/negative_sampling_control.py": "b2cd62ac5cae1c6cced430979f86b3e5cc0d8e3f4ef9559b46eb8c2739a6c781",
+        "scripts/nets_and_embeddings.py": "020d65c74ed78223f8f0908d76e8d9ed907fbfe35334d212f728b3327328521f",
+        "scripts/plotting.py": "78f78ec4333a3923641b6064d2bcb6bfc020a7840fe094808fa8828f98fc5a50",
+        "scripts/prospective_baselines.py": "5f507849a5ed0534e5a53c7a6e9d7e354d2028198ed3160a4088605fba1fc21d",
+        "scripts/prospective_norm_turnover.py": "6510c435fa89592ff4d21e11384fab5c8e42608795f618add366492fd7f60563",
+        "scripts/report_negative_sampling_control.py": "ddb642234dec1b2b96b023f80f80585e3b5cdc42681076b3581446e37f580461",
+        "scripts/report_negative_sampling_revalidation.py": "218ee6c2986833b6fcc2c1c867d37e1361f984d09996d9acc658369caa5d2eba",
+        "scripts/reproduce_calibration_control.py": "2f09afe6c0f4bf1eae73c26eddfca001b1212bf5c6c58a86a2e6e9857c0384eb",
+        "scripts/revalidate_negative_sampling.py": "a97bb6a49638ba064f489ea6beda68735a3b69f0468be62e04304cfe4e17a99b",
+        "scripts/similarity_scores.py": "a05d47fd5f491b3b3738bf720612246677540d681a1f5d13b203a293f787a748",
+        "scripts/simulate_exact_center_exposure.py": "7e8dd787c446660145776ca59050670a8c52f89454d74a78ed5bdca01bdbfa0d",
+        "scripts/simulate_gensim_threshold_sweep.py": "d748bffe29e8afabdc48a59c0263dab6a4aa61bf2cf22070b5c405aab00c1169",
+        "scripts/simulate_norm_frequency.py": "8ec87ff1c5ac375525593b2b5064d1a1526a0586966b6adc5d8e46e566587279",
+        "scripts/simulate_turnover_surface.py": "d8bf33c7c7e22c623c2f488329a0f7bba57cd1e932f5a963593fe138fcad6bff",
+        "scripts/training_trajectory/metrics.py": "6483ffb983ea2504957010836435624918fee7c4937d13fd28fc87efff248367",
+        "scripts/training_trajectory/report.py": "f76585e69865c1fb3db48cfe0c8ce27f6d8685a385adffd63032adbff2eea99d",
+        "scripts/training_trajectory/reproduce.py": "ebddfe7a4c799479f018f7e5f70916de3f9551c25485efc10391d908debc7cfa",
+        "scripts/training_trajectory/run.py": "48fc73006b272bcf4df7747a00077cd90242f28e964231bc586d89354a9be537",
+        "scripts/training_trajectory/verify.py": "031059f6bce4cfb6db1695310055ebfb768e0dbcdf0a91260292b1d120890e66",
+        "scripts/verify_factor_balance_math.py": "f17a91b48fd1b13ebdb5b12d4515f32abb1bc626bfcb3df9e958d1b49d253e13",
+        "scripts/window_training/continue_windows.py": "e2f77dfcbb437736a9071e7e7523cfbdfcab657e296aaf58ed3a212ae61db6d7",
+        "scripts/window_training/exact_norm_profiles.py": "5485d6d812848c3d71a1a4d25940399d00544890a52f0a0f97e7991d8a26fb93",
+        "scripts/window_training/expected_window.py": "b045e8dd96bea50e0737dd28d449a81c57724dcfafee1b00627b627d92386ac7",
+        "scripts/window_training/normalized_profiles.py": "0f96e6a30465eb0ae752d40c2e17603d7250fdad06ae2d880d4b51246d3efbc3",
+        "scripts/window_training/plot_norm_identifiability.py": "69714ebe6f510278611717f64084f7b34250cf0aca7e902ba75b9272fa2dde9c",
+        "scripts/window_training/report.py": "37972b2ddead23eda4a30a6e28c1baf9680c4d8ce8488c1a47c4edbe55e423a3",
+        "scripts/window_training/report_continuation.py": "d505acc1db58453d7e5e8590365fb44851863ceecc19b3206c5c5648c3458605",
+        "scripts/window_training/reproduce.py": "4bdb3e87ebca0740b77395298d51ac195ce9e55a7db9859cf32c440248d87acd",
+        "scripts/window_training/reproduce_continuation.py": "924c06e16e57d7ea6482a8512fa22d1116d5b7f67e07fa92f05dd6dee9c10a5b",
+        "scripts/window_training/schedule_fork.py": "c98848c9585d113b5b3ff6d5b544491d844a9789a7da0acebd2e3e0d40c9d03a",
+        "scripts/window_training/verify.py": "ac1e3fc2a644285be4a07b8e089877a878f78bf4c09e92fafd264e1c73656d65",
+        "scripts/window_training/verify_continuation.py": "ebc76a405ff16dc0427531c6be0de17c614120f33e7562923684ffe0bde8d4c2"
+      },
+      "summary_bit_identical": false
+    },
+    {
+      "command": [
+        "/private/tmp/pre-issue17-fixed-env/bin/python",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/tmp/issue29-balance/scripts/simulate_turnover_surface.py",
+        "--output-dir",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/turnover_reproduction"
+      ],
+      "differences": [
+        {
+          "absolute_difference": 7.771561172376096e-16,
+          "new": 0.5166325338818627,
+          "original": 0.5166325338818619,
+          "path": "/response_surface/raw_norm/median_partial_norm_per_log_update"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-17,
+          "new": 0.4452726230109042,
+          "original": 0.44527262301090414,
+          "path": "/response_surface/raw_norm/median_partial_norm_per_kl"
+        },
+        {
+          "absolute_difference": 3.1086244689504383e-15,
+          "new": 0.5073219234353983,
+          "original": 0.5073219234353952,
+          "path": "/response_surface/balanced_norm/median_partial_norm_per_log_update"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-16,
+          "new": 0.438646211870399,
+          "original": 0.43864621187039843,
+          "path": "/response_surface/balanced_norm/median_partial_norm_per_kl"
+        },
+        {
+          "absolute_difference": 2.1316282072803006e-14,
+          "new": 10.865273177447285,
+          "original": 10.865273177447307,
+          "path": "/response_surface/centered_score_norm/median_partial_norm_per_log_update"
+        },
+        {
+          "absolute_difference": 1.7763568394002505e-15,
+          "new": 2.5996960176000075,
+          "original": 2.5996960176000092,
+          "path": "/response_surface/centered_score_norm/median_partial_norm_per_kl"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 2.343922727082842,
+          "original": 2.3439227270828416,
+          "path": "/calibration_curves/beta_000_lambda_033/balanced_norm/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 2.343922727082842,
+          "original": 2.3439227270828416,
+          "path": "/calibration_curves/beta_000_lambda_033/balanced_norm/peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": -0.8178777939830899,
+          "original": -0.8178777939830895,
+          "path": "/calibration_curves/beta_000_lambda_033/balanced_norm/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.3154951525370744,
+          "original": 3.315495152537074,
+          "path": "/calibration_curves/beta_033_lambda_000/balanced_norm/peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 0.09156149032436245,
+          "original": 0.091561490324362,
+          "path": "/calibration_curves/beta_033_lambda_000/balanced_norm/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": -0.3623096860348278,
+          "original": -0.3623096860348274,
+          "path": "/calibration_curves/beta_033_lambda_000/balanced_norm/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 1.8050166525231626,
+          "original": 1.8050166525231621,
+          "path": "/calibration_curves/beta_067_lambda_033/balanced_norm/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 2.1488705327759807,
+          "original": 2.14887053277598,
+          "path": "/calibration_curves/beta_067_lambda_033/balanced_norm/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 2.1488705327759807,
+          "original": 2.14887053277598,
+          "path": "/calibration_curves/beta_067_lambda_033/balanced_norm/peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 0.34385388025281816,
+          "original": 0.3438538802528177,
+          "path": "/calibration_curves/beta_067_lambda_033/balanced_norm/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 1.6653345369377348e-16,
+          "new": 0.41023979327191423,
+          "original": 0.41023979327191407,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 1.1102230246251565e-16,
+          "new": 0.3236917254906633,
+          "original": 0.32369172549066316,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-15,
+          "new": -2.1895637212493577,
+          "original": -2.1895637212493555,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 1.7763568394002505e-15,
+          "new": 3.112683635017136,
+          "original": 3.1126836350171376,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.2527701147514287,
+          "original": 3.252770114751429,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/predicted_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.2527701147514287,
+          "original": 3.252770114751429,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/predicted_curve/peak"
+        },
+        {
+          "absolute_difference": 1.3322676295501878e-15,
+          "new": 0.1400864797342929,
+          "original": 0.14008647973429156,
+          "path": "/held_out_targets/holdout_t3e-4/raw_norm_prediction/predicted_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-17,
+          "new": 0.40853680323954694,
+          "original": 0.4085368032395469,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-17,
+          "new": 0.32218772195124123,
+          "original": 0.3221877219512412,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 1.3322676295501878e-15,
+          "new": -2.172049591302785,
+          "original": -2.1720495913027835,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.2058625909016913,
+          "original": 3.205862590901692,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/actual_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 3.0432505720781426,
+          "original": 3.0432505720781435,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/actual_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 0.09961603639849104,
+          "original": 0.09961603639849059,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/actual_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": -0.26222805522203974,
+          "original": -0.26222805522203885,
+          "path": "/held_out_targets/holdout_t3e-4/balanced_norm_prediction/actual_curve/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 1.7763568394002505e-15,
+          "new": 11.215116695723081,
+          "original": 11.215116695723083,
+          "path": "/held_out_targets/holdout_t3e-4/centered_score_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": -5.890398006283483,
+          "original": -5.890398006283484,
+          "path": "/held_out_targets/holdout_t3e-4/centered_score_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 7.105427357601002e-15,
+          "new": 46.861753241529655,
+          "original": 46.86175324152966,
+          "path": "/held_out_targets/holdout_t3e-4/centered_score_norm_prediction/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 7.105427357601002e-15,
+          "new": 37.299532778827206,
+          "original": 37.2995327788272,
+          "path": "/held_out_targets/holdout_t3e-4/centered_score_norm_prediction/predicted_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 7.105427357601002e-15,
+          "new": 46.861753241529655,
+          "original": 46.86175324152966,
+          "path": "/held_out_targets/holdout_t3e-4/centered_score_norm_prediction/predicted_curve/peak"
+        },
+        {
+          "absolute_difference": 1.4210854715202004e-14,
+          "new": -9.562220462702449,
+          "original": -9.562220462702463,
+          "path": "/held_out_targets/holdout_t3e-4/centered_score_norm_prediction/predicted_curve/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 7.632783294297951e-17,
+          "new": 0.0474373222427536,
+          "original": 0.04743732224275352,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/rmse_across_seed_bins"
+        },
+        {
+          "absolute_difference": 1.1796119636642288e-16,
+          "new": 0.035117099644713996,
+          "original": 0.03511709964471388,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/mae_across_seed_bins"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 0.7393977850719049,
+          "original": 0.7393977850719053,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/r_squared_across_seed_bins"
+        },
+        {
+          "absolute_difference": 2.6194324487249787e-16,
+          "new": 0.013522207693049466,
+          "original": 0.013522207693049204,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/rmse_of_pooled_curve"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.205479954504361,
+          "original": 3.2054799545043613,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/actual_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.041460380435974,
+          "original": 3.0414603804359746,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/actual_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 0.09805068687952323,
+          "original": 0.09805068687952279,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/actual_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": -0.26207026094790997,
+          "original": -0.26207026094790953,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/actual_curve/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 3.066334535581974,
+          "original": 3.0663345355819747,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/predicted_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": -0.24019680901024643,
+          "original": -0.24019680901024598,
+          "path": "/held_out_targets/holdout_t3e-4/exposure_matched_prediction/balanced_norm/predicted_curve/highest_minus_peak"
+        },
+        {
+          "absolute_difference": 3.3306690738754696e-16,
+          "new": 0.4072761406767273,
+          "original": 0.40727614067672696,
+          "path": "/held_out_targets/holdout_t1e-3/raw_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-16,
+          "new": 0.32806727950240766,
+          "original": 0.32806727950240744,
+          "path": "/held_out_targets/holdout_t1e-3/raw_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 6.661338147750939e-16,
+          "new": 0.4952306679103571,
+          "original": 0.49523066791035775,
+          "path": "/held_out_targets/holdout_t1e-3/raw_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-15,
+          "new": 2.51292179955772,
+          "original": 2.512921799557722,
+          "path": "/held_out_targets/holdout_t1e-3/raw_norm_prediction/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-15,
+          "new": 1.3519330414040445,
+          "original": 1.3519330414040422,
+          "path": "/held_out_targets/holdout_t1e-3/raw_norm_prediction/predicted_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-17,
+          "new": 0.40568965339055324,
+          "original": 0.4056896533905533,
+          "path": "/held_out_targets/holdout_t1e-3/balanced_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 1.1102230246251565e-16,
+          "new": 0.32689477709352144,
+          "original": 0.32689477709352155,
+          "path": "/held_out_targets/holdout_t1e-3/balanced_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 3.552713678800501e-15,
+          "new": 11.064392360524558,
+          "original": 11.064392360524561,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 1.7763568394002505e-15,
+          "new": 9.063183619687543,
+          "original": 9.063183619687544,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": -0.8823157591120296,
+          "original": -0.8823157591120305,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 7.105427357601002e-15,
+          "new": 34.78862607283188,
+          "original": 34.78862607283189,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 7.105427357601002e-15,
+          "new": 45.72161443122361,
+          "original": 45.7216144312236,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/predicted_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 7.105427357601002e-15,
+          "new": 48.46712110015133,
+          "original": 48.467121100151324,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/predicted_curve/peak"
+        },
+        {
+          "absolute_difference": 1.4210854715202004e-14,
+          "new": 13.67849502731945,
+          "original": 13.678495027319435,
+          "path": "/held_out_targets/holdout_t1e-3/centered_score_norm_prediction/predicted_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 1.942890293094024e-16,
+          "new": 0.16100212614954645,
+          "original": 0.16100212614954665,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/rmse_across_seed_bins"
+        },
+        {
+          "absolute_difference": 1.5265566588595902e-16,
+          "new": 0.11666919556888565,
+          "original": 0.1166691955688855,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/mae_across_seed_bins"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-16,
+          "new": 0.8941172838393856,
+          "original": 0.8941172838393854,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/r_squared_across_seed_bins"
+        },
+        {
+          "absolute_difference": 8.326672684688674e-17,
+          "new": 0.15681917019231062,
+          "original": 0.1568191701923107,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/rmse_of_pooled_curve"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.0330649776272045,
+          "original": 4.033064977627205,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/actual_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.0330649776272045,
+          "original": 4.033064977627205,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/actual_curve/peak"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 1.374362296288807,
+          "original": 1.3743622962888078,
+          "path": "/held_out_targets/holdout_t1e-3/exposure_matched_prediction/balanced_norm/actual_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-16,
+          "new": 0.4155136643445894,
+          "original": 0.4155136643445892,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 2.7755575615628914e-16,
+          "new": 0.3385682518559212,
+          "original": 0.33856825185592093,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 3.3306690738754696e-16,
+          "new": 0.7077436206080646,
+          "original": 0.707743620608065,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 1.3322676295501878e-15,
+          "new": 2.3228005302553023,
+          "original": 2.3228005302553036,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.27049719794253,
+          "original": 4.270497197942529,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/predicted_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.27049719794253,
+          "original": 4.270497197942529,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/predicted_curve/peak"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-15,
+          "new": 1.9476966676872274,
+          "original": 1.9476966676872252,
+          "path": "/held_out_targets/holdout_t3e-3/raw_norm_prediction/predicted_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-17,
+          "new": 0.41553772591169846,
+          "original": 0.4155377259116985,
+          "path": "/held_out_targets/holdout_t3e-3/balanced_norm_prediction/rmse"
+        },
+        {
+          "absolute_difference": 5.551115123125783e-17,
+          "new": 0.33875720002965265,
+          "original": 0.3387572000296527,
+          "path": "/held_out_targets/holdout_t3e-3/balanced_norm_prediction/mae"
+        },
+        {
+          "absolute_difference": 2.220446049250313e-16,
+          "new": -0.16209446955201323,
+          "original": -0.16209446955201345,
+          "path": "/held_out_targets/holdout_t3e-3/centered_score_norm_prediction/r_squared"
+        },
+        {
+          "absolute_difference": 1.0658141036401503e-14,
+          "new": 30.465903876759008,
+          "original": 30.46590387675902,
+          "path": "/held_out_targets/holdout_t3e-3/centered_score_norm_prediction/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 1.0658141036401503e-14,
+          "new": 19.35651640858803,
+          "original": 19.356516408588018,
+          "path": "/held_out_targets/holdout_t3e-3/centered_score_norm_prediction/predicted_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 6.938893903907228e-17,
+          "new": 0.04217219787299245,
+          "original": 0.04217219787299252,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/rmse_across_seed_bins"
+        },
+        {
+          "absolute_difference": 1.3877787807814457e-17,
+          "new": 0.031974852303471656,
+          "original": 0.03197485230347164,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/mae_across_seed_bins"
+        },
+        {
+          "absolute_difference": 1.1102230246251565e-16,
+          "new": 0.9967334779524086,
+          "original": 0.9967334779524085,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/r_squared_across_seed_bins"
+        },
+        {
+          "absolute_difference": 2.0816681711721685e-16,
+          "new": 0.02947260180261445,
+          "original": 0.029472601802614243,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/rmse_of_pooled_curve"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 2.529496255831593,
+          "original": 2.5294962558315937,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/actual_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.8035533021189645,
+          "original": 4.803553302118965,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/actual_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.8035533021189645,
+          "original": 4.803553302118965,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/actual_curve/peak"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 2.2740570462873713,
+          "original": 2.2740570462873717,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/actual_curve/peak_minus_lowest"
+        },
+        {
+          "absolute_difference": 4.440892098500626e-16,
+          "new": 2.546660232884906,
+          "original": 2.5466602328849057,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/predicted_curve/lowest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.759459687963489,
+          "original": 4.75945968796349,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/predicted_curve/highest_degree_bin"
+        },
+        {
+          "absolute_difference": 8.881784197001252e-16,
+          "new": 4.759459687963489,
+          "original": 4.75945968796349,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/predicted_curve/peak"
+        },
+        {
+          "absolute_difference": 1.3322676295501878e-15,
+          "new": 2.212799455078583,
+          "original": 2.2127994550785846,
+          "path": "/held_out_targets/holdout_t3e-3/exposure_matched_prediction/balanced_norm/predicted_curve/peak_minus_lowest"
+        }
+      ],
+      "family": "turnover_surface",
+      "max_summary_difference": 2.1316282072803006e-14,
+      "node_rows": 57000,
+      "original_summary_sha256": "c7d69045b30931e45ae1a5bc514f46546281a4af6e9e23f1ec20bfa6dfc3058a",
+      "output_sha256": {
+        "exposure_matched_predictions.csv": "79fca6b0421f8ef2c2342cf20da941a8fd8f737709bd9c1fdb037f135a2f86ac",
+        "graph_curves.json": "97b072e8ec4ad1160373b764f4482698401ba3633822d6d3d9d3648b27071e84",
+        "heldout_predictions.csv": "28edda4f2ce8e3f3d7ff1a91212b00e08067e4f6155bc24e976a193e88d06f59",
+        "node_results.csv": "376c059a811ac36e5dada3672b82ef56bf92a8436fd29b244e336d9ca35ea3da",
+        "summary.json": "f28196c9b8578e1fb868dba6cfedee6962a8811c80b215f93ee125630b8ab544",
+        "turnover_surface.pdf": "7be770e8f9ae9d7b754b85dbc66ee0249a9901245327a0192766f143c38ffd55",
+        "turnover_surface.png": "6d3bdcbabb2fca2815c42fccf99c32bff7ff48d5bfe69cffba191d5e73353482"
+      },
+      "source_sha256": {
+        "scripts/audit_realized_graph.py": "de70965a3f1cb854397424e6efa8934002a68c15d9bee94419c15c90fa1055c0",
+        "scripts/build_control_gensim.py": "ff4466995f33259a55fcb590a1f74b0108f2ae8e84c6592b51e693ca0c0735dd",
+        "scripts/check_control_gensim.py": "0e424f7e1d3e3d8e170c848c991cb48bb665092def1c7c5c1567500ed4ac7d29",
+        "scripts/check_revalidation_repeat.py": "d0439ce2c6963f5b1510b336a2bc43ac1f1e12c7cf5a150b9dcea94de50696eb",
+        "scripts/check_sgns_norm_boundary.py": "ef4391a48ddbcc0f4001abb010c7787c637c3904ebed3104c6a45ffe1617be76",
+        "scripts/check_subsampling_origin.py": "cc067617346d8b4eb9eb669e59ddbb183201cf6c8d4ed5fadeed09ff5f18a013",
+        "scripts/clustering_method_metric_change.py": "381b8b0f5991e62b26a9d8bf91aad3318663f7aa32db043d57ad41c4fdf78588",
+        "scripts/clustering_methods.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/factor_balance.py": "5555cc171cf286641dde1b80762a1d1a3fcd1548b45420908de8c51b8a32440d",
+        "scripts/gensim_training.py": "eb2e8344d6835bb3ede1466e3b3a295f6f3feb8d2b1c609131f7103b0653c74b",
+        "scripts/negative_sampling_control.py": "b2cd62ac5cae1c6cced430979f86b3e5cc0d8e3f4ef9559b46eb8c2739a6c781",
+        "scripts/nets_and_embeddings.py": "020d65c74ed78223f8f0908d76e8d9ed907fbfe35334d212f728b3327328521f",
+        "scripts/plotting.py": "78f78ec4333a3923641b6064d2bcb6bfc020a7840fe094808fa8828f98fc5a50",
+        "scripts/prospective_baselines.py": "5f507849a5ed0534e5a53c7a6e9d7e354d2028198ed3160a4088605fba1fc21d",
+        "scripts/prospective_norm_turnover.py": "6510c435fa89592ff4d21e11384fab5c8e42608795f618add366492fd7f60563",
+        "scripts/report_negative_sampling_control.py": "ddb642234dec1b2b96b023f80f80585e3b5cdc42681076b3581446e37f580461",
+        "scripts/report_negative_sampling_revalidation.py": "218ee6c2986833b6fcc2c1c867d37e1361f984d09996d9acc658369caa5d2eba",
+        "scripts/reproduce_calibration_control.py": "2f09afe6c0f4bf1eae73c26eddfca001b1212bf5c6c58a86a2e6e9857c0384eb",
+        "scripts/revalidate_negative_sampling.py": "a97bb6a49638ba064f489ea6beda68735a3b69f0468be62e04304cfe4e17a99b",
+        "scripts/similarity_scores.py": "a05d47fd5f491b3b3738bf720612246677540d681a1f5d13b203a293f787a748",
+        "scripts/simulate_exact_center_exposure.py": "7e8dd787c446660145776ca59050670a8c52f89454d74a78ed5bdca01bdbfa0d",
+        "scripts/simulate_gensim_threshold_sweep.py": "d748bffe29e8afabdc48a59c0263dab6a4aa61bf2cf22070b5c405aab00c1169",
+        "scripts/simulate_norm_frequency.py": "8ec87ff1c5ac375525593b2b5064d1a1526a0586966b6adc5d8e46e566587279",
+        "scripts/simulate_turnover_surface.py": "d8bf33c7c7e22c623c2f488329a0f7bba57cd1e932f5a963593fe138fcad6bff",
+        "scripts/training_trajectory/metrics.py": "6483ffb983ea2504957010836435624918fee7c4937d13fd28fc87efff248367",
+        "scripts/training_trajectory/report.py": "f76585e69865c1fb3db48cfe0c8ce27f6d8685a385adffd63032adbff2eea99d",
+        "scripts/training_trajectory/reproduce.py": "ebddfe7a4c799479f018f7e5f70916de3f9551c25485efc10391d908debc7cfa",
+        "scripts/training_trajectory/run.py": "48fc73006b272bcf4df7747a00077cd90242f28e964231bc586d89354a9be537",
+        "scripts/training_trajectory/verify.py": "031059f6bce4cfb6db1695310055ebfb768e0dbcdf0a91260292b1d120890e66",
+        "scripts/verify_factor_balance_math.py": "f17a91b48fd1b13ebdb5b12d4515f32abb1bc626bfcb3df9e958d1b49d253e13",
+        "scripts/window_training/continue_windows.py": "e2f77dfcbb437736a9071e7e7523cfbdfcab657e296aaf58ed3a212ae61db6d7",
+        "scripts/window_training/exact_norm_profiles.py": "5485d6d812848c3d71a1a4d25940399d00544890a52f0a0f97e7991d8a26fb93",
+        "scripts/window_training/expected_window.py": "b045e8dd96bea50e0737dd28d449a81c57724dcfafee1b00627b627d92386ac7",
+        "scripts/window_training/normalized_profiles.py": "0f96e6a30465eb0ae752d40c2e17603d7250fdad06ae2d880d4b51246d3efbc3",
+        "scripts/window_training/plot_norm_identifiability.py": "69714ebe6f510278611717f64084f7b34250cf0aca7e902ba75b9272fa2dde9c",
+        "scripts/window_training/report.py": "37972b2ddead23eda4a30a6e28c1baf9680c4d8ce8488c1a47c4edbe55e423a3",
+        "scripts/window_training/report_continuation.py": "d505acc1db58453d7e5e8590365fb44851863ceecc19b3206c5c5648c3458605",
+        "scripts/window_training/reproduce.py": "4bdb3e87ebca0740b77395298d51ac195ce9e55a7db9859cf32c440248d87acd",
+        "scripts/window_training/reproduce_continuation.py": "924c06e16e57d7ea6482a8512fa22d1116d5b7f67e07fa92f05dd6dee9c10a5b",
+        "scripts/window_training/schedule_fork.py": "c98848c9585d113b5b3ff6d5b544491d844a9789a7da0acebd2e3e0d40c9d03a",
+        "scripts/window_training/verify.py": "ac1e3fc2a644285be4a07b8e089877a878f78bf4c09e92fafd264e1c73656d65",
+        "scripts/window_training/verify_continuation.py": "ebc76a405ff16dc0427531c6be0de17c614120f33e7562923684ffe0bde8d4c2"
+      },
+      "summary_bit_identical": false
+    },
+    {
+      "command": [
+        "/private/tmp/pre-issue17-fixed-env/bin/python",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/tmp/issue29-balance/scripts/prospective_baselines.py",
+        "--output",
+        "/Users/fjb5wj/Documents/alt_means_sans_k/research_notes/Repository evidence parcels/baseline_reproduction"
+      ],
+      "differences": [],
+      "family": "prospective_baselines",
+      "max_summary_difference": 0,
+      "original_summary_sha256": "4e6f24afa4769ee00155947c2fdc6468a37d593d5a7ccbf3218140855100a07d",
+      "output_sha256": {
+        "README.md": "020143456bdfbc0e32ba8689a6f5e2338d9068b7d08e83362655eb75f56845f8",
+        "balanced_table.tex": "e65c42645826e766c38aeebeeaaa315bedf4b84fc7515043a0f8677975e3692a",
+        "summary.json": "4e6f24afa4769ee00155947c2fdc6468a37d593d5a7ccbf3218140855100a07d",
+        "table.tex": "525d593e916b4d4d26c651a26261d25dd77bf9b0890f55845b212d606ddde682"
+      },
+      "source_sha256": {
+        "scripts/audit_realized_graph.py": "de70965a3f1cb854397424e6efa8934002a68c15d9bee94419c15c90fa1055c0",
+        "scripts/build_control_gensim.py": "ff4466995f33259a55fcb590a1f74b0108f2ae8e84c6592b51e693ca0c0735dd",
+        "scripts/check_control_gensim.py": "0e424f7e1d3e3d8e170c848c991cb48bb665092def1c7c5c1567500ed4ac7d29",
+        "scripts/check_revalidation_repeat.py": "d0439ce2c6963f5b1510b336a2bc43ac1f1e12c7cf5a150b9dcea94de50696eb",
+        "scripts/check_sgns_norm_boundary.py": "ef4391a48ddbcc0f4001abb010c7787c637c3904ebed3104c6a45ffe1617be76",
+        "scripts/check_subsampling_origin.py": "cc067617346d8b4eb9eb669e59ddbb183201cf6c8d4ed5fadeed09ff5f18a013",
+        "scripts/clustering_method_metric_change.py": "381b8b0f5991e62b26a9d8bf91aad3318663f7aa32db043d57ad41c4fdf78588",
+        "scripts/clustering_methods.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "scripts/factor_balance.py": "5555cc171cf286641dde1b80762a1d1a3fcd1548b45420908de8c51b8a32440d",
+        "scripts/gensim_training.py": "eb2e8344d6835bb3ede1466e3b3a295f6f3feb8d2b1c609131f7103b0653c74b",
+        "scripts/negative_sampling_control.py": "b2cd62ac5cae1c6cced430979f86b3e5cc0d8e3f4ef9559b46eb8c2739a6c781",
+        "scripts/nets_and_embeddings.py": "020d65c74ed78223f8f0908d76e8d9ed907fbfe35334d212f728b3327328521f",
+        "scripts/plotting.py": "78f78ec4333a3923641b6064d2bcb6bfc020a7840fe094808fa8828f98fc5a50",
+        "scripts/prospective_baselines.py": "5f507849a5ed0534e5a53c7a6e9d7e354d2028198ed3160a4088605fba1fc21d",
+        "scripts/prospective_norm_turnover.py": "6510c435fa89592ff4d21e11384fab5c8e42608795f618add366492fd7f60563",
+        "scripts/report_negative_sampling_control.py": "ddb642234dec1b2b96b023f80f80585e3b5cdc42681076b3581446e37f580461",
+        "scripts/report_negative_sampling_revalidation.py": "218ee6c2986833b6fcc2c1c867d37e1361f984d09996d9acc658369caa5d2eba",
+        "scripts/reproduce_calibration_control.py": "2f09afe6c0f4bf1eae73c26eddfca001b1212bf5c6c58a86a2e6e9857c0384eb",
+        "scripts/revalidate_negative_sampling.py": "a97bb6a49638ba064f489ea6beda68735a3b69f0468be62e04304cfe4e17a99b",
+        "scripts/similarity_scores.py": "a05d47fd5f491b3b3738bf720612246677540d681a1f5d13b203a293f787a748",
+        "scripts/simulate_exact_center_exposure.py": "7e8dd787c446660145776ca59050670a8c52f89454d74a78ed5bdca01bdbfa0d",
+        "scripts/simulate_gensim_threshold_sweep.py": "d748bffe29e8afabdc48a59c0263dab6a4aa61bf2cf22070b5c405aab00c1169",
+        "scripts/simulate_norm_frequency.py": "8ec87ff1c5ac375525593b2b5064d1a1526a0586966b6adc5d8e46e566587279",
+        "scripts/simulate_turnover_surface.py": "d8bf33c7c7e22c623c2f488329a0f7bba57cd1e932f5a963593fe138fcad6bff",
+        "scripts/training_trajectory/metrics.py": "6483ffb983ea2504957010836435624918fee7c4937d13fd28fc87efff248367",
+        "scripts/training_trajectory/report.py": "f76585e69865c1fb3db48cfe0c8ce27f6d8685a385adffd63032adbff2eea99d",
+        "scripts/training_trajectory/reproduce.py": "ebddfe7a4c799479f018f7e5f70916de3f9551c25485efc10391d908debc7cfa",
+        "scripts/training_trajectory/run.py": "48fc73006b272bcf4df7747a00077cd90242f28e964231bc586d89354a9be537",
+        "scripts/training_trajectory/verify.py": "031059f6bce4cfb6db1695310055ebfb768e0dbcdf0a91260292b1d120890e66",
+        "scripts/verify_factor_balance_math.py": "f17a91b48fd1b13ebdb5b12d4515f32abb1bc626bfcb3df9e958d1b49d253e13",
+        "scripts/window_training/continue_windows.py": "e2f77dfcbb437736a9071e7e7523cfbdfcab657e296aaf58ed3a212ae61db6d7",
+        "scripts/window_training/exact_norm_profiles.py": "5485d6d812848c3d71a1a4d25940399d00544890a52f0a0f97e7991d8a26fb93",
+        "scripts/window_training/expected_window.py": "b045e8dd96bea50e0737dd28d449a81c57724dcfafee1b00627b627d92386ac7",
+        "scripts/window_training/normalized_profiles.py": "0f96e6a30465eb0ae752d40c2e17603d7250fdad06ae2d880d4b51246d3efbc3",
+        "scripts/window_training/plot_norm_identifiability.py": "69714ebe6f510278611717f64084f7b34250cf0aca7e902ba75b9272fa2dde9c",
+        "scripts/window_training/report.py": "37972b2ddead23eda4a30a6e28c1baf9680c4d8ce8488c1a47c4edbe55e423a3",
+        "scripts/window_training/report_continuation.py": "d505acc1db58453d7e5e8590365fb44851863ceecc19b3206c5c5648c3458605",
+        "scripts/window_training/reproduce.py": "4bdb3e87ebca0740b77395298d51ac195ce9e55a7db9859cf32c440248d87acd",
+        "scripts/window_training/reproduce_continuation.py": "924c06e16e57d7ea6482a8512fa22d1116d5b7f67e07fa92f05dd6dee9c10a5b",
+        "scripts/window_training/schedule_fork.py": "c98848c9585d113b5b3ff6d5b544491d844a9789a7da0acebd2e3e0d40c9d03a",
+        "scripts/window_training/verify.py": "ac1e3fc2a644285be4a07b8e089877a878f78bf4c09e92fafd264e1c73656d65",
+        "scripts/window_training/verify_continuation.py": "ebc76a405ff16dc0427531c6be0de17c614120f33e7562923684ffe0bde8d4c2"
+      },
+      "summary_bit_identical": true
+    }
+  ],
+  "packages": {
+    "gensim": "4.4.0",
+    "matplotlib": "3.10.8",
+    "networkx": "3.6.1",
+    "numpy": "2.4.1",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+  },
+  "runtime": "3.13.12 (main, Feb 12 2026, 01:06:02) [Clang 21.1.4 ]"
+}

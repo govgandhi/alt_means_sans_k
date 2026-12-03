@@ -1,0 +1,28 @@
+{
+ "Gensim, 5 epochs (5 fresh seeds)": {
+  "partial_s_logdeg_given_kl": -0.7909136072662065,
+  "partial_s_kl_given_logdeg": -0.26947484940613387,
+  "partial_s_logpairs_given_kl": -0.7938031398291509,
+  "median_shortfall_deg1": 0.3378744178566758
+ },
+ "smooth walk, 5 epochs": {
+  "partial_s_logdeg_given_kl": -0.930590211424726,
+  "partial_s_kl_given_logdeg": -0.4369777505685081,
+  "partial_s_logpairs_given_kl": -0.9331482533313072,
+  "median_shortfall_deg1": 0.405576932264349
+ },
+ "Gensim, epoch 5 of 30": {
+  "partial_s_logdeg_given_kl": -0.3123614403852948,
+  "partial_s_kl_given_logdeg": -0.10095058361054982,
+  "partial_s_logpairs_given_kl": -0.3167044687795003,
+  "median_shortfall_deg1": 0.2021667195501376
+ },
+ "Gensim, epoch 10 of 30": {
+  "partial_s_logdeg_given_kl": -0.11204806651233302,
+  "partial_s_kl_given_logdeg": -0.0841326389531738,
+  "partial_s_logpairs_given_kl": -0.11617153875724902,
+  "median_shortfall_deg1": 0.08992728645700604
+ },
+ "F1_passed": true,
+ "F2_passed": false
+}

@@ -1,0 +1,189 @@
+CELL 0 exec None DUPLICATE 05 cell0
+CELL 1 exec None DUPLICATE 05 cell1
+CELL 2 exec None DUPLICATE 08 cell2
+CELL 3 exec 8 
+import time
+import pandas as pd
+import numpy as np
+from copy import deepcopy
+import sys
+import os
+import csv
+from itertools import cycle
+import warnings
+
+# Suppress all warnings
+warnings.filterwarnings("ignore")
+# warnings.resetwarnings() # To change it back (optional)
+
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+
+from scripts.similarity_scores import get_scores
+
+from scripts.similarity_scores import clustering_method_values
+from scripts.nets_and_embeddings import load_net_and_embedding
+
+
+def process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, params,csv_file_path):
+    start_time = time.perf_counter()
+
+    if not os.path.isdir(f"{path_name}/Run_{run_no}/"):
+        os.mkdir(f"{path_name}/Run_{run_no}/")
+
+    params['mu'] = mu
+    #result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+    load_path = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}_minc{params['minc']}/Run_{run_no}/"
+    net, community_table, emb = load_net_and_embedding(params, emb_params, load_path )
+    emb = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+
+    result_run_mu = clustering_method_values(net, community_table, emb, score_keys,device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, mu] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu,elapsed_time)
+    return run_no, mu, result_run_mu
+
+def save_accumulated_results(results, pathname, score_keys):
+    for run_no, mu, result_run_mu in results:
+        df = pd.DataFrame.from_dict(result_run_mu, orient='index')
+        df.reset_index(inplace=True)
+        df.columns = ['mu'] + list(df.columns[1:])
+        df.to_csv(f"{pathname}/Run_{run_no}/mu_{mu:.2f}_change.csv", index=False)
+
+accumulator = []  # List to accumulate results for each run and mu
+N=10000
+params = {
+    "N": N,
+    "k": 50,
+    "maxk":  int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+    }
+                
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+#If you want to test faster for results, remove belief_prop, then optics and dbscan for now and add them separately.
+score_keys = ['proposed']
+
+
+num_cores = 10
+runs = np.arange(1, 11)
+#runs = np.arange(5, 11)
+
+mu_values = np.round(np.arange(0.05, 1.05, 0.05),decimals=2)
+
+
+test_run=False
+
+device_names = [f"cuda:{i}" for i in [0,1]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_{params['N']}_{params['k']}_{params['tau']}"
+if test_run:
+    path_name += "_test_run"
+
+
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+#path_name = create_unique_folder(path_name)
+path_name =  f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_metric_change_{params['N']}_{params['k']}_{params['tau']}"
+
+csv_file_path = path_name + "/result_stream.csv"
+
+print("Hello, you can find results at:\n",path_name)
+
+# with open(csv_file_path, 'w', newline='') as csv_file:
+#     csv_writer = csv.writer(csv_file)
+#     csv_writer.writerow(['run_no', 'mu'] + score_keys)
+
+for run_no in runs:
+    start_time = time.perf_counter()
+
+    for mu, device_name in zip(mu_values, cycle(device_names)):
+        
+        run_no, mu, result_run_mu = process_and_save_result(run_no, mu, path_name, score_keys, device_name, emb_params, deepcopy(params),csv_file_path)
+        
+    print(f"Run took: {time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}")
+[full stream in extraction]
+2 14.62015007995069
+10 0.25 15.081718523055315
+10 0.3 15.0589192006737
+10 0.35 15.04330744035542
+10 0.4 15.488236762583256
+10 0.45 15.004566250368953
+10 0.5 14.355004230514169
+10 0.55 16.529352393001318
+10 0.6 16.427294740453362
+10 0.65 18.36054521985352
+10 0.7 48.20986884459853
+10 0.75 54.400070276111364
+10 0.8 57.86822867579758
+10 0.85 74.1354395672679
+10 0.9 64.65741069428623
+10 0.95 72.0230662561953
+10 1.0 70.75793303735554
+Run took: 646.3175615184009, avg time per mu_val: 32.31587841790169
+
+CELL 4 exec None 
+
+CELL 5 exec None DUPLICATE 10 cell5
+ERROR FileNotFoundError: [Errno 2] No such file or directory: '/nobackup/gogandhi/alt_means_sans_k/data/experiment_mu_change_10000_50_3.0_old/result_stream.csv'
+CELL 6 exec 11 DUPLICATE 09 cell6
+     run_no    mu    kmeans    dbscan    optics    xmeans   infomap   flatsbm  \
+0         1  0.05  0.955903  0.303812  0.018488  0.971185  1.000000  0.963294   
+1         1  0.10  0.917544  0.026454  0.001451  0.824360  1.000000  0.956679   
+2         1  0.15  0.836946  0.029834  0.000622  0.825488  1.000000  1.000000   
+3         1  0.20  0.865986  0.041503  0.000214  0.802344  0.097955  1.000000   
+4         1  0.25  0.934307  0.010645  0.000077  0.881747  0.881565  0.755116   
+..      ...   ...       ...       ...       ...       ...       ...       ...   
+195       9  0.10  0.899374  0.146000  0.000429  0.729446  1.000000  0.935574   
+196       9  0.15  0.871431  0.014925  0.000710  0.816328  0.999389  0.706087   
+197      10  0.05  0.862873  0.274585  0.048256  0.859978  1.000000  0.912298   
+198      10  0.10  0.999689  0.023493  0.000091  0.897715  1.000000  0.991292   
+199      10  0.15  0.903118  0.022280  0.000513  0.835097  1.000000  1.000000   
+
+     proposed  
+0    0.821190  
+1    0.670608  
+2    0.553389  
+3    0.575628  
+4    0.442675  
+..        ...  
+195  0.629615  
+196  0.702929  
+197  0.789600  
+198  0.727602  
+199  0.723406  
+
+[200 rows x 9 columns]
+CELL 7 exec None DUPLICATE 08 cell6

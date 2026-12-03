@@ -1,0 +1,542 @@
+are_angles_important/LFR Testing.ipynb
+CELL 0 exec=1
+import numpy as np
+import networkx as nx
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+import pandas as pd
+import lfr  # Make sure this package is installed
+def create_network(params={
+    "N": 1000,     # number of nodes
+    "k": 6,        # average degree
+    "maxk": 25,    # maximum degree
+    "minc": 25,    # minimum community size
+    "maxc": 250,   # maximum community size
+    "tau": 2,      # degree exponent
+    "tau2": 1.5,   # community size exponent
+    "mu": 0.01,     # mixing rate
+}):
+    ng = lfr.NetworkGenerator()
+    data = ng.generate(**params)
+    net = data["net"]                  # scipy.csr_sparse matrix
+    community_table = data["community_table"]  # pandas DataFrame
+    seed = data["seed"]                # Seed value
+    return net, community_table, seed
+A, community_labels, _ = create_network()
+G = nx.from_scipy_sparse_array(A)
+node_to_community = community_labels.set_index('node_id')['community_id'].to_dict()
+unique_communities = sorted(set(node_to_community.values()))
+colors = plt.cm.get_cmap('tab10', len(unique_communities))
+community_to_color = {community: colors(i) for i, community in enumerate(unique_communities)}
+node_colors = [community_to_color[node_to_community[node]] for node in G.nodes()]
+plt.figure(figsize=(10, 8))
+pos = nx.spring_layout(G, seed=42)  # Compute the layout for visualization
+nx.draw_networkx_nodes(G, pos, node_color=node_colors, node_size=50)
+nx.draw_networkx_edges(G, pos, alpha=0.5, width=0.5)
+plt.axis('off')
+plt.title('LFR Network with Communities')
+community_counts = community_labels['community_id'].value_counts().to_dict()
+legend_elements = [
+    Patch(facecolor=community_to_color[comm],
+          label=f'Community {comm} ({community_counts[comm]} nodes)')
+    for comm in unique_communities
+]
+plt.legend(handles=legend_elements, loc='best')
+plt.show()
+degrees = [deg for node, deg in G.degree()]
+plt.figure(figsize=(8, 6))
+plt.hist(degrees, bins=30, edgecolor='black')
+plt.xlabel("Degree")
+plt.ylabel("Frequency")
+plt.title("Degree Distribution")
+plt.show()
+community_sizes = list(community_counts.values())
+plt.figure(figsize=(8, 6))
+plt.hist(community_sizes, bins=15, edgecolor='black')
+plt.xlabel("Community Size (number of nodes)")
+plt.ylabel("Frequency")
+plt.title("Community Size Distribution")
+plt.show()
+OUTPUT 0
+/tmp/ipykernel_2564926/1026040512.py:44: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed in 3.11. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap()`` or ``pyplot.get_cmap()`` instead.
+  colors = plt.cm.get_cmap('tab10', len(unique_communities))
+PLAIN <Figure size 1000x800 with 1 Axes>
+IMAGE c0 o1
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE c0 o2
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE c0 o3
+CELL 1 exec=2
+nx.write_edgelist(G,"lfr_edgelist.txt")
+import mercator
+mercator.embed('lfr_edgelist.txt',screen_mode=True)
+OUTPUT 0
+===========================================================================================
+Mercator: accurate embeddings of graphs in the S1 space
+version: 0.9
+started on: 2025/02/19 11:51 UTC
+edgelist filename: lfr_edgelist.txt
+seed: 1739965893
+Loading edgelist......................................................................done.
+Checking number of connected components...............................................done.
+Analyzing degrees.....................................................................done.
+Computing local clustering............................................................done.
+[105 repetitive stream lines retained in full extract]
+    VERBOSE_MODE                           true
+    VERSION                                0.9
+Ended on: 2025/02/19 11:52 UTC
+Elapsed CPU time (embedding):               58.2761 seconds
+    initialization:                          0.0104 seconds
+    parameters inference:                   22.1477 seconds
+    initial positions:                       0.1114 seconds
+    refining positions:                     35.8505 seconds
+    adjusting kappas:                        0.1560 seconds
+===========================================================================================
+CELL 2 exec=None
+Plotting the hyperbolic embedding gotten from mercator
+CELL 3 exec=3
+import numpy as np
+coord_inferred = 'lfr_edgelist.inf_coord'  # Adjust this path if necessary
+data = np.loadtxt(coord_inferred, usecols=[0, 1, 2, 3], dtype={'names': ('name', 'kappa', 'theta', 'radius'), 'formats': ('i', 'f4', 'f4', 'f4')})
+CELL 4 exec=4
+len(set(community_labels['community_id']))
+PLAIN 15
+CELL 5 exec=5
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.patches import Patch
+def plot_hyperbolic_disk(data, community_labels):
+    theta = data['theta']
+    radius = data['radius']
+    node_to_community = dict(zip(community_labels['node_id'], community_labels['community_id']))
+    community_sizes = community_labels['community_id'].value_counts().to_dict()
+    sorted_communities = sorted(community_sizes, key=lambda x: -community_sizes[x])
+    cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+    fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, figsize=(8, 8))
+    for i, comm in enumerate(sorted_communities):
+        community_nodes = community_labels[community_labels['community_id'] == comm]['node_id']
+        comm_theta = [theta[node] for node in community_nodes]
+        comm_radius = [radius[node] for node in community_nodes]
+        ax.scatter(comm_theta, comm_radius, color=cmap(i), alpha=0.7, s=50, label=f'Community {comm} ({community_sizes[comm]} nodes)')
+    ax.set_rticks([])  # Remove radial ticks
+    ax.set_xticklabels([])  # Remove angular tick labels
+    ax.set_ylim(0, np.max(radius))  # Set radial axis limits
+    ax.set_title("Hyperbolic Embedding of the Graph", va='bottom')
+    legend_elements = [
+        Patch(facecolor=cmap(i), label=f'Community {comm} ({community_sizes[comm]} nodes)')
+        for i, comm in enumerate(sorted_communities)
+    ]
+    ax.legend(handles=legend_elements, loc='best')
+    plt.show()
+plot_hyperbolic_disk(data, community_labels)
+OUTPUT 0
+/tmp/ipykernel_2564926/3462166041.py:21: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed in 3.11. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap()`` or ``pyplot.get_cmap()`` instead.
+  cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+PLAIN <Figure size 800x800 with 1 Axes>
+IMAGE c5 o1
+CELL 6 exec=6
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+def plot_theta_distribution(data, community_labels):
+    theta = data['theta']
+    unique_communities = sorted(community_labels['community_id'].unique())
+    cmap = plt.cm.get_cmap('tab20', len(unique_communities))
+    theta_by_community = {comm: [] for comm in unique_communities}
+    for node, comm in zip(community_labels['node_id'], community_labels['community_id']):
+        theta_by_community[comm].append(theta[node])
+    theta_values = [theta_by_community[comm] for comm in unique_communities]
+    plt.figure(figsize=(8, 6))
+    bins = np.linspace(0, np.pi * 2, len(unique_communities)+1)  # Divide 0 to 2π into 20 bins
+    plt.hist(theta_values, bins=bins, density=True, stacked=True,
+             label=[f'Community {comm}' for comm in unique_communities], 
+             color=[cmap(i) for i in range(len(unique_communities))], edgecolor='k', alpha=0.7)
+    plt.xlabel(r"Inferred Angle $(\theta)$")
+    plt.ylabel("Density")
+    plt.title("Angular Distribution of Vertices (Community Breakdown)")
+    plt.legend(loc='upper right', fontsize=8)
+    plt.show()
+plot_theta_distribution(data, community_labels)
+OUTPUT 0
+/tmp/ipykernel_2564926/2832194235.py:11: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed in 3.11. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap()`` or ``pyplot.get_cmap()`` instead.
+  cmap = plt.cm.get_cmap('tab20', len(unique_communities))
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE c6 o1
+CELL 7 exec=None
+CELL 8 exec=7
+import embcom
+emb_params = {
+                "method": "node2vec",
+                "window_length": 10,
+                "walk_length": 80,
+                "num_walks": 10,
+                "dim" : 64,
+                }
+model = embcom.embeddings.Node2Vec(window_length = emb_params['window_length'],
+                           walk_length=emb_params['walk_length'],
+                           num_walks=emb_params['num_walks'])
+model.fit(G)
+emb = model.transform(dim=emb_params['dim'])
+OUTPUT 0
+Ignore this message if you do not use Glove. Otherwise, install glove python package by 'pip install glove_python_binary' 
+CELL 9 exec=8
+np.shape(emb)
+PLAIN (1000, 64)
+CELL 10 exec=149
+import umap
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.patches import Patch
+def plot_umap_with_communities(embedding, community_labels):
+    reducer = umap.UMAP(n_components=2, random_state=42)
+    embedding_2d = reducer.fit_transform(embedding)
+    community_sizes = community_labels['community_id'].value_counts().to_dict()
+    sorted_communities = sorted(community_sizes, key=lambda x: -community_sizes[x])
+    cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+    community_to_color = {comm: cmap(i) for i, comm in enumerate(sorted_communities)}
+    plt.figure(figsize=(10, 7))
+    for comm in sorted_communities:
+        community_nodes = community_labels[community_labels['community_id'] == comm].index
+        plt.scatter(embedding_2d[community_nodes, 0], embedding_2d[community_nodes, 1],
+                    color=community_to_color[comm], s=10, alpha=0.7, label=f'Community {comm} ({community_sizes[comm]} nodes)')
+    plt.title('UMAP Projection of the Node2Vec Embedding (Colored by Community)')
+    plt.xlabel('UMAP Dimension 1')
+    plt.ylabel('UMAP Dimension 2')
+    legend_elements = [
+        Patch(facecolor=community_to_color[comm], label=f'Community {comm} ({community_sizes[comm]} nodes)')
+        for comm in sorted_communities
+    ]
+    plt.legend(handles=legend_elements, loc='best', fontsize=8)
+    plt.show()
+plot_umap_with_communities(emb, community_labels)
+OUTPUT 0
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/umap/umap_.py:1943: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/tmp/ipykernel_1581173/779022159.py:17: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed two minor releases later. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap(obj)`` instead.
+  cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+PLAIN <Figure size 1000x700 with 1 Axes>
+IMAGE c10 o1
+CELL 11 exec=None
+We can see that they are well separated. Let's look at the pairwise angular distance matrix for the coordinates in the hyperbolic and node2vec embedding spaces, and see how similar they are
+CELL 12 exec=9
+from sklearn.metrics.pairwise import cosine_similarity
+CELL 13 exec=None
+cosine_similarity_node2vec_pre = cosine_similarity(emb)
+CELL 14 exec=58
+theta = data['theta']
+n = len(theta)
+cosine_similarity_hyperbolic = np.zeros((n, n))
+for i in range(n):
+    for j in range(n):
+        cosine_similarity_hyperbolic[i, j] = np.cos(theta[i] - theta[j])
+print("Cosine Similarity Matrix for Node2Vec Embedding:")
+print(cosine_similarity_node2vec_pre)
+print("\nCosine Similarity Matrix for Hyperbolic Embedding:")
+print(cosine_similarity_hyperbolic)
+OUTPUT 0
+Cosine Similarity Matrix for Node2Vec Embedding:
+[[1.         0.37919931 0.38931452 ... 0.33854899 0.42014461 0.28380277]
+ [0.37919931 1.         0.83716366 ... 0.38703834 0.37496081 0.24359481]
+ [0.38931452 0.83716366 1.         ... 0.43894165 0.40505283 0.22300286]
+ ...
+ [0.33854899 0.38703834 0.43894165 ... 1.         0.41559851 0.26507086]
+ [0.42014461 0.37496081 0.40505283 ... 0.41559851 1.         0.36757554]
+ [0.28380277 0.24359481 0.22300286 ... 0.26507086 0.36757554 1.        ]]
+Cosine Similarity Matrix for Hyperbolic Embedding:
+[[ 1.         -0.92454261 -0.88251507 ... -0.97142887 -0.55462778
+  -0.0700464 ]
+ [-0.92454261  1.          0.99513805 ...  0.80768567  0.19568199
+   0.44490355]
+ [-0.88251507  0.99513805  1.         ...  0.74568772  0.09814461
+   0.53094602]
+ ...
+ [-0.97142887  0.80768567  0.74568772 ...  1.          0.73626405
+  -0.16870274]
+ [-0.55462778  0.19568199  0.09814461 ...  0.73626405  1.
+  -0.79120505]
+ [-0.0700464   0.44490355  0.53094602 ... -0.16870274 -0.79120505
+   1.        ]]
+CELL 15 exec=65
+print(np.min(cosine_similarity_node2vec_pre),np.min(cosine_similarity_hyperbolic))
+import numpy as np
+from scipy.stats import pearsonr
+cosine_similarity_node2vec = 2 * cosine_similarity_node2vec_pre - 1
+print(np.min(cosine_similarity_node2vec),np.min(cosine_similarity_hyperbolic))
+OUTPUT 0
+0.0233214432247616 -1.0
+-0.9533571135504768 -1.0
+CELL 16 exec=152
+plt.hist(np.arccos(cosine_similarity_node2vec[np.triu_indices(1000, k = 1)]), bins=100,label='n2v post lin trans')
+plt.hist(np.arccos(cosine_similarity_hyperbolic[np.triu_indices(1000, k = 1)]), bins=100, label='hype')
+plt.legend()
+PLAIN <matplotlib.legend.Legend at 0x7c46fceffcd0>
+PLAIN <Figure size 640x480 with 1 Axes>
+IMAGE c16 o1
+CELL 17 exec=17
+data.dtype.names, data
+PLAIN (('name', 'kappa', 'theta', 'radius'),
+ array([(  0,  1.91854, 2.27971  , 16.5198),
+        (  1,  4.25451, 4.71866  , 14.927 ),
+        (  2,  1.79482, 5.60833  , 16.6532),
+        (  3,  2.47806, 0.218548 , 16.008 ),
+        (  4,  1.98202, 0.796115 , 16.4547),
+        (  5,  2.22072, 3.94687  , 16.2273),
+        (  6,  3.11334, 5.9754   , 15.5516),
+        (  7,  2.78354, 0.259579 , 15.7755),
+        (  8,  2.77424, 5.08175  , 15.7822),
+[982 array lines in full extract]
+        (991, 21.2804 , 5.64478  , 11.7074),
+        (992, 19.0953 , 1.79622  , 11.9241),
+        (993, 19.34   , 1.78125  , 11.8986),
+        (994, 25.1988 , 4.7871   , 11.3694),
+        (995, 27.2913 , 4.76677  , 11.2098),
+        (996, 26.3077 , 4.82575  , 11.2832),
+        (997, 22.6085 , 1.19262  , 11.5863),
+        (998, 26.7683 , 5.86598  , 11.2485),
+        (999, 33.0916 , 3.83312  , 10.8244)],
+       dtype=[('name', '<i4'), ('kappa', '<f4'), ('theta', '<f4'), ('radius', '<f4')]))
+CELL 18 exec=19
+import numpy as np
+from scipy.stats import pearsonr, spearmanr
+from scipy.spatial import procrustes
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+def center_embeddings(V):
+    term  = V - np.mean(V, axis=0)
+    return term/ np.linalg.norm(term)
+def calculate_normalized_embedding_loss(V_a, V_b):
+    V_a_centered = center_embeddings(V_a)
+    V_b_centered = center_embeddings(V_b)
+    C_a = cosine_similarity(V_a_centered)
+    C_b = cosine_similarity(V_b_centered)
+    N = V_a.shape[0]
+    loss = 0
+    for i in range(N):
+        for j in range(i+1, N):
+            loss += np.abs(C_a[i, j] - C_b[i, j])
+    normalized_loss = (2 / (N * (N - 1))) * loss
+    return normalized_loss
+CELL 19 exec=None
+theta = data['theta']  # Converting theta into x,y coordinates on disk of radius 1
+Vh = np.column_stack((np.cos(theta), np.sin(theta))) # This is already centred, so we don't have to worry
+Vn = center_embeddings(emb)
+loss = calculate_normalized_embedding_loss(Vh, Vn)
+mtx1, mtx2, disparity = procrustes(cosine_similarity_node2vec, cosine_similarity_hyperbolic)
+indices = np.triu_indices_from(cosine_similarity_node2vec, k=1)
+matrix_1_flat = cosine_similarity_node2vec[indices]
+matrix_2_flat = cosine_similarity_hyperbolic[indices]
+pearson_corr, _ = pearsonr(matrix_1_flat, matrix_2_flat)
+spearman_corr, _ = spearmanr(matrix_1_flat, matrix_2_flat)
+frobenius_norm = np.linalg.norm(cosine_similarity_node2vec - cosine_similarity_hyperbolic, ord='fro')
+print(f"Pearson Correlation: {pearson_corr}")
+print(f"Spearman Correlation: {spearman_corr}")
+print(f"Procrustes Disparity: {disparity}") # smaller is better aligned
+print(f"Normalized Embedding Loss: {loss}")
+OUTPUT 0
+Pearson Correlation: 0.4739049507935453
+Spearman Correlation: 0.41457976977996447
+Procrustes Disparity: 0.7096659585283295
+Normalized Embedding Loss: 0.5415879178823049
+CELL 20 exec=None
+OUTPUT 0
+Pearson Correlation: 0.4739049507935452
+Spearman Correlation: 0.41457976977996447
+Procrustes Disparity: 0.7096659585283294
+Normalized Embedding Loss: 0.5415879178823049
+CELL 21 exec=1
+CELL 22 exec=78
+hype_dists = data['radius']
+n2v_dists  = np.linalg.norm(emb,axis=1)
+CELL 23 exec=79
+pearson_corr, _ = pearsonr(hype_dists, n2v_dists)
+spearman_corr, _ = spearmanr(hype_dists, n2v_dists)
+print(f"Pearson Correlation: {pearson_corr}")
+print(f"Spearman Correlation: {spearman_corr}")
+OUTPUT 0
+Pearson Correlation: 0.12671805293594426
+Spearman Correlation: 0.1006973192286987
+CELL 24 exec=80
+degrees = [i[1] for i in (nx.degree(G))]
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
+ax1.scatter(degrees, n2v_dists, alpha=0.5, color='orange')
+ax1.set_xlabel('Degree')
+ax1.set_ylabel('L2 Norms')
+ax1.set_title('Scatter Plot: Degree vs L2 Norms')
+ax2.scatter(degrees, hype_dists, alpha=0.5, color='blue')
+ax2.set_xlabel('Degree')
+ax2.set_ylabel('Hyperbolic Radii')
+ax2.set_title('Scatter Plot: Degree vs Hyperbolic Radii')
+plt.tight_layout()
+plt.show()
+PLAIN <Figure size 1200x600 with 2 Axes>
+IMAGE c24 o0
+CELL 25 exec=None
+CELL 26 exec=22
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import eigs
+import matplotlib.pyplot as plt
+import math
+def angular_synchronization(n, measurements):
+    """
+    Compute the angles on S^1 via angular synchronization.
+    Parameters:
+    - n: int, number of nodes.
+    - measurements: list of tuples (i, j, delta_theta) indicating that
+      measurement from node i to node j is delta_theta (in radians).
+    Returns:
+    - theta_est: numpy array of estimated angles for each node.
+    """
+    row = []
+    col = []
+    data = []
+    for i, j, delta in measurements:
+        row.append(i)
+        col.append(j)
+        data.append(np.exp(1j * delta))
+        row.append(j)
+        col.append(i)
+        data.append(np.exp(-1j * delta))
+    H = coo_matrix((data, (row, col)), shape=(n, n)).tocsr()
+    vals, vecs = eigs(H, k=1, which='LM')
+    v = vecs[:, 0]
+    v = v / np.abs(v)
+    theta_est = np.angle(v)
+    return theta_est
+import numpy as np
+def align_angles(theta_true, theta_est):
+    """
+    Align estimated angles to the true angles by finding the optimal global offset.
+    Parameters:
+      theta_true : numpy.ndarray
+          The ground truth angles (in radians).
+      theta_est : numpy.ndarray
+          The estimated angles (in radians).
+    Returns:
+      theta_est_aligned : numpy.ndarray
+          The estimated angles shifted by the optimal offset.
+      offset : float
+          The computed optimal offset.
+    """
+    differences = np.exp(1j * (theta_true - theta_est))
+    offset = np.angle(np.mean(differences))
+    theta_est_aligned = (theta_est + offset) % (2 * np.pi)
+    return theta_est_aligned, offset
+n_nodes = len(G.nodes())
+np.random.seed(42)
+true_angles = np.array([datum['theta'] for datum in data] )
+cosine_similarity_node2vec = cosine_similarity((emb))
+measurements = []
+for i in range(n_nodes):
+    for j in range(i+1, n_nodes):
+        measurements.append((i, j, math.acos(cosine_similarity_node2vec[i][j])))
+theta_est = angular_synchronization(n_nodes, measurements)
+theta_aligned, offset = align_angles(true_angles, theta_est)
+print("Optimal offset:", offset)
+OUTPUT 0
+Optimal offset: -0.816873130574169
+CELL 27 exec=26
+n_printb = 0
+n_printe = 999
+plt.figure(figsize=(8,4))
+plt.scatter(range(n_printb,n_printe), true_angles[n_printb:n_printe], c='blue', label='True Angles')
+plt.scatter(range(n_printb,n_printe), theta_aligned[n_printb:n_printe], c='red', marker='x', label='Estimated Angles')
+plt.xlabel('Node index')
+plt.ylabel('Angle (radians)')
+plt.legend()
+plt.title('Angular Synchronization: True vs Estimated Angles')
+plt.show()
+PLAIN <Figure size 800x400 with 1 Axes>
+IMAGE c27 o0
+CELL 28 exec=146
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import eigs
+def angular_synchronization(n, measurements):
+    """
+    Compute the angles on S^1 via angular synchronization.
+    Parameters:
+      n: int, number of nodes.
+      measurements: list of tuples (i, j, delta_theta) indicating that
+        the measurement from node i to node j is delta_theta (in radians).
+    Returns:
+      theta_est: numpy array of estimated angles for each node.
+    """
+    row = []
+    col = []
+    data = []
+    for i, j, delta in measurements:
+        row.append(i)
+        col.append(j)
+        data.append(np.exp(1j * delta))
+        row.append(j)
+        col.append(i)
+        data.append(np.exp(-1j * delta))
+    H = coo_matrix((data, (row, col)), shape=(n, n)).tocsr()
+    vals, vecs = eigs(H, k=1, which='LM')
+    v = vecs[:, 0]
+    v = v / np.abs(v)
+    theta_est = np.angle(v)
+    return theta_est
+def align_angles(theta_true, theta_est):
+    """
+    Align estimated angles to the true angles by finding the optimal global offset.
+    Parameters:
+      theta_true : numpy.ndarray
+          The ground truth angles (in radians).
+      theta_est : numpy.ndarray
+          The estimated angles (in radians).
+    Returns:
+      theta_est_aligned : numpy.ndarray
+          The estimated angles shifted by the optimal offset.
+      offset : float
+          The computed optimal offset.
+    """
+    differences = np.exp(1j * (theta_true - theta_est))
+    offset = np.angle(np.mean(differences))
+    theta_est_aligned = (theta_est + offset) % (2 * np.pi)
+    return theta_est_aligned, offset
+n = len(G.nodes())
+true_angles = data['theta']
+cosine_matrix = cosine_similarity(emb - np.mean(emb, axis=0))
+measurements = []
+for i in range(n):
+    for j in range(i+1, n):
+        cos = (cosine_matrix[i, j])
+        delta = math.acos(cos)
+        measurements.append((i, j, delta))
+theta_est = angular_synchronization(n_nodes, measurements)
+theta_aligned, offset = align_angles(true_angles, theta_est)
+print("Optimal offset:", offset)
+plt.figure(figsize=(8,4))
+plt.scatter(range(n_nodes), true_angles, c='blue', label='True Angles')
+plt.scatter(range(n_nodes), theta_aligned, c='red', marker='x', label='Estimated Angles')
+plt.xlabel('Node index')
+plt.ylabel('Angle (radians)')
+plt.legend()
+plt.title('Angular Synchronization: True vs Estimated Angles')
+plt.show()
+OUTPUT 0
+Optimal offset: 2.3163870435131155
+PLAIN <Figure size 800x400 with 1 Axes>
+IMAGE c28 o1
+CELL 29 exec=148
+emb
+PLAIN array([[-0.17911623, -0.81152534, -0.34416151, ..., -0.61777848,
+         0.46045303, -0.41266778],
+       [-0.4938007 , -0.70790505, -0.35416001, ..., -0.1092367 ,
+         0.27545574,  0.0323911 ],
+       [-0.28154674, -0.31251869, -0.23196973, ..., -0.42933348,
+         0.67248881,  0.24205381],
+       ...,
+       [ 0.35051724, -0.14384349, -0.41458556, ...,  0.22159541,
+        -0.29582867,  0.79941386],
+       [-0.02076532, -0.51965487, -0.61322242, ..., -0.09937095,
+        -0.36581871, -0.5636735 ],
+       [-0.28773028, -0.36978519, -0.4054755 , ..., -0.49310684,
+        -0.19824815, -0.08708794]])
+CELL 30 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

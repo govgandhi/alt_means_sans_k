@@ -1,0 +1,98 @@
+CELL 0 exec 1 DUPLICATE 00 cell0
+CELL 1 exec None DUPLICATE 00 cell1
+CELL 2 exec 2 DUPLICATE 00 cell2
+CELL 3 exec 8 DUPLICATE 00 cell3
+667 3
+
+CELL 4 exec 7 
+
+     node_id  community_id
+0          0             1
+1          1             2
+2          2             1
+3          3             1
+4          4             2
+..       ...           ...
+995      995             2
+996      996             2
+997      997             2
+998      998             2
+999      999             2
+
+[1000 rows x 2 columns]
+CELL 5 exec 16 DUPLICATE 00 cell5
+CELL 6 exec 17 DUPLICATE 00 cell6
+CELL 7 exec 6 DUPLICATE 00 cell7
+CELL 8 exec 35 DUPLICATE 00 cell8
+CELL 9 exec 7 DUPLICATE 00 cell9
+CELL 10 exec None DUPLICATE 00 cell10
+CELL 11 exec 17 DUPLICATE 00 cell11
+                                                                                                                         
+CELL 12 exec None DUPLICATE 00 cell12
+CELL 13 exec None DUPLICATE 00 cell13
+CELL 14 exec 18 DUPLICATE 00 cell14
+CELL 15 exec 9 DUPLICATE 00 cell15
+CELL 16 exec 19 
+
+{1, 2, 3}
+CELL 17 exec 18 DUPLICATE 00 cell17
+<Figure size 640x480 with 1 Axes>
+IMAGE saved
+CELL 18 exec 12 DUPLICATE 00 cell18
+'n2v = Node2Vec(fastnode2vec_graph, dim=64, walk_length=100, window=10, p=2.0, q=0.5, workers=15)\n\nn2v.train(epochs=100)\n\nprint(n2v.wv[0])\nn2v.wv.save(f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}.txt.gz.wv")\n'
+CELL 19 exec 13 DUPLICATE 00 cell19
+'from gensim.models import KeyedVectors\n\n#wv = KeyedVectors.load("/data/LFR_n_10000_tau1_3_tau2_1.5_mu_0.2_k_5_mincomm_25_seed_10.txt.gz.wv", mmap=\'r\')\nwv = KeyedVectors.load((f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}.txt.gz.wv"), mmap=\'r\')\n\nlen(wv), len(wv[0]), len(unique_list_of_sets)\n'
+CELL 20 exec None DUPLICATE 00 cell20
+CELL 21 exec 20 DUPLICATE 00 cell21
+CELL 22 exec 21 DUPLICATE 00 cell22
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:1416: FutureWarning: The default value of `n_init` will change from 10 to 'auto' in 1.4. Set the value of `n_init` explicitly to suppress the warning
+  super()._check_params_vs_input(X, default_n_init=10)
+
+Element-centric similarity:
+K-means: 1.0
+DBSCAN: 0.19087314858728066
+OPTICS: 0.24290083673363666
+
+CELL 23 exec None DUPLICATE 00 cell23
+CELL 24 exec 12 DUPLICATE 00 cell24
+CELL 25 exec 28 DUPLICATE 00 cell25
+'\n\nimport pynvml\n\ndef find_gpu_id():\n    pynvml.nvmlInit()\n    num_gpus = pynvml.nvmlDeviceGetCount()\n    \n    gpu_info = []\n    for i in range(num_gpus):\n        handle = pynvml.nvmlDeviceGetHandleByIndex(i)\n        name = pynvml.nvmlDeviceGetName(handle)\n        gpu_info.append(f"GPU {i}: {name}")\n    \n    pynvml.nvmlShutdown()\n    \n    return gpu_info\n\nif __name__ == "__main__":\n    gpu_info = find_gpu_id()\n    for info in gpu_info:\n        print(info)\n'
+CELL 26 exec 13 DUPLICATE 00 cell26
+CELL 27 exec 30 DUPLICATE 00 cell27
+CELL 28 exec 14 DUPLICATE 00 cell28
+w0=2.8579081751172253, b1=15.855637985613585
+
+CELL 29 exec 15 DUPLICATE 00 cell29
+CELL 30 exec 16 DUPLICATE 00 cell30
+CELL 31 exec 18 DUPLICATE 00 cell31
+Element-centric similarity:
+K-means: 0.8768088251741344
+DBSCAN: 0.0
+OPTICS: 0.7591568375392997
+Proposed: 1.0
+
+CELL 32 exec None DUPLICATE 00 cell32
+CELL 33 exec 37 DUPLICATE 00 cell33
+[full stream in extraction]
+ldcore.py:1498: FutureWarning: is_categorical_dtype is deprecated and will be removed in a future version. Use isinstance(dtype, CategoricalDtype) instead
+  if pd.api.types.is_categorical_dtype(vector):
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/seaborn/_oldcore.py:1119: FutureWarning: use_inf_as_na option is deprecated and will be removed in a future version. Convert inf values to NaN before operating instead.
+  with pd.option_context('mode.use_inf_as_na', True):
+
+<Figure size 640x480 with 0 Axes>
+<Figure size 500x500 with 1 Axes>
+IMAGE saved
+CELL 34 exec 32 DUPLICATE 00 cell34
+(1,)
+CELL 35 exec 34 DUPLICATE 00 cell35
+array([  0, 364,  96, ...,  30,  10,  18])
+CELL 36 exec 35 DUPLICATE 00 cell36
+array([-1, -1, -1, ..., -1, -1, -1])
+CELL 37 exec 46 DUPLICATE 00 cell37
+CELL 38 exec 47 DUPLICATE 00 cell38
+array([-1, -1, -1, ..., -1, -1, -1])
+CELL 39 exec 48 DUPLICATE 00 cell39
+ERROR KeyboardInterrupt: 
+CELL 40 exec None 
+
+CELL 41 exec None 

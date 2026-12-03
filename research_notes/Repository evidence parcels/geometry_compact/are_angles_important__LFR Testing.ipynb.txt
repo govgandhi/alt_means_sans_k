@@ -1,0 +1,1944 @@
+are_angles_important/LFR Testing.ipynb
+
+CELL 0 code exec=1
+import numpy as np
+import networkx as nx
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+import pandas as pd
+import lfr  # Make sure this package is installed
+
+# Set the random seed
+#np.random.seed(42)
+
+def create_network(params={
+    "N": 1000,     # number of nodes
+    "k": 6,        # average degree
+    "maxk": 25,    # maximum degree
+    "minc": 25,    # minimum community size
+    "maxc": 250,   # maximum community size
+    "tau": 2,      # degree exponent
+    "tau2": 1.5,   # community size exponent
+    "mu": 0.01,     # mixing rate
+}):
+    ng = lfr.NetworkGenerator()
+    data = ng.generate(**params)
+    net = data["net"]                  # scipy.csr_sparse matrix
+    community_table = data["community_table"]  # pandas DataFrame
+    seed = data["seed"]                # Seed value
+    return net, community_table, seed
+
+# Generate the network and the associated community table
+A, community_labels, _ = create_network()
+
+# Create a NetworkX graph from the sparse matrix
+G = nx.from_scipy_sparse_array(A)
+
+# --- Prepare community information and colors ---
+
+# Assume that the DataFrame `community_labels` has columns "node_id" and "community_id".
+# Create a mapping from each node to its community.
+node_to_community = community_labels.set_index('node_id')['community_id'].to_dict()
+
+# Get the sorted list of unique communities.
+unique_communities = sorted(set(node_to_community.values()))
+
+# Use a colormap (here, 'tab10') to generate a color for each community.
+colors = plt.cm.get_cmap('tab10', len(unique_communities))
+# Map each community to a specific color.
+community_to_color = {community: colors(i) for i, community in enumerate(unique_communities)}
+
+# Create a list of colors for each node based on its community.
+node_colors = [community_to_color[node_to_community[node]] for node in G.nodes()]
+
+# --- Plot the network graph with an updated legend ---
+
+plt.figure(figsize=(10, 8))
+pos = nx.spring_layout(G, seed=42)  # Compute the layout for visualization
+
+# Draw nodes and edges
+nx.draw_networkx_nodes(G, pos, node_color=node_colors, node_size=50)
+nx.draw_networkx_edges(G, pos, alpha=0.5, width=0.5)
+
+plt.axis('off')
+plt.title('LFR Network with Communities')
+
+# Count how many nodes are in each community.
+community_counts = community_labels['community_id'].value_counts().to_dict()
+
+# Create legend entries that include the community id and the number of nodes.
+legend_elements = [
+    Patch(facecolor=community_to_color[comm],
+          label=f'Community {comm} ({community_counts[comm]} nodes)')
+    for comm in unique_communities
+]
+
+plt.legend(handles=legend_elements, loc='best')
+plt.show()
+
+# --- Plot the Degree Distribution ---
+
+# Compute degrees for all nodes in the graph.
+degrees = [deg for node, deg in G.degree()]
+
+plt.figure(figsize=(8, 6))
+plt.hist(degrees, bins=30, edgecolor='black')
+plt.xlabel("Degree")
+plt.ylabel("Frequency")
+plt.title("Degree Distribution")
+plt.show()
+
+# --- Plot the Community Size Distribution ---
+
+# The community sizes are just the counts we computed above.
+community_sizes = list(community_counts.values())
+
+plt.figure(figsize=(8, 6))
+plt.hist(community_sizes, bins=15, edgecolor='black')
+plt.xlabel("Community Size (number of nodes)")
+plt.ylabel("Frequency")
+plt.title("Community Size Distribution")
+plt.show()
+OUTPUT 0
+/tmp/ipykernel_2564926/1026040512.py:44: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed in 3.11. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap()`` or ``pyplot.get_cmap()`` instead.
+  colors = plt.cm.get_cmap('tab10', len(unique_communities))
+PLAIN <Figure size 1000x800 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell0 output1
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell0 output2
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell0 output3
+
+CELL 1 code exec=2
+nx.write_edgelist(G,"lfr_edgelist.txt")
+
+# Just get the embeddings from the library here
+import mercator
+mercator.embed('lfr_edgelist.txt',screen_mode=True)
+
+OUTPUT 0
+===========================================================================================
+Mercator: accurate embeddings of graphs in the S1 space
+version: 0.9
+started on: 2025/02/19 11:51 UTC
+edgelist filename: lfr_edgelist.txt
+seed: 1739965893
+Loading edgelist......................................................................done.
+Checking number of connected components...............................................done.
+Analyzing degrees.....................................................................done.
+Computing local clustering............................................................done.
+Ordering vertices.....................................................................done.
+Properties of the graph
+    Nb vertices:                    1000
+    Nb edges:                       3254
+    Average degree:                 6.508
+    Minimum degree:                 3
+    Maximum degree:                 25
+    Nb of degree class:             23
+    Average clustering:             0.2072
+Inferring parameters...
+           beta      avg. clustering 
+         2.1524               0.4637 
+         1.0762               0.1024 
+         1.6143               0.2968 
+         1.3452               0.1929 
+         1.4798               0.2500 
+         1.4125               0.2291 
+         1.3789               0.2106 
+         1.3621               0.1953 
+         1.3705               0.2097 
+         1.3663               0.2109 
+         1.3642               0.2000 
+         1.3652               0.2030 
+         1.3657               0.2022 
+         1.3660               0.1992 
+         1.3661               0.1967 
+         1.3662               0.1966 
+         1.3662               0.2008 
+         1.3662               0.2054 
+         1.3663               0.2118 
+         1.3662               0.2065 
+                       ...............................................................done.
+Inferred ensemble (random positions)
+    Average degree:                 6.5080
+    Minimum degree:                 3
+    Maximum degree:                 25
+    Average clustering:             0.2065
+    Parameters
+      - beta:                       1.3662
+      - mu:                         0.0283
+      - radius_S1 (R):              159.1549
+Finding initial positions/ordering...
+    Building the weights matrix... Matrix built.
+    Computing eigenvectors using Spectra parameter ncv = 7... Convergence reached.
+    Sum of the angular positions (before adjustment): 13.9620
+                                     .................................................done.
+Refining the positions...
+    ...of vertices      [1,50]......done in 1.8292 seconds (33/50 changed position)
+    ...of vertices    [51,100]......done in 1.8215 seconds (37/50 changed position)
+    ...of vertices   [101,150]......done in 1.8106 seconds (41/50 changed position)
+    ...of vertices   [151,200]......done in 1.7991 seconds (31/50 changed position)
+    ...of vertices   [201,250]......done in 1.8129 seconds (39/50 changed position)
+    ...of vertices   [251,300]......done in 1.8054 seconds (34/50 changed position)
+    ...of vertices   [301,350]......done in 1.8009 seconds (34/50 changed position)
+    ...of vertices   [351,400]......done in 1.7934 seconds (36/50 changed position)
+    ...of vertices   [401,450]......done in 1.7878 seconds (36/50 changed position)
+    ...of vertices   [451,500]......done in 1.7889 seconds (27/50 changed position)
+    ...of vertices   [501,550]......done in 1.7892 seconds (28/50 changed position)
+    ...of vertices   [551,600]......done in 1.7878 seconds (35/50 changed position)
+    ...of vertices   [601,650]......done in 1.7858 seconds (31/50 changed position)
+    ...of vertices   [651,700]......done in 1.7855 seconds (30/50 changed position)
+    ...of vertices   [701,750]......done in 1.7830 seconds (29/50 changed position)
+    ...of vertices   [751,800]......done in 1.7825 seconds (36/50 changed position)
+    ...of vertices   [801,850]......done in 1.7796 seconds (35/50 changed position)
+    ...of vertices   [851,900]......done in 1.7709 seconds (29/50 changed position)
+    ...of vertices   [901,950]......done in 1.7655 seconds (24/50 changed position)
+    ...of vertices  [951,1000]......done in 1.7705 seconds (18/50 changed position)
+                         .............................................................done.
+Updating values of kappa based on inferred positions...
+    Convergence reached after 9 iterations.
+                                                       ...............................done.
+    => Inferred coordinates saved to lfr_edgelist.inf_coord
+Internal parameters and options
+    ALREADY_INFERRED_PARAMETERS_FILENAME   
+    BETA_ABS_MAX                           25
+    BETA_ABS_MIN_GEOMETRIC                 1.01
+    BETA_ABS_MIN_NON_GEOMETRIC             0.01
+    CHARACTERIZATION_MODE                  false
+    CHARACTERIZATION_NB_GRAPHS             100
+    CLEAN_RAW_OUTPUT_MODE                  false
+    CUSTOM_BETA                            false
+    CUSTOM_CHARACTERIZATION_NB_GRAPHS      false
+    CUSTOM_INFERRED_COORDINATES            false
+    CUSTOM_OUTPUT_ROOTNAME_MODE            false
+    CUSTOM_SEED                            false
+    EDGELIST_FILENAME:                     lfr_edgelist.txt
+    EXP_CLUST_NB_INTEGRATION_MC_STEPS      600
+    EXP_DIST_NB_INTEGRATION_STEPS          1000
+    FINDING_MU_STEPS                       100
+    KAPPA_MAX_NB_ITER_CONV                 500
+    KAPPA_POST_INFERENCE_MODE              true
+    MAXIMIZATION_MODE                      true
+    METRICITY_TEST_NB_GRAPHS               100
+    MIN_NB_ANGLES_TO_TRY                   100
+    NUMERICAL_CONVERGENCE_THRESHOLD_1      0.001
+    NUMERICAL_CONVERGENCE_THRESHOLD_2      5e-05
+    NUMERICAL_CONVERGENCE_THRESHOLD_3      0.5
+    NUMERICAL_ZERO                         1e-10
+    QUIET_MODE                             false
+    REFINE_MODE                            false
+    ROOTNAME_OUTPUT:                       lfr_edgelist
+    SEED                                   1739965893
+    VALIDATION_MODE                        false
+    ALL_BETA_MODE                          true
+    NUMERIC_MU_MODE                        true
+    VERBOSE_MODE                           true
+    VERSION                                0.9
+Ended on: 2025/02/19 11:52 UTC
+Elapsed CPU time (embedding):               58.2761 seconds
+    initialization:                          0.0104 seconds
+    parameters inference:                   22.1477 seconds
+    initial positions:                       0.1114 seconds
+    refining positions:                     35.8505 seconds
+    adjusting kappas:                        0.1560 seconds
+===========================================================================================
+
+CELL 2 markdown exec=None
+Plotting the hyperbolic embedding gotten from mercator
+
+CELL 3 code exec=3
+import numpy as np
+
+# Load inferred coordinates from your file
+coord_inferred = 'lfr_edgelist.inf_coord'  # Adjust this path if necessary
+data = np.loadtxt(coord_inferred, usecols=[0, 1, 2, 3], dtype={'names': ('name', 'kappa', 'theta', 'radius'), 'formats': ('i', 'f4', 'f4', 'f4')})
+
+
+CELL 4 code exec=4
+len(set(community_labels['community_id']))
+PLAIN 15
+
+CELL 5 code exec=5
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.patches import Patch
+
+def plot_hyperbolic_disk(data, community_labels):
+    # Extract theta and radius from the data
+    theta = data['theta']
+    radius = data['radius']
+    
+    # Create a mapping from node id to its community id
+    node_to_community = dict(zip(community_labels['node_id'], community_labels['community_id']))
+    
+    # Count the number of nodes in each community
+    community_sizes = community_labels['community_id'].value_counts().to_dict()
+
+    # Sort communities by size (largest first)
+    sorted_communities = sorted(community_sizes, key=lambda x: -community_sizes[x])
+    
+    # Use a colormap with enough distinct colors
+    cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+    
+    # Create a polar plot
+    fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, figsize=(8, 8))
+
+    # Plot each community in descending order of size
+    for i, comm in enumerate(sorted_communities):
+        # Get nodes in this community
+        community_nodes = community_labels[community_labels['community_id'] == comm]['node_id']
+        
+        # Get their corresponding theta and radius
+        comm_theta = [theta[node] for node in community_nodes]
+        comm_radius = [radius[node] for node in community_nodes]
+        
+        # Plot nodes in this community
+        ax.scatter(comm_theta, comm_radius, color=cmap(i), alpha=0.7, s=50, label=f'Community {comm} ({community_sizes[comm]} nodes)')
+
+    # Customize the plot (remove radial labels, angular ticks, etc.)
+    ax.set_rticks([])  # Remove radial ticks
+    ax.set_xticklabels([])  # Remove angular tick labels
+    ax.set_ylim(0, np.max(radius))  # Set radial axis limits
+    
+    # Add a title
+    ax.set_title("Hyperbolic Embedding of the Graph", va='bottom')
+    
+    # Create legend elements for each community
+    legend_elements = [
+        Patch(facecolor=cmap(i), label=f'Community {comm} ({community_sizes[comm]} nodes)')
+        for i, comm in enumerate(sorted_communities)
+    ]
+    ax.legend(handles=legend_elements, loc='best')
+
+    # Show the plot
+    plt.show()
+
+# Example usage:
+# Assuming 'data' is a dictionary containing 'theta' and 'radius' arrays,
+# and 'community_labels' is a pandas DataFrame with 'node_id' and 'community_id'
+plot_hyperbolic_disk(data, community_labels)
+OUTPUT 0
+/tmp/ipykernel_2564926/3462166041.py:21: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed in 3.11. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap()`` or ``pyplot.get_cmap()`` instead.
+  cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+PLAIN <Figure size 800x800 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell5 output1
+
+CELL 6 code exec=6
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+def plot_theta_distribution(data, community_labels):
+    # Extract theta values
+    theta = data['theta']
+    
+    # Get unique communities and their corresponding colors
+    unique_communities = sorted(community_labels['community_id'].unique())
+    cmap = plt.cm.get_cmap('tab20', len(unique_communities))
+    
+    # Group theta values by community
+    theta_by_community = {comm: [] for comm in unique_communities}
+    
+    for node, comm in zip(community_labels['node_id'], community_labels['community_id']):
+        theta_by_community[comm].append(theta[node])
+    
+    # Prepare data for stacked histogram
+    theta_values = [theta_by_community[comm] for comm in unique_communities]
+    
+    # Create a histogram (stacked)
+    plt.figure(figsize=(8, 6))
+    bins = np.linspace(0, np.pi * 2, len(unique_communities)+1)  # Divide 0 to 2π into 20 bins
+    plt.hist(theta_values, bins=bins, density=True, stacked=True,
+             label=[f'Community {comm}' for comm in unique_communities], 
+             color=[cmap(i) for i in range(len(unique_communities))], edgecolor='k', alpha=0.7)
+    
+    # Customize plot
+    plt.xlabel(r"Inferred Angle $(\theta)$")
+    plt.ylabel("Density")
+    plt.title("Angular Distribution of Vertices (Community Breakdown)")
+    
+    # Add legend
+    plt.legend(loc='upper right', fontsize=8)
+    
+    # Show the plot
+    plt.show()
+
+# Call the function to plot the angular distribution with community breakdown
+plot_theta_distribution(data, community_labels)
+
+OUTPUT 0
+/tmp/ipykernel_2564926/2832194235.py:11: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed in 3.11. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap()`` or ``pyplot.get_cmap()`` instead.
+  cmap = plt.cm.get_cmap('tab20', len(unique_communities))
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell6 output1
+
+CELL 7 markdown exec=None
+#### Great, now we plot the embeddings gotten from node2vec for this network
+
+CELL 8 code exec=7
+import embcom
+emb_params = {
+                "method": "node2vec",
+                "window_length": 10,
+                "walk_length": 80,
+                "num_walks": 10,
+                "dim" : 64,
+                }
+model = embcom.embeddings.Node2Vec(window_length = emb_params['window_length'],
+                           walk_length=emb_params['walk_length'],
+                           num_walks=emb_params['num_walks'])
+#model = embcom.embeddings.LaplacianEigenMap()
+model.fit(G)
+emb = model.transform(dim=emb_params['dim'])
+
+OUTPUT 0
+Ignore this message if you do not use Glove. Otherwise, install glove python package by 'pip install glove_python_binary' 
+
+CELL 9 code exec=8
+np.shape(emb)
+PLAIN (1000, 64)
+
+CELL 10 code exec=149
+import umap
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.patches import Patch
+
+def plot_umap_with_communities(embedding, community_labels):
+    # Step 1: Apply UMAP to reduce the dimensionality to 2D
+    reducer = umap.UMAP(n_components=2, random_state=42)
+    embedding_2d = reducer.fit_transform(embedding)
+
+    # Step 2: Count nodes in each community and sort by size (largest first)
+    community_sizes = community_labels['community_id'].value_counts().to_dict()
+    sorted_communities = sorted(community_sizes, key=lambda x: -community_sizes[x])
+
+    # Step 3: Assign colors using `tab20` colormap
+    cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+    community_to_color = {comm: cmap(i) for i, comm in enumerate(sorted_communities)}
+
+    # Step 4: Create a figure
+    plt.figure(figsize=(10, 7))
+
+    # Step 5: Plot each community in order (largest first)
+    for comm in sorted_communities:
+        # Extract nodes belonging to this community
+        community_nodes = community_labels[community_labels['community_id'] == comm].index
+
+        # Get their UMAP coordinates
+        plt.scatter(embedding_2d[community_nodes, 0], embedding_2d[community_nodes, 1],
+                    color=community_to_color[comm], s=10, alpha=0.7, label=f'Community {comm} ({community_sizes[comm]} nodes)')
+
+    # Step 6: Customize the plot
+    plt.title('UMAP Projection of the Node2Vec Embedding (Colored by Community)')
+    plt.xlabel('UMAP Dimension 1')
+    plt.ylabel('UMAP Dimension 2')
+
+    # Step 7: Create a legend with community size
+    legend_elements = [
+        Patch(facecolor=community_to_color[comm], label=f'Community {comm} ({community_sizes[comm]} nodes)')
+        for comm in sorted_communities
+    ]
+    plt.legend(handles=legend_elements, loc='best', fontsize=8)
+
+    # Step 8: Show the plot
+    plt.show()
+
+# Call the function to plot the UMAP visualization with community-based colors
+plot_umap_with_communities(emb, community_labels)
+
+OUTPUT 0
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/umap/umap_.py:1943: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/tmp/ipykernel_1581173/779022159.py:17: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed two minor releases later. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap(obj)`` instead.
+  cmap = plt.cm.get_cmap('tab20', len(sorted_communities))
+PLAIN <Figure size 1000x700 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell10 output1
+
+CELL 11 markdown exec=None
+We can see that they are well separated. Let's look at the pairwise angular distance matrix for the coordinates in the hyperbolic and node2vec embedding spaces, and see how similar they are
+
+CELL 12 code exec=9
+from sklearn.metrics.pairwise import cosine_similarity
+
+CELL 13 code exec=None
+cosine_similarity_node2vec_pre = cosine_similarity(emb)
+
+CELL 14 code exec=58
+# Step 2: Calculate cosine similarity for hyperbolic embedding using theta
+theta = data['theta']
+n = len(theta)
+
+# Create an empty matrix for the cosine similarity
+cosine_similarity_hyperbolic = np.zeros((n, n))
+
+# Fill the cosine similarity matrix
+for i in range(n):
+    for j in range(n):
+        cosine_similarity_hyperbolic[i, j] = np.cos(theta[i] - theta[j])
+
+# Output the cosine similarity matrices
+print("Cosine Similarity Matrix for Node2Vec Embedding:")
+print(cosine_similarity_node2vec_pre)
+
+print("\nCosine Similarity Matrix for Hyperbolic Embedding:")
+print(cosine_similarity_hyperbolic)
+OUTPUT 0
+Cosine Similarity Matrix for Node2Vec Embedding:
+[[1.         0.37919931 0.38931452 ... 0.33854899 0.42014461 0.28380277]
+ [0.37919931 1.         0.83716366 ... 0.38703834 0.37496081 0.24359481]
+ [0.38931452 0.83716366 1.         ... 0.43894165 0.40505283 0.22300286]
+ ...
+ [0.33854899 0.38703834 0.43894165 ... 1.         0.41559851 0.26507086]
+ [0.42014461 0.37496081 0.40505283 ... 0.41559851 1.         0.36757554]
+ [0.28380277 0.24359481 0.22300286 ... 0.26507086 0.36757554 1.        ]]
+Cosine Similarity Matrix for Hyperbolic Embedding:
+[[ 1.         -0.92454261 -0.88251507 ... -0.97142887 -0.55462778
+  -0.0700464 ]
+ [-0.92454261  1.          0.99513805 ...  0.80768567  0.19568199
+   0.44490355]
+ [-0.88251507  0.99513805  1.         ...  0.74568772  0.09814461
+   0.53094602]
+ ...
+ [-0.97142887  0.80768567  0.74568772 ...  1.          0.73626405
+  -0.16870274]
+ [-0.55462778  0.19568199  0.09814461 ...  0.73626405  1.
+  -0.79120505]
+ [-0.0700464   0.44490355  0.53094602 ... -0.16870274 -0.79120505
+   1.        ]]
+
+CELL 15 code exec=65
+# However the range of cosine similarities are -1,1 and 0,1.
+print(np.min(cosine_similarity_node2vec_pre),np.min(cosine_similarity_hyperbolic))
+
+# Inorder to correct it, we do a linear transform:
+import numpy as np
+from scipy.stats import pearsonr
+
+# Assume we have two lists of similarity values:
+# - hyperbolic_sim: cosine similarities from hyperbolic embeddings (range: [-1, 1])
+# - node2vec_sim: cosine similarities from Node2Vec (range: [0, 1])
+
+
+# Step 1: Transform Node2Vec similarities to [-1,1]
+cosine_similarity_node2vec = 2 * cosine_similarity_node2vec_pre - 1
+print(np.min(cosine_similarity_node2vec),np.min(cosine_similarity_hyperbolic))
+
+# # Step 2: Compute Pearson correlation
+# correlation, p_value = pearsonr(cosine_similarity_node2vec, cosine_similarity_hyperbolic)
+
+# print(f"Pearson Correlation: {correlation:.4f}, p-value: {p_value:.4f}")
+OUTPUT 0
+0.0233214432247616 -1.0
+-0.9533571135504768 -1.0
+
+CELL 16 code exec=152
+#plt.hist(cosine_similarity_node2vec_pre[np.triu_indices(1000, k = 1)],bins=100,label='pre trans n2v')
+plt.hist(np.arccos(cosine_similarity_node2vec[np.triu_indices(1000, k = 1)]), bins=100,label='n2v post lin trans')
+plt.hist(np.arccos(cosine_similarity_hyperbolic[np.triu_indices(1000, k = 1)]), bins=100, label='hype')
+plt.legend()
+
+PLAIN <matplotlib.legend.Legend at 0x7c46fceffcd0>
+PLAIN <Figure size 640x480 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell16 output1
+
+CELL 17 code exec=17
+data.dtype.names, data
+PLAIN (('name', 'kappa', 'theta', 'radius'),
+ array([(  0,  1.91854, 2.27971  , 16.5198),
+        (  1,  4.25451, 4.71866  , 14.927 ),
+        (  2,  1.79482, 5.60833  , 16.6532),
+        (  3,  2.47806, 0.218548 , 16.008 ),
+        (  4,  1.98202, 0.796115 , 16.4547),
+        (  5,  2.22072, 3.94687  , 16.2273),
+        (  6,  3.11334, 5.9754   , 15.5516),
+        (  7,  2.78354, 0.259579 , 15.7755),
+        (  8,  2.77424, 5.08175  , 15.7822),
+        (  9,  2.54004, 2.69947  , 15.9586),
+        ( 10,  2.89884, 6.10184  , 15.6943),
+        ( 11,  2.10069, 2.44898  , 16.3384),
+        ( 12,  3.06734, 2.48846  , 15.5814),
+        ( 13,  2.46859, 4.82998  , 16.0157),
+        ( 14,  2.802  , 0.255739 , 15.7623),
+        ( 15,  2.95326, 0.883792 , 15.6571),
+        ( 16,  2.4427 , 1.6714   , 16.0368),
+        ( 17,  1.9406 , 2.384    , 16.497 ),
+        ( 18,  2.98825, 2.58208  , 15.6336),
+        ( 19,  2.97225, 3.52052  , 15.6443),
+        ( 20,  3.34064, 3.44131  , 15.4106),
+        ( 21,  2.00235, 1.13712  , 16.4343),
+        ( 22,  2.85898, 1.87405  , 15.722 ),
+        ( 23,  1.51464, 0.517188 , 16.9926),
+        ( 24,  2.73055, 1.1086   , 15.814 ),
+        ( 25,  2.19312, 1.5397   , 16.2523),
+        ( 26,  2.5339 , 6.12732  , 15.9635),
+        ( 27,  2.23555, 0.298844 , 16.214 ),
+        ( 28,  2.49499, 5.07387  , 15.9944),
+        ( 29,  2.43752, 5.569    , 16.041 ),
+        ( 30,  2.08739, 2.39027  , 16.3511),
+        ( 31,  1.82762, 1.09419  , 16.6169),
+        ( 32,  2.73547, 2.58574  , 15.8104),
+        ( 33,  2.63637, 2.28872  , 15.8842),
+        ( 34,  2.27867, 0.862594 , 16.1758),
+        ( 35,  4.08006, 3.38629  , 15.0107),
+        ( 36,  2.39337, 1.12743  , 16.0776),
+        ( 37,  2.80333, 1.35132  , 15.7614),
+        ( 38,  1.99927, 0.858753 , 16.4374),
+        ( 39,  2.18465, 6.1214   , 16.2601),
+        ( 40,  1.70205, 1.69777  , 16.7593),
+        ( 41,  2.25966, 6.17079  , 16.1925),
+        ( 42,  2.89291, 1.04078  , 15.6984),
+        ( 43,  3.35918, 3.99112  , 15.3996),
+        ( 44,  2.54579, 1.60455  , 15.9541),
+        ( 45,  3.37831, 3.52467  , 15.3882),
+        ( 46,  1.6677 , 5.63191  , 16.8001),
+        ( 47,  2.24901, 3.55611  , 16.202 ),
+        ( 48,  2.25933, 4.84335  , 16.1928),
+        ( 49,  3.40283, 0.495435 , 15.3738),
+        ( 50,  4.14069, 2.00098  , 14.9812),
+        ( 51,  2.2629 , 3.90707  , 16.1897),
+        ( 52,  2.23324, 0.6442   , 16.2161),
+        ( 53,  2.82291, 2.54241  , 15.7474),
+        ( 54,  2.69494, 5.64935  , 15.8402),
+        ( 55,  3.18231, 2.03312  , 15.5078),
+        ( 56,  3.91271, 1.83975  , 15.0945),
+        ( 57,  2.75543, 3.4289   , 15.7958),
+        ( 58,  2.77731, 1.81105  , 15.78  ),
+        ( 59,  3.05556, 5.51764  , 15.589 ),
+        ( 60,  2.8997 , 5.68841  , 15.6938),
+        ( 61,  3.10213, 1.48268  , 15.5588),
+        ( 62,  3.373  , 6.15585  , 15.3914),
+        ( 63,  2.54794, 0.537818 , 15.9524),
+        ( 64,  2.7345 , 2.44472  , 15.8111),
+        ( 65,  2.29165, 6.13033  , 16.1644),
+        ( 66,  1.97368, 2.38947  , 16.4632),
+        ( 67,  2.28015, 0.863287 , 16.1745),
+        ( 68,  1.94108, 3.58571  , 16.4965),
+        ( 69,  2.96181, 2.3641   , 15.6514),
+        ( 70,  3.716  , 0.695437 , 15.1977),
+        ( 71,  3.07448, 1.43397  , 15.5767),
+        ( 72,  1.9916 , 1.23513  , 16.4451),
+        ( 73,  2.33704, 2.51443  , 16.1252),
+        ( 74,  2.35435, 5.0511   , 16.1104),
+        ( 75,  3.07751, 0.121883 , 15.5747),
+        ( 76,  2.18048, 1.05051  , 16.2639),
+        ( 77,  2.44046, 1.94468  , 16.0386),
+        ( 78,  2.48619, 3.43274  , 16.0015),
+        ( 79,  4.14516, 2.00328  , 14.9791),
+        ( 80,  2.29357, 0.804761 , 16.1628),
+        ( 81,  3.54353, 3.82139  , 15.2927),
+        ( 82,  3.01427, 2.3168   , 15.6163),
+        ( 83,  2.1746 , 2.34067  , 16.2693),
+        ( 84,  2.30927, 0.702691 , 16.1491),
+        ( 85,  2.66383, 0.930198 , 15.8634),
+        ( 86,  2.08059, 3.83912  , 16.3577),
+        ( 87,  2.45542, 2.29328  , 16.0264),
+        ( 88,  2.18112, 5.5834   , 16.2633),
+        ( 89,  2.13469, 4.76149  , 16.3063),
+        ( 90,  3.01694, 3.82523  , 15.6145),
+        ( 91,  2.32285, 3.55929  , 16.1374),
+        ( 92,  2.41246, 0.743727 , 16.0617),
+        ( 93,  3.16928, 0.0700573, 15.516 ),
+        ( 94,  2.199  , 0.976033 , 16.247 ),
+        ( 95,  4.90349, 3.66387  , 14.6431),
+        ( 96,  2.2067 , 3.61438  , 16.24  ),
+        ( 97,  2.7876 , 1.41418  , 15.7726),
+        ( 98,  4.58768, 1.99223  , 14.7762),
+        ( 99,  2.31044, 6.13116  , 16.1481),
+        (100,  3.00801, 6.14817  , 15.6204),
+        (101,  3.30747, 3.5101   , 15.4306),
+        (102,  2.19971, 0.800921 , 16.2463),
+        (103,  1.98075, 0.967838 , 16.456 ),
+        (104,  3.9993 , 1.849    , 15.0507),
+        (105,  2.44172, 5.59727  , 16.0376),
+        (106,  2.75742, 3.39818  , 15.7944),
+        (107,  1.99996, 0.85892  , 16.4367),
+        (108,  3.12717, 6.03099  , 15.5427),
+        (109,  2.14487, 2.23618  , 16.2968),
+        (110,  2.79587, 1.38599  , 15.7667),
+        (111,  2.18787, 0.944476 , 16.2571),
+        (112,  2.60686, 5.88338  , 15.9067),
+        (113,  2.79625, 4.95343  , 15.7664),
+        (114,  2.13531, 0.226623 , 16.3057),
+        (115,  3.35913, 1.03738  , 15.3996),
+        (116,  2.76247, 1.96392  , 15.7907),
+        (117,  2.46176, 5.56969  , 16.0212),
+        (118,  3.59262, 3.6579   , 15.2652),
+        (119,  2.3975 , 2.17304  , 16.0741),
+        (120,  2.5592 , 4.97837  , 15.9436),
+        (121,  2.5874 , 0.181078 , 15.9217),
+        (122,  2.35846, 1.28672  , 16.107 ),
+        (123,  2.08525, 4.75715  , 16.3532),
+        (124,  3.34063, 6.15969  , 15.4107),
+        (125,  2.33072, 0.602945 , 16.1306),
+        (126,  2.42486, 5.7947   , 16.0514),
+        (127,  1.9972 , 4.82077  , 16.4395),
+        (128,  2.95212, 1.49468  , 15.6579),
+        (129,  2.49491, 0.161283 , 15.9945),
+        (130,  3.24657, 1.50358  , 15.4678),
+        (131,  2.46543, 3.4325   , 16.0182),
+        (132,  2.43403, 2.42001  , 16.0439),
+        (133,  3.35587, 5.43473  , 15.4015),
+        (134,  2.00103, 1.80006  , 16.4356),
+        (135,  2.48295, 2.57448  , 16.0041),
+        (136,  2.76098, 2.09993  , 15.7918),
+        (137,  3.13109, 1.36531  , 15.5402),
+        (138,  2.82392, 2.63709  , 15.7467),
+        (139,  2.8862 , 5.78482  , 15.7031),
+        (140,  2.37785, 0.290797 , 16.0906),
+        (141,  2.40182, 1.59419  , 16.0705),
+        (142,  2.54489, 2.53032  , 15.9548),
+        (143,  2.46882, 2.57273  , 16.0155),
+        (144,  2.57279, 2.33793  , 15.933 ),
+        (145,  1.91949, 0.195242 , 16.5189),
+        (146,  2.1868 , 0.551961 , 16.2581),
+        (147,  2.04647, 0.845679 , 16.3907),
+        (148,  2.46727, 2.61665  , 16.0167),
+        (149,  4.70262, 3.81371  , 14.7267),
+        (150,  3.07189, 0.50564  , 15.5784),
+        (151,  3.08032, 4.73463  , 15.5729),
+        (152,  2.69735, 2.62039  , 15.8384),
+        (153,  2.8411 , 2.73885  , 15.7346),
+        (154,  2.43378, 3.92229  , 16.0441),
+        (155,  2.22661, 3.94821  , 16.222 ),
+        (156,  2.19417, 0.552524 , 16.2514),
+        (157,  1.87257, 3.91741  , 16.5683),
+        (158,  3.11623, 4.85267  , 15.5497),
+        (159,  2.35352, 5.05074  , 16.1111),
+        (160,  2.79851, 1.88278  , 15.7648),
+        (161,  3.30196, 0.407827 , 15.4339),
+        (162,  3.50567, 3.97529  , 15.3142),
+        (163,  2.35354, 0.166344 , 16.1111),
+        (164,  3.45347, 1.86316  , 15.3442),
+        (165,  1.83346, 6.11433  , 16.6106),
+        (166,  2.45998, 1.12442  , 16.0227),
+        (167,  2.11316, 1.70603  , 16.3266),
+        (168,  4.34089, 3.34639  , 14.8868),
+        (169,  2.85199, 2.61099  , 15.7269),
+        (170,  2.8747 , 5.06199  , 15.7111),
+        (171,  2.70497, 0.137991 , 15.8328),
+        (172,  2.69108, 0.838191 , 15.8431),
+        (173,  2.76769, 2.08151  , 15.7869),
+        (174,  1.96663, 0.519518 , 16.4703),
+        (175,  3.15862, 5.96993  , 15.5227),
+        (176,  2.24802, 2.47825  , 16.2029),
+        (177,  2.68557, 0.402356 , 15.8472),
+        (178,  2.78133, 5.65319  , 15.7771),
+        (179,  2.38324, 0.757603 , 16.0861),
+        (180,  1.96167, 2.35058  , 16.4754),
+        (181,  2.15786, 0.595329 , 16.2847),
+        (182,  2.55688, 1.96117  , 15.9454),
+        (183,  2.68171, 3.40288  , 15.8501),
+        (184,  3.90765, 3.99496  , 15.0971),
+        (185,  3.15332, 5.51181  , 15.5261),
+        (186,  2.45347, 5.93822  , 16.028 ),
+        (187,  2.40676, 0.745302 , 16.0664),
+        (188,  2.20436, 2.59673  , 16.2421),
+        (189,  3.43138, 5.12668  , 15.357 ),
+        (190,  2.26493, 4.74231  , 16.1879),
+        (191,  3.45495, 3.95993  , 15.3434),
+        (192,  2.80235, 1.22275  , 15.7621),
+        (193,  2.78386, 0.983052 , 15.7753),
+        (194,  2.80046, 0.351928 , 15.7634),
+        (195,  2.54389, 4.97215  , 15.9556),
+        (196,  2.71429, 5.60449  , 15.8259),
+        (197,  2.56939, 3.56968  , 15.9356),
+        (198,  3.24191, 3.95629  , 15.4706),
+        (199,  2.21092, 3.41628  , 16.2362),
+        (200,  2.13667, 1.2562   , 16.3045),
+        (201,  2.04451, 5.74581  , 16.3927),
+        (202,  3.28636, 6.09892  , 15.4434),
+        (203,  2.15361, 0.933219 , 16.2887),
+        (204,  2.80686, 5.50731  , 15.7588),
+        (205,  2.92865, 5.55071  , 15.6739),
+        (206,  3.01019, 2.12661  , 15.619 ),
+        (207,  2.85898, 0.202988 , 15.722 ),
+        (208,  2.90197, 3.50088  , 15.6922),
+        (209,  1.7818 , 0.949055 , 16.6677),
+        (210,  3.03222, 2.16363  , 15.6044),
+        (211,  3.14176, 0.788434 , 15.5334),
+        (212,  2.5306 , 5.09052  , 15.9661),
+        (213,  3.52086, 0.920394 , 15.3056),
+        (214,  2.55071, 2.29023  , 15.9502),
+        (215,  2.36498, 6.17463  , 16.1014),
+        (216,  2.36301, 0.951833 , 16.1031),
+        (217,  3.84758, 6.20216  , 15.1281),
+        (218,  2.27852, 1.55247  , 16.1759),
+        (219,  2.54775, 2.6762   , 15.9525),
+        (220,  4.26278, 0.906811 , 14.9231),
+        (221,  2.89224, 0.354843 , 15.6989),
+        (222,  2.28014, 4.96959  , 16.1745),
+        (223,  2.68811, 0.566172 , 15.8453),
+        (224,  2.61506, 2.57177  , 15.9004),
+        (225,  2.77454, 2.36018  , 15.782 ),
+        (226,  2.55682, 0.510136 , 15.9454),
+        (227,  2.16297, 0.703317 , 16.28  ),
+        (228,  4.40702, 6.2058   , 14.8566),
+        (229,  2.84334, 3.4554   , 15.733 ),
+        (230,  3.07627, 1.3818   , 15.5755),
+        (231,  2.57824, 6.10568  , 15.9288),
+        (232,  2.6978 , 2.62327  , 15.8381),
+        (233,  3.08493, 2.68683  , 15.5699),
+        (234,  2.68946, 5.9417   , 15.8443),
+        (235,  2.47975, 1.24739  , 16.0067),
+        (236,  4.22404, 5.40933  , 14.9414),
+        (237,  2.41494, 2.27396  , 16.0596),
+        (238,  3.05666, 1.96561  , 15.5883),
+        (239,  2.38903, 1.94758  , 16.0812),
+        (240,  2.46516, 5.95196  , 16.0185),
+        (241,  2.23977, 6.10952  , 16.2102),
+        (242,  2.26578, 1.04962  , 16.1871),
+        (243,  2.519  , 2.69877  , 15.9752),
+        (244,  2.03177, 1.58511  , 16.4052),
+        (245,  1.93982, 5.70602  , 16.4978),
+        (246,  2.25058, 0.302942 , 16.2006),
+        (247,  2.6493 , 1.72626  , 15.8744),
+        (248,  3.14053, 4.96576  , 15.5342),
+        (249,  3.12779, 1.43781  , 15.5423),
+        (250,  3.67049, 0.457883 , 15.2223),
+        (251,  2.78385, 4.98626  , 15.7753),
+        (252,  2.47225, 2.2709   , 16.0127),
+        (253,  2.88896, 1.09876  , 15.7012),
+        (254,  2.74212, 5.08089  , 15.8055),
+        (255,  2.43479, 1.95351  , 16.0432),
+        (256,  2.5774 , 0.546127 , 15.9294),
+        (257,  3.1223 , 2.56551  , 15.5458),
+        (258,  2.48029, 5.12143  , 16.0062),
+        (259,  2.23687, 1.26831  , 16.2128),
+        (260,  2.08545, 1.925    , 16.353 ),
+        (261,  2.38443, 0.264333 , 16.0851),
+        (262,  2.37258, 1.41748  , 16.095 ),
+        (263,  2.46008, 1.94291  , 16.0226),
+        (264,  2.83363, 1.3214   , 15.7399),
+        (265,  1.94106, 0.597575 , 16.4965),
+        (266,  2.58606, 1.1315   , 15.9227),
+        (267,  2.25175, 0.970554 , 16.1996),
+        (268,  1.53662, 1.52623  , 16.9638),
+        (269,  2.25594, 1.11721  , 16.1958),
+        (270,  2.47005, 2.64866  , 16.0145),
+        (271,  2.3346 , 5.00165  , 16.1273),
+        (272,  2.35203, 0.165124 , 16.1124),
+        (273,  2.0967 , 4.82398  , 16.3422),
+        (274,  2.52872, 2.11061  , 15.9675),
+        (275,  1.80731, 5.60823  , 16.6393),
+        (276,  2.02668, 1.9017   , 16.4102),
+        (277,  2.75039, 0.738668 , 15.7995),
+        (278,  2.13062, 1.25638  , 16.3101),
+        (279,  2.17522, 0.310189 , 16.2687),
+        (280,  6.63037, 5.18972  , 14.0396),
+        (281,  2.5805 , 5.08982  , 15.927 ),
+        (282,  2.72842, 1.44715  , 15.8155),
+        (283,  2.20117, 6.13943  , 16.245 ),
+        (284,  2.1204 , 1.956    , 16.3198),
+        (285,  2.02414, 3.93919  , 16.4127),
+        (286,  2.56873, 5.6707   , 15.9361),
+        (287,  1.86305, 1.79779  , 16.5785),
+        (288,  2.10203, 5.76356  , 16.3372),
+        (289,  4.44112, 1.02074  , 14.8412),
+        (290,  1.9627 , 4.7804   , 16.4743),
+        (291,  2.66039, 3.88185  , 15.866 ),
+        (292,  3.91381, 2.07261  , 15.0939),
+        (293,  2.63507, 2.57553  , 15.8852),
+        (294,  3.30086, 0.49687  , 15.4346),
+        (295,  4.36284, 3.34492  , 14.8767),
+        (296,  3.41186, 2.03531  , 15.3685),
+        (297,  4.28454, 2.06443  , 14.9129),
+        (298,  3.17223, 5.12542  , 15.5141),
+        (299,  2.40774, 1.33503  , 16.0656),
+        (300,  2.3156 , 1.768    , 16.1436),
+        (301,  3.32474, 5.45143  , 15.4202),
+        (302,  2.35749, 5.70986  , 16.1078),
+        (303,  2.8238 , 5.52512  , 15.7468),
+        (304,  2.34208, 1.89333  , 16.1209),
+        (305,  3.63291, 3.65873  , 15.2429),
+        (306,  2.98271, 5.03857  , 15.6373),
+        (307,  2.27325, 3.90805  , 16.1805),
+        (308,  2.2169 , 1.89476  , 16.2308),
+        (309,  3.3877 , 2.03147  , 15.3827),
+        (310,  2.86452, 3.49393  , 15.7182),
+        (311,  2.67539, 4.97407  , 15.8548),
+        (312,  2.772  , 1.32352  , 15.7838),
+        (313,  2.1273 , 0.599571 , 16.3133),
+        (314,  2.6554 , 3.57312  , 15.8698),
+        (315,  2.89816, 0.339438 , 15.6948),
+        (316,  2.77539, 2.33064  , 15.7814),
+        (317,  3.49314, 5.06488  , 15.3214),
+        (318,  3.27372, 5.79681  , 15.4511),
+        (319,  2.59795, 1.93632  , 15.9135),
+        (320,  2.92731, 0.231043 , 15.6748),
+        (321,  3.06535, 1.14435  , 15.5826),
+        (322,  3.35475, 5.59032  , 15.4022),
+        (323,  3.24841, 2.66435  , 15.4666),
+        (324,  3.90137, 5.9638   , 15.1003),
+        (325,  9.41185, 3.26015  , 13.339 ),
+        (326,  3.58898, 5.61501  , 15.2672),
+        (327,  3.41176, 4.98195  , 15.3685),
+        (328,  2.82803, 1.75275  , 15.7438),
+        (329,  2.90168, 5.72045  , 15.6924),
+        (330,  2.32505, 1.79153  , 16.1355),
+        (331,  4.05373, 0.70723  , 15.0237),
+        (332,  3.64218, 5.37497  , 15.2378),
+        (333,  3.24659, 5.77608  , 15.4678),
+        (334,  3.22834, 1.42142  , 15.479 ),
+        (335,  3.90955, 5.52029  , 15.0961),
+        (336,  3.90834, 4.85963  , 15.0967),
+        (337,  2.99707, 1.15491  , 15.6277),
+        (338,  5.11717, 0.684516 , 14.5578),
+        (339,  4.35969, 0.0926995, 14.8782),
+        (340,  2.64393, 5.01551  , 15.8784),
+        (341,  3.60687, 0.981999 , 15.2573),
+        (342,  3.33343, 1.90704  , 15.415 ),
+        (343,  3.50877, 1.38896  , 15.3124),
+        (344,  3.66768, 1.66031  , 15.2239),
+        (345,  2.87756, 1.77194  , 15.7091),
+        (346,  3.8797 , 1.29298  , 15.1115),
+        (347,  2.6382 , 1.0941   , 15.8828),
+        (348,  3.41629, 2.69494  , 15.3659),
+        (349,  2.95444, 2.30752  , 15.6564),
+        (350,  3.8515 , 5.0468   , 15.126 ),
+        (351,  4.98911, 3.99026  , 14.6085),
+        (352,  2.7808 , 0.851027 , 15.7775),
+        (353,  5.60436, 6.07281  , 14.3759),
+        (354,  4.10252, 3.85444  , 14.9998),
+        (355,  3.00816, 2.35452  , 15.6203),
+        (356,  3.43767, 1.16864  , 15.3534),
+        (357,  2.85942, 6.11346  , 15.7217),
+        (358,  2.41765, 1.77982  , 16.0574),
+        (359,  3.47111, 2.28292  , 15.334 ),
+        (360,  3.90233, 2.66842  , 15.0998),
+        (361,  3.60071, 2.73581  , 15.2607),
+        (362,  3.05942, 0.805627 , 15.5865),
+        (363,  8.6591 , 6.28108  , 13.5057),
+        (364,  3.14793, 2.27194  , 15.5295),
+        (365,  2.89539, 0.609177 , 15.6967),
+        (366,  3.48907, 2.60227  , 15.3237),
+        (367,  3.06896, 1.91517  , 15.5803),
+        (368,  3.62994, 3.61002  , 15.2445),
+        (369,  3.13033, 3.86426  , 15.5407),
+        (370,  3.78322, 5.57398  , 15.1618),
+        (371,  3.12679, 1.67268  , 15.543 ),
+        (372,  2.61335, 5.01786  , 15.9017),
+        (373,  5.56038, 6.06703  , 14.3916),
+        (374,  4.46356, 0.659168 , 14.8311),
+        (375,  2.92786, 0.227946 , 15.6744),
+        (376,  4.76167, 0.103819 , 14.7018),
+        (377,  6.70704, 5.17173  , 14.0167),
+        (378,  3.83674, 5.34832  , 15.1337),
+        (379,  3.63151, 2.63957  , 15.2437),
+        (380,  3.67493, 4.86978  , 15.2199),
+        (381,  2.92989, 1.80156  , 15.673 ),
+        (382,  2.4531 , 1.77879  , 16.0283),
+        (383,  5.03943, 4.93425  , 14.5884),
+        (384,  3.37816, 0.536404 , 15.3883),
+        (385,  3.66133, 2.64302  , 15.2273),
+        (386,  4.23852, 5.10758  , 14.9345),
+        (387,  2.59734, 0.937435 , 15.914 ),
+        (388,  3.70214, 2.76519  , 15.2051),
+        (389,  3.92208, 6.17759  , 15.0897),
+        (390,  2.37065, 1.71127  , 16.0966),
+        (391,  3.54766, 1.51158  , 15.2904),
+        (392,  2.7306 , 0.23307  , 15.8139),
+        (393,  3.53871, 5.53848  , 15.2954),
+        (394,  3.57626, 0.64026  , 15.2743),
+        (395,  4.86894, 0.461292 , 14.6572),
+        (396,  3.29358, 1.73008  , 15.439 ),
+        (397,  5.05598, 3.99386  , 14.5818),
+        (398,  3.62108, 6.16769  , 15.2494),
+        (399,  3.01877, 3.8923   , 15.6133),
+        (400,  3.72385, 1.10669  , 15.1935),
+        (401,  5.31484, 0.999442 , 14.482 ),
+        (402,  5.3663 , 2.77723  , 14.4627),
+        (403,  3.60899, 1.31326  , 15.2561),
+        (404,  2.91865, 5.77227  , 15.6807),
+        (405,  3.87226, 5.94623  , 15.1153),
+        (406,  3.8467 , 5.65713  , 15.1285),
+        (407,  3.80455, 0.33705  , 15.1506),
+        (408,  4.08924, 0.884829 , 15.0062),
+        (409,  3.1611 , 0.643392 , 15.5211),
+        (410,  2.90945, 5.72449  , 15.687 ),
+        (411,  4.97786, 6.04946  , 14.613 ),
+        (412,  5.07577, 5.49262  , 14.574 ),
+        (413,  3.42695, 2.69483  , 15.3596),
+        (414,  2.7393 , 2.1369   , 15.8076),
+        (415,  3.66698, 2.50527  , 15.2242),
+        (416,  3.59203, 4.99215  , 15.2655),
+        (417,  3.46636, 0.12935  , 15.3368),
+        (418,  4.85176, 3.97498  , 14.6643),
+        (419,  3.24915, 2.66371  , 15.4662),
+        (420,  3.21472, 1.05365  , 15.4875),
+        (421,  3.03301, 2.24812  , 15.6039),
+        (422,  2.7171 , 0.812336 , 15.8238),
+        (423,  2.93094, 0.307088 , 15.6723),
+        (424,  6.68421, 5.16968  , 14.0235),
+        (425,  3.80534, 3.85786  , 15.1502),
+        (426,  3.75578, 1.66239  , 15.1764),
+        (427,  4.86881, 0.674384 , 14.6573),
+        (428,  3.16773, 1.92209  , 15.5169),
+        (429,  2.65564, 4.79933  , 15.8696),
+        (430,  3.01653, 3.47824  , 15.6148),
+        (431,  4.62221, 5.46857  , 14.7612),
+        (432,  2.92899, 0.321207 , 15.6737),
+        (433,  3.307  , 5.56506  , 15.4309),
+        (434,  4.17762, 1.07777  , 14.9635),
+        (435,  2.65856, 1.75031  , 15.8674),
+        (436,  4.10259, 3.44525  , 14.9997),
+        (437,  3.75516, 3.8416   , 15.1767),
+        (438,  3.18325, 4.84326  , 15.5072),
+        (439,  3.73303, 5.69477  , 15.1885),
+        (440,  3.9946 , 1.43003  , 15.0531),
+        (441,  4.10216, 2.49977  , 14.9999),
+        (442,  2.9935 , 1.19432  , 15.6301),
+        (443,  3.10085, 1.67876  , 15.5596),
+        (444,  3.67506, 3.59494  , 15.2198),
+        (445,  4.99074, 6.19864  , 14.6078),
+        (446,  3.18385, 0.283455 , 15.5068),
+        (447,  3.23949, 0.79443  , 15.4721),
+        (448,  3.89873, 4.86141  , 15.1017),
+        (449,  5.02857, 6.19357  , 14.5927),
+        (450,  4.6525 , 3.39159  , 14.7482),
+        (451,  3.31468, 5.06743  , 15.4262),
+        (452,  3.03501, 0.559407 , 15.6025),
+        (453,  3.28783, 0.329325 , 15.4425),
+        (454,  3.08455, 0.825244 , 15.5702),
+        (455,  3.089  , 5.76763  , 15.5673),
+        (456,  2.75703, 0.968927 , 15.7947),
+        (457,  3.13029, 5.5301   , 15.5407),
+        (458,  3.74367, 1.81491  , 15.1828),
+        (459,  3.31414, 3.5713   , 15.4266),
+        (460,  3.31422, 1.91111  , 15.4265),
+        (461,  3.46832, 3.60535  , 15.3356),
+        (462,  2.9668 , 5.80645  , 15.648 ),
+        (463,  4.12348, 5.35166  , 14.9896),
+        (464,  3.62925, 2.2992   , 15.2449),
+        (465,  3.57064, 2.14718  , 15.2775),
+        (466,  2.81627, 2.13796  , 15.7521),
+        (467,  3.74495, 1.08653  , 15.1822),
+        (468,  3.48027, 2.68349  , 15.3287),
+        (469,  3.22666, 5.66605  , 15.4801),
+        (470,  3.1878 , 3.83753  , 15.5043),
+        (471,  3.28116, 0.556464 , 15.4466),
+        (472,  2.90856, 1.73811  , 15.6877),
+        (473,  5.64202, 2.0237   , 14.3625),
+        (474,  3.8524 , 1.08393  , 15.1256),
+        (475,  5.21435, 3.96656  , 14.5201),
+        (476,  3.30497, 0.52994  , 15.4321),
+        (477,  3.62563, 1.34616  , 15.2469),
+        (478,  2.86883, 0.854891 , 15.7152),
+        (479,  3.00255, 1.89906  , 15.624 ),
+        (480,  3.21429, 4.75321  , 15.4878),
+        (481,  3.77435, 1.82531  , 15.1665),
+        (482,  3.44364, 0.247302 , 15.3499),
+        (483,  2.88161, 0.612701 , 15.7063),
+        (484,  3.25595, 1.73273  , 15.462 ),
+        (485,  3.56895, 5.02958  , 15.2784),
+        (486,  9.33516, 3.25682  , 13.3554),
+        (487,  3.16443, 1.05772  , 15.519 ),
+        (488,  3.02651, 0.844411 , 15.6082),
+        (489,  3.29294, 2.68184  , 15.4394),
+        (490,  3.58956, 0.169063 , 15.2669),
+        (491,  2.52925, 0.796981 , 15.9671),
+        (492,  3.12816, 1.27855  , 15.5421),
+        (493,  5.16102, 5.92825  , 14.5407),
+        (494,  4.32147, 0.177041 , 14.8958),
+        (495,  4.30532, 1.80666  , 14.9033),
+        (496,  3.60558, 1.76396  , 15.258 ),
+        (497,  3.50182, 2.33132  , 15.3164),
+        (498,  3.66011, 0.320091 , 15.228 ),
+        (499,  3.84445, 3.55712  , 15.1297),
+        (500,  4.63377, 1.60051  , 14.7562),
+        (501,  3.4558 , 5.6326   , 15.3429),
+        (502,  6.7112 , 3.64804  , 14.0154),
+        (503,  5.20584, 2.71568  , 14.5234),
+        (504,  5.56411, 0.0714647, 14.3903),
+        (505,  3.99215, 1.23375  , 15.0543),
+        (506,  4.82607, 1.37283  , 14.6749),
+        (507,  3.99637, 1.56926  , 15.0522),
+        (508,  4.07892, 0.818736 , 15.0113),
+        (509,  4.60611, 3.4502   , 14.7682),
+        (510,  4.14987, 5.53198  , 14.9768),
+        (511,  4.26881, 2.18587  , 14.9203),
+        (512,  5.38822, 3.82927  , 14.4545),
+        (513,  4.50007, 5.83933  , 14.8148),
+        (514,  5.48038, 5.10919  , 14.4206),
+        (515,  5.32246, 0.0832014, 14.4791),
+        (516,  4.76271, 5.38352  , 14.7013),
+        (517,  4.14548, 6.14413  , 14.9789),
+        (518,  5.72146, 5.49976  , 14.3345),
+        (519,  3.52561, 0.516667 , 15.3029),
+        (520,  3.87182, 0.294149 , 15.1155),
+        (521,  5.27209, 2.76742  , 14.4981),
+        (522,  3.21619, 5.7314   , 15.4866),
+        (523,  5.23237, 5.11965  , 14.5132),
+        (524,  5.18085, 1.06979  , 14.533 ),
+        (525,  4.57387, 5.68399  , 14.7823),
+        (526,  5.08173, 5.55452  , 14.5717),
+        (527,  3.84273, 3.88742  , 15.1306),
+        (528,  3.59819, 3.58939  , 15.2621),
+        (529,  4.34613, 1.0913   , 14.8844),
+        (530,  4.08145, 1.30991  , 15.0101),
+        (531,  3.97731, 3.86908  , 15.0618),
+        (532,  3.65278, 0.233899 , 15.232 ),
+        (533,  4.38907, 2.53113  , 14.8647),
+        (534,  4.05941, 5.80279  , 15.0209),
+        (535,  4.3249 , 0.632799 , 14.8942),
+        (536,  4.5818 , 1.82113  , 14.7788),
+        (537,  3.72468, 2.3402   , 15.193 ),
+        (538,  3.52193, 0.799926 , 15.305 ),
+        (539,  4.77005, 2.08219  , 14.6983),
+        (540,  3.68457, 1.73745  , 15.2147),
+        (541,  4.95838, 5.90199  , 14.6208),
+        (542,  4.86404, 3.42178  , 14.6592),
+        (543,  4.1647 , 0.8283   , 14.9697),
+        (544,  3.55261, 0.854022 , 15.2876),
+        (545,  2.696  , 4.79155  , 15.8394),
+        (546,  5.85609, 0.991182 , 14.288 ),
+        (547,  3.7788 , 1.57291  , 15.1642),
+        (548,  4.67203, 5.03315  , 14.7398),
+        (549,  3.49621, 3.9153   , 15.3196),
+        (550,  4.82206, 5.04261  , 14.6766),
+        (551,  4.55903, 2.16988  , 14.7887),
+        (552,  5.13877, 0.773643 , 14.5493),
+        (553,  4.48677, 2.42308  , 14.8207),
+        (554,  4.6639 , 4.83426  , 14.7433),
+        (555,  4.07543, 1.55651  , 15.013 ),
+        (556,  4.03964, 5.66659  , 15.0307),
+        (557,  6.09195, 5.47377  , 14.209 ),
+        (558,  4.18387, 3.86259  , 14.9605),
+        (559,  3.8741 , 5.75522  , 15.1143),
+        (560,  3.30524, 1.93718  , 15.432 ),
+        (561,  4.30371, 5.82147  , 14.904 ),
+        (562,  4.91428, 0.733918 , 14.6387),
+        (563,  3.51002, 1.51652  , 15.3117),
+        (564,  7.21459, 5.99806  , 13.8708),
+        (565,  4.41914, 0.134004 , 14.8511),
+        (566,  4.19469, 5.56516  , 14.9553),
+        (567,  6.71359, 4.91165  , 14.0147),
+        (568,  4.58407, 2.22808  , 14.7778),
+        (569,  4.02297, 3.47431  , 15.0389),
+        (570,  4.40181, 0.217252 , 14.8589),
+        (571,  3.87137, 1.1561   , 15.1158),
+        (572,  4.71902, 1.86981  , 14.7198),
+        (573,  4.00869, 1.67935  , 15.046 ),
+        (574,  4.11599, 0.617211 , 14.9932),
+        (575,  5.16618, 0.720661 , 14.5387),
+        (576,  5.74569, 5.10268  , 14.3261),
+        (577,  3.8427 , 1.58156  , 15.1306),
+        (578,  4.73459, 2.0937   , 14.7132),
+        (579,  3.69816, 0.869227 , 15.2073),
+        (580,  4.11567, 3.41527  , 14.9934),
+        (581,  3.83738, 5.8104   , 15.1334),
+        (582,  7.67608, 2.78768  , 13.7468),
+        (583,  4.71794, 1.4924   , 14.7202),
+        (584,  5.00111, 6.03402  , 14.6036),
+        (585,  3.69675, 0.58696  , 15.2081),
+        (586,  4.17302, 2.14078  , 14.9657),
+        (587,  4.98929, 6.03333  , 14.6084),
+        (588,  4.16277, 2.67964  , 14.9706),
+        (589,  4.74517, 5.93441  , 14.7087),
+        (590,  4.98145, 3.39658  , 14.6115),
+        (591,  5.09717, 2.71805  , 14.5656),
+        (592,  3.90087, 1.18545  , 15.1006),
+        (593,  4.14442, 1.16654  , 14.9794),
+        (594,  3.99717, 0.571892 , 15.0518),
+        (595,  3.21457, 1.71007  , 15.4876),
+        (596,  4.50447, 3.45201  , 14.8128),
+        (597,  6.75308, 4.72239  , 14.003 ),
+        (598,  3.27143, 3.91684  , 15.4525),
+        (599,  5.03202, 0.925989 , 14.5913),
+        (600,  3.42841, 1.51786  , 15.3588),
+        (601,  8.17513, 0.420491 , 13.6208),
+        (602,  5.53369, 2.62759  , 14.4013),
+        (603,  4.20063, 1.71557  , 14.9525),
+        (604,  4.89859, 1.39805  , 14.6451),
+        (605,  5.29087, 3.56495  , 14.491 ),
+        (606,  5.09728, 5.59218  , 14.5656),
+        (607,  6.03491, 4.95394  , 14.2278),
+        (608,  6.74845, 5.98124  , 14.0043),
+        (609,  8.76773, 2.78532  , 13.4808),
+        (610,  6.1817 , 4.8709   , 14.1798),
+        (611,  5.5845 , 4.74344  , 14.383 ),
+        (612,  5.3137 , 0.630523 , 14.4824),
+        (613,  4.05129, 1.70095  , 15.0249),
+        (614,  5.07297, 0.178803 , 14.5751),
+        (615,  5.16861, 2.1965   , 14.5378),
+        (616,  5.25975, 2.3274   , 14.5028),
+        (617,  4.4509 , 2.33192  , 14.8368),
+        (618,  4.43121, 1.15061  , 14.8456),
+        (619,  5.18823, 5.62674  , 14.5302),
+        (620,  5.58802, 0.348661 , 14.3817),
+        (621,  5.41571, 1.21173  , 14.4444),
+        (622,  5.03152, 4.98015  , 14.5915),
+        (623,  3.90266, 4.78709  , 15.0997),
+        (624,  4.29841, 2.27967  , 14.9065),
+        (625,  4.53563, 0.934524 , 14.799 ),
+        (626,  5.19247, 2.64735  , 14.5286),
+        (627,  4.15798, 5.73294  , 14.9729),
+        (628,  4.82998, 1.40366  , 14.6733),
+        (629,  4.75301, 3.58395  , 14.7054),
+        (630,  4.07082, 0.797687 , 15.0153),
+        (631,  4.69978, 1.18072  , 14.7279),
+        (632,  5.80343, 5.9658   , 14.3061),
+        (633,  4.60961, 0.868778 , 14.7667),
+        (634,  5.19278, 5.00057  , 14.5284),
+        (635,  3.8529 , 4.8052   , 15.1253),
+        (636,  4.30913, 1.93805  , 14.9015),
+        (637,  5.203  , 0.274833 , 14.5245),
+        (638,  3.95222, 1.79439  , 15.0744),
+        (639,  5.25576, 0.754536 , 14.5043),
+        (640,  4.65529, 0.560308 , 14.747 ),
+        (641, 11.2089 , 3.32935  , 12.9896),
+        (642,  4.52817, 1.90273  , 14.8023),
+        (643,  6.50444, 2.74535  , 14.078 ),
+        (644,  5.88261, 4.84854  , 14.279 ),
+        (645,  4.30621, 1.28178  , 14.9029),
+        (646,  4.34843, 0.849563 , 14.8833),
+        (647,  4.54029, 3.46654  , 14.797 ),
+        (648,  4.08995, 1.27713  , 15.0059),
+        (649,  5.64206, 3.42703  , 14.3625),
+        (650,  4.7759 , 3.48716  , 14.6958),
+        (651,  4.06242, 1.7019   , 15.0194),
+        (652,  6.23087, 0.665734 , 14.1639),
+        (653,  7.0743 , 6.04488  , 13.91  ),
+        (654,  5.27851, 0.635955 , 14.4957),
+        (655,  5.40698, 0.622179 , 14.4476),
+        (656,  5.04605, 1.54683  , 14.5858),
+        (657,  6.01097, 2.08805  , 14.2358),
+        (658,  5.48899, 0.127787 , 14.4175),
+        (659,  4.41061, 1.15144  , 14.8549),
+        (660,  5.55972, 0.18905  , 14.3919),
+        (661,  4.68414, 0.760438 , 14.7346),
+        (662,  4.82417, 1.95764  , 14.6757),
+        (663,  5.9297 , 2.72711  , 14.263 ),
+        (664, 10.2173 , 5.28944  , 13.1748),
+        (665,  5.17702, 0.747398 , 14.5345),
+        (666,  5.02401, 3.56158  , 14.5945),
+        (667,  5.86728, 1.35529  , 14.2842),
+        (668,  6.15269, 5.34558  , 14.1892),
+        (669,  4.81195, 1.09575  , 14.6808),
+        (670,  8.06874, 4.92381  , 13.647 ),
+        (671,  5.217  , 6.1353   , 14.5191),
+        (672,  5.22987, 1.20699  , 14.5142),
+        (673,  5.22968, 5.95153  , 14.5143),
+        (674,  4.24527, 4.76961  , 14.9314),
+        (675,  8.179  , 0.377645 , 13.6198),
+        (676,  6.03298, 1.24687  , 14.2285),
+        (677,  6.83116, 2.2235   , 13.98  ),
+        (678,  5.29048, 2.38678  , 14.4912),
+        (679,  5.71942, 3.88593  , 14.3352),
+        (680,  4.66742, 4.80374  , 14.7418),
+        (681,  6.45905, 5.84243  , 14.092 ),
+        (682,  7.20046, 0.664783 , 13.8747),
+        (683,  5.13617, 1.76241  , 14.5504),
+        (684,  5.70107, 2.59197  , 14.3417),
+        (685,  6.11094, 3.87517  , 14.2028),
+        (686,  6.23365, 5.5368   , 14.163 ),
+        (687,  5.61591, 1.41876  , 14.3718),
+        (688,  5.32836, 0.938718 , 14.4769),
+        (689,  6.86233, 5.95689  , 13.9709),
+        (690,  5.94108, 2.67743  , 14.2592),
+        (691,  5.69648, 1.94928  , 14.3433),
+        (692,  5.72913, 0.964196 , 14.3318),
+        (693,  6.93247, 2.55144  , 13.9505),
+        (694,  5.63432, 1.11696  , 14.3652),
+        (695,  6.25218, 3.92651  , 14.1571),
+        (696,  6.66348, 2.65276  , 14.0297),
+        (697,  5.95349, 2.31165  , 14.255 ),
+        (698, 11.1515 , 3.3708   , 12.9998),
+        (699,  6.14299, 0.957117 , 14.1923),
+        (700,  5.15055, 5.63127  , 14.5448),
+        (701,  5.72276, 2.29461  , 14.3341),
+        (702,  6.36383, 3.60587  , 14.1217),
+        (703,  6.47927, 5.89105  , 14.0858),
+        (704,  6.419  , 1.33081  , 14.1044),
+        (705,  5.66545, 5.71438  , 14.3542),
+        (706,  5.77648, 6.14258  , 14.3154),
+        (707,  7.15456, 5.1212   , 13.8875),
+        (708,  5.70247, 0.977073 , 14.3412),
+        (709,  7.62135, 0.387724 , 13.7611),
+        (710,  7.17932, 0.357608 , 13.8806),
+        (711,  7.04695, 0.728203 , 13.9178),
+        (712,  5.60436, 2.13607  , 14.3759),
+        (713,  6.06016, 2.61543  , 14.2195),
+        (714,  7.62123, 2.76036  , 13.7611),
+        (715,  6.22589, 2.52131  , 14.1655),
+        (716,  8.53576, 0.460292 , 13.5344),
+        (717,  5.91731, 0.329371 , 14.2672),
+        (718,  6.09099, 2.42113  , 14.2093),
+        (719,  8.92105, 5.31468  , 13.4461),
+        (720,  5.58976, 0.97405  , 14.3811),
+        (721,  7.99355, 5.32581  , 13.6657),
+        (722,  5.82989, 4.96951  , 14.297 ),
+        (723,  6.1886 , 0.645602 , 14.1776),
+        (724,  5.30269, 4.77712  , 14.4865),
+        (725,  6.20491, 2.46674  , 14.1723),
+        (726,  5.457  , 1.57447  , 14.4292),
+        (727,  6.86634, 3.40709  , 13.9697),
+        (728,  6.6978 , 1.48588  , 14.0194),
+        (729,  5.89705, 1.3071   , 14.2741),
+        (730,  6.59373, 0.761694 , 14.0507),
+        (731,  6.83526, 5.93931  , 13.9788),
+        (732,  8.49035, 5.97865  , 13.5451),
+        (733,  6.93201, 5.6737   , 13.9507),
+        (734,  6.53029, 0.313578 , 14.0701),
+        (735,  6.89559, 0.276874 , 13.9612),
+        (736,  7.47755, 3.61453  , 13.7992),
+        (737,  8.50825, 3.61765  , 13.5409),
+        (738,  6.36484, 2.27689  , 14.1214),
+        (739,  7.50699, 0.345688 , 13.7913),
+        (740,  7.75278, 2.54839  , 13.7269),
+        (741,  7.17868, 5.61967  , 13.8807),
+        (742,  6.02548, 1.7859   , 14.231 ),
+        (743,  6.17269, 1.1358   , 14.1827),
+        (744,  9.13645, 4.94309  , 13.3984),
+        (745,  6.55992, 3.46539  , 14.061 ),
+        (746,  7.61324, 1.48699  , 13.7632),
+        (747,  7.24568, 2.45502  , 13.8622),
+        (748,  6.80911, 5.5286   , 13.9864),
+        (749,  8.62131, 2.76274  , 13.5145),
+        (750,  8.15221, 0.717202 , 13.6264),
+        (751,  6.78466, 0.741275 , 13.9936),
+        (752,  7.31079, 2.50808  , 13.8443),
+        (753,  6.13683, 0.579522 , 14.1944),
+        (754,  6.73541, 1.16352  , 14.0082),
+        (755,  6.55978, 5.58355  , 14.0611),
+        (756,  6.58853, 2.44883  , 14.0523),
+        (757,  6.87149, 1.42302  , 13.9682),
+        (758,  6.52394, 6.14074  , 14.072 ),
+        (759,  7.42577, 1.60447  , 13.8131),
+        (760,  6.96848, 3.87327  , 13.9402),
+        (761,  8.68876, 5.44318  , 13.4989),
+        (762,  6.52594, 3.48116  , 14.0714),
+        (763,  6.12942, 0.946674 , 14.1968),
+        (764,  6.95601, 1.1129   , 13.9438),
+        (765,  7.73956, 5.87522  , 13.7303),
+        (766,  6.17391, 5.74824  , 14.1823),
+        (767,  7.92249, 2.73267  , 13.6836),
+        (768,  7.56251, 2.53987  , 13.7766),
+        (769,  7.87137, 1.04347  , 13.6965),
+        (770,  7.95874, 2.56166  , 13.6744),
+        (771,  6.47776, 5.61004  , 14.0862),
+        (772,  6.4569 , 1.18064  , 14.0927),
+        (773,  6.74053, 0.264789 , 14.0067),
+        (774,  6.71301, 1.30755  , 14.0149),
+        (775,  7.12263, 5.57947  , 13.8964),
+        (776,  7.34739, 5.02398  , 13.8343),
+        (777,  7.1488 , 5.06882  , 13.8891),
+        (778,  7.16205, 3.58055  , 13.8854),
+        (779,  8.12823, 2.52209  , 13.6323),
+        (780,  7.92733, 2.47964  , 13.6823),
+        (781,  8.20445, 2.24162  , 13.6136),
+        (782,  7.74032, 3.86737  , 13.7301),
+        (783,  6.94344, 1.14581  , 13.9474),
+        (784,  7.04658, 0.813955 , 13.9179),
+        (785,  9.69329, 0.391389 , 13.2801),
+        (786, 10.4705 , 6.18545  , 13.1258),
+        (787,  8.34319, 5.07447  , 13.5801),
+        (788,  8.65455, 5.05559  , 13.5068),
+        (789,  6.84569, 2.35063  , 13.9757),
+        (790,  8.32063, 0.135704 , 13.5855),
+        (791,  8.13021, 1.22657  , 13.6318),
+        (792,  7.45148, 2.30562  , 13.8061),
+        (793,  9.2328 , 2.70349  , 13.3774),
+        (794,  7.58387, 3.891    , 13.7709),
+        (795,  9.20504, 1.44888  , 13.3835),
+        (796,  6.92791, 1.75734  , 13.9519),
+        (797,  8.3401 , 3.90159  , 13.5808),
+        (798,  9.56952, 0.397814 , 13.3058),
+        (799,  7.34363, 3.91375  , 13.8353),
+        (800,  7.62473, 0.762335 , 13.7602),
+        (801,  8.85625, 1.65935  , 13.4607),
+        (802, 16.2142 , 3.33292  , 12.2512),
+        (803,  8.39228, 5.88862  , 13.5683),
+        (804,  7.66295, 2.59104  , 13.7502),
+        (805,  7.03254, 1.12593  , 13.9219),
+        (806, 10.0768 , 4.94542  , 13.2025),
+        (807,  8.25426, 6.17353  , 13.6015),
+        (808,  9.41722, 3.51877  , 13.3379),
+        (809,  7.18143, 2.35541  , 13.88  ),
+        (810,  6.96881, 5.77354  , 13.9401),
+        (811,  8.52185, 5.00863  , 13.5377),
+        (812,  7.56841, 1.67425  , 13.775 ),
+        (813,  8.53314, 1.40473  , 13.5351),
+        (814,  9.52945, 1.87029  , 13.3142),
+        (815,  7.46997, 0.949137 , 13.8012),
+        (816, 10.9893 , 3.54165  , 13.0291),
+        (817, 11.5819 , 5.36607  , 12.9241),
+        (818,  8.45679, 4.76949  , 13.553 ),
+        (819,  8.21863, 2.30925  , 13.6102),
+        (820,  8.53016, 5.79125  , 13.5358),
+        (821, 13.2866 , 3.63077  , 12.6495),
+        (822, 11.2941 , 0.0963831, 12.9744),
+        (823,  9.21363, 2.48244  , 13.3816),
+        (824, 10.7564 , 0.117851 , 13.072 ),
+        (825,  7.83187, 0.966003 , 13.7066),
+        (826,  9.414  , 2.19784  , 13.3386),
+        (827, 11.5152 , 5.46348  , 12.9356),
+        (828,  8.06631, 0.823608 , 13.6476),
+        (829,  9.39021, 1.37067  , 13.3436),
+        (830, 13.8583 , 3.64552  , 12.5652),
+        (831,  7.38881, 1.71409  , 13.823 ),
+        (832,  8.27587, 2.34612  , 13.5963),
+        (833,  8.55243, 2.59388  , 13.5305),
+        (834, 11.1063 , 5.44442  , 13.0079),
+        (835,  9.86309, 1.44419  , 13.2454),
+        (836, 10.3062 , 3.54793  , 13.1575),
+        (837,  8.1529 , 1.53013  , 13.6262),
+        (838,  9.12592, 6.12286  , 13.4007),
+        (839,  7.75783, 5.70579  , 13.7256),
+        (840,  9.16806, 1.82367  , 13.3915),
+        (841,  9.29413, 6.16933  , 13.3642),
+        (842,  8.73669, 3.48684  , 13.4879),
+        (843, 10.1008 , 5.85482  , 13.1977),
+        (844, 11.5121 , 0.0812398, 12.9362),
+        (845,  9.99542, 0.703813 , 13.2187),
+        (846, 13.4561 , 2.04251  , 12.6241),
+        (847, 10.405  , 5.82878  , 13.1384),
+        (848,  9.03424, 1.9161   , 13.4209),
+        (849, 12.9706 , 5.33301  , 12.6976),
+        (850,  9.4274 , 1.19048  , 13.3357),
+        (851,  8.54898, 1.13853  , 13.5313),
+        (852,  8.74918, 1.28435  , 13.4851),
+        (853, 11.3917 , 3.93176  , 12.9572),
+        (854, 13.1208 , 0.0759784, 12.6746),
+        (855,  9.76776, 5.67837  , 13.2648),
+        (856,  9.52107, 3.5888   , 13.316 ),
+        (857, 12.4344 , 5.43965  , 12.782 ),
+        (858,  9.10513, 1.23523  , 13.4053),
+        (859,  9.41072, 1.59042  , 13.3393),
+        (860, 11.5923 , 0.403981 , 12.9223),
+        (861,  8.66443, 0.607482 , 13.5045),
+        (862, 10.8044 , 5.50691  , 13.0631),
+        (863,  9.56447, 3.46936  , 13.3069),
+        (864,  7.84318, 1.79246  , 13.7037),
+        (865,  9.82968, 0.872609 , 13.2522),
+        (866,  9.56823, 1.39294  , 13.3061),
+        (867,  9.85486, 3.46337  , 13.247 ),
+        (868,  8.54265, 1.74799  , 13.5328),
+        (869, 13.0006 , 5.33251  , 12.693 ),
+        (870, 11.265  , 2.46233  , 12.9796),
+        (871, 10.1227 , 4.80963  , 13.1934),
+        (872, 13.8193 , 6.03903  , 12.5708),
+        (873,  9.36357, 0.812148 , 13.3493),
+        (874, 10.2761 , 0.834213 , 13.1633),
+        (875, 13.9018 , 2.7501   , 12.5589),
+        (876, 10.7313 , 2.37929  , 13.0766),
+        (877, 11.1807 , 2.62978  , 12.9946),
+        (878,  9.45877, 4.79295  , 13.3291),
+        (879, 11.3857 , 2.18584  , 12.9583),
+        (880, 10.1332 , 0.547918 , 13.1913),
+        (881,  9.56699, 0.614017 , 13.3063),
+        (882, 10.2054 , 1.56531  , 13.1771),
+        (883, 12.0024 , 2.40642  , 12.8528),
+        (884, 13.7254 , 5.38392  , 12.5845),
+        (885, 10.7384 , 2.38568  , 13.0753),
+        (886, 13.6121 , 3.41017  , 12.601 ),
+        (887, 17.4554 , 5.31472  , 12.1037),
+        (888, 10.7812 , 0.318409 , 13.0674),
+        (889, 14.0373 , 3.93731  , 12.5395),
+        (890, 10.7146 , 0.585035 , 13.0797),
+        (891, 11.1507 , 5.70135  , 13.    ),
+        (892,  9.87582, 1.77441  , 13.2428),
+        (893, 11.1906 , 1.40016  , 12.9928),
+        (894, 10.583  , 1.58348  , 13.1045),
+        (895, 10.8981 , 1.53808  , 13.0458),
+        (896, 11.7213 , 3.48375  , 12.9002),
+        (897, 11.9756 , 2.37567  , 12.8572),
+        (898, 14.7672 , 5.91673  , 12.4382),
+        (899, 12.7801 , 5.01615  , 12.7272),
+        (900, 14.514  , 3.54913  , 12.4727),
+        (901, 14.8987 , 2.72779  , 12.4204),
+        (902, 12.7782 , 4.81471  , 12.7275),
+        (903, 12.8208 , 0.874107 , 12.7208),
+        (904, 14.6206 , 0.153243 , 12.4581),
+        (905, 12.0173 , 0.284415 , 12.8503),
+        (906, 13.01   , 0.52934  , 12.6915),
+        (907, 12.7849 , 4.81561  , 12.7264),
+        (908, 15.8534 , 4.87162  , 12.2962),
+        (909, 12.9715 , 0.194901 , 12.6975),
+        (910, 11.717  , 0.578095 , 12.9009),
+        (911, 12.7467 , 0.2492   , 12.7324),
+        (912, 12.1571 , 1.59063  , 12.8272),
+        (913, 11.6323 , 5.74118  , 12.9154),
+        (914, 13.5927 , 2.51493  , 12.6039),
+        (915, 15.2511 , 2.0959   , 12.3737),
+        (916, 13.9469 , 3.5895   , 12.5524),
+        (917, 11.8641 , 5.73085  , 12.8759),
+        (918, 12.7145 , 1.27042  , 12.7375),
+        (919, 12.6715 , 1.93322  , 12.7443),
+        (920, 12.5338 , 1.92506  , 12.7661),
+        (921, 12.8093 , 1.95785  , 12.7226),
+        (922, 12.53   , 1.55429  , 12.7667),
+        (923, 13.7064 , 5.63862  , 12.5872),
+        (924, 18.515  , 5.39359  , 11.9858),
+        (925, 15.7422 , 5.90918  , 12.3103),
+        (926, 13.0377 , 0.224136 , 12.6873),
+        (927, 12.4606 , 0.295958 , 12.7778),
+        (928, 15.9234 , 5.09254  , 12.2874),
+        (929, 15.536  , 3.503    , 12.3367),
+        (930, 17.5492 , 3.83575  , 12.0929),
+        (931, 14.1595 , 1.26208  , 12.5222),
+        (932, 16.1456 , 3.89928  , 12.2597),
+        (933, 15.2426 , 2.65967  , 12.3748),
+        (934, 18.2552 , 3.94848  , 12.0141),
+        (935, 15.4585 , 2.14735  , 12.3467),
+        (936, 12.3667 , 0.847433 , 12.7929),
+        (937, 15.2753 , 2.24669  , 12.3705),
+        (938, 14.9318 , 1.88522  , 12.416 ),
+        (939, 16.747  , 2.40109  , 12.1865),
+        (940, 18.4396 , 3.41009  , 11.994 ),
+        (941, 14.6913 , 5.59787  , 12.4485),
+        (942, 15.482  , 4.7905   , 12.3436),
+        (943, 20.9001 , 4.73744  , 11.7435),
+        (944, 20.0197 , 5.37582  , 11.8295),
+        (945, 15.978  , 0.779694 , 12.2805),
+        (946, 14.564  , 0.577237 , 12.4659),
+        (947, 17.2476 , 2.20089  , 12.1276),
+        (948, 17.5404 , 2.11012  , 12.094 ),
+        (949, 14.518  , 1.52802  , 12.4722),
+        (950, 14.4648 , 1.51757  , 12.4795),
+        (951, 16.6923 , 1.34417  , 12.1931),
+        (952, 15.7591 , 5.80918  , 12.3081),
+        (953, 18.0133 , 2.43579  , 12.0408),
+        (954, 17.2116 , 5.54651  , 12.1318),
+        (955, 15.4196 , 1.52768  , 12.3517),
+        (956, 19.6148 , 4.75508  , 11.8704),
+        (957, 18.7795 , 2.11953  , 11.9574),
+        (958, 17.4902 , 4.99224  , 12.0997),
+        (959, 17.2532 , 0.197437 , 12.127 ),
+        (960, 14.8168 , 1.27793  , 12.4314),
+        (961, 17.3069 , 1.33308  , 12.1208),
+        (962, 22.2621 , 3.93408  , 11.6172),
+        (963, 17.468  , 0.239822 , 12.1022),
+        (964, 16.0928 , 1.8973   , 12.2662),
+        (965, 17.2054 , 5.75211  , 12.1325),
+        (966, 16.3122 , 1.74704  , 12.2391),
+        (967, 19.3322 , 1.06014  , 11.8994),
+        (968, 16.725  , 5.7639   , 12.1892),
+        (969, 19.3203 , 2.2365   , 11.9007),
+        (970, 19.6608 , 2.25499  , 11.8657),
+        (971, 15.9501 , 0.597217 , 12.284 ),
+        (972, 18.6606 , 0.51882  , 11.9701),
+        (973, 17.7677 , 0.306146 , 12.0682),
+        (974, 17.6932 , 0.938167 , 12.0766),
+        (975, 20.9335 , 0.159367 , 11.7403),
+        (976, 17.8095 , 1.69774  , 12.0635),
+        (977, 19.7827 , 5.81728  , 11.8534),
+        (978, 20.5839 , 2.46719  , 11.774 ),
+        (979, 18.8378 , 1.69325  , 11.9512),
+        (980, 21.5782 , 0.512594 , 11.6796),
+        (981, 22.2367 , 6.10838  , 11.6195),
+        (982, 21.845  , 2.1721   , 11.655 ),
+        (983, 21.8645 , 5.01918  , 11.6532),
+        (984, 21.6978 , 6.11627  , 11.6685),
+        (985, 23.2591 , 5.86971  , 11.5296),
+        (986, 19.0736 , 1.71537  , 11.9264),
+        (987, 21.6037 , 2.6019   , 11.6772),
+        (988, 21.3211 , 1.20591  , 11.7036),
+        (989, 19.5376 , 5.72128  , 11.8783),
+        (990, 21.9197 , 1.05662  , 11.6482),
+        (991, 21.2804 , 5.64478  , 11.7074),
+        (992, 19.0953 , 1.79622  , 11.9241),
+        (993, 19.34   , 1.78125  , 11.8986),
+        (994, 25.1988 , 4.7871   , 11.3694),
+        (995, 27.2913 , 4.76677  , 11.2098),
+        (996, 26.3077 , 4.82575  , 11.2832),
+        (997, 22.6085 , 1.19262  , 11.5863),
+        (998, 26.7683 , 5.86598  , 11.2485),
+        (999, 33.0916 , 3.83312  , 10.8244)],
+       dtype=[('name', '<i4'), ('kappa', '<f4'), ('theta', '<f4'), ('radius', '<f4')]))
+
+CELL 18 code exec=19
+import numpy as np
+from scipy.stats import pearsonr, spearmanr
+
+
+from scipy.spatial import procrustes
+
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+
+def center_embeddings(V):
+    # Subtract the mean of each column from the corresponding entries
+    term  = V - np.mean(V, axis=0)
+    #return term
+    return term/ np.linalg.norm(term)
+
+def calculate_normalized_embedding_loss(V_a, V_b):
+    # Step 1: Center both embedding matrices
+    V_a_centered = center_embeddings(V_a)
+    V_b_centered = center_embeddings(V_b)
+    
+    # Step 2: Calculate cosine similarity matrices for centered embeddings
+    C_a = cosine_similarity(V_a_centered)
+    C_b = cosine_similarity(V_b_centered)
+    
+    # Step 3: Calculate the absolute differences between cosine similarities
+    N = V_a.shape[0]
+    loss = 0
+    
+    # Only sum over the upper triangular part of the matrix (i < j)
+    for i in range(N):
+        for j in range(i+1, N):
+            loss += np.abs(C_a[i, j] - C_b[i, j])
+    
+    # Step 4: Normalize the loss
+    normalized_loss = (2 / (N * (N - 1))) * loss
+    
+    return normalized_loss
+    
+
+CELL 19 code exec=None
+# Example usage:
+theta = data['theta']  # Converting theta into x,y coordinates on disk of radius 1
+
+Vh = np.column_stack((np.cos(theta), np.sin(theta))) # This is already centred, so we don't have to worry
+Vn = center_embeddings(emb)
+
+loss = calculate_normalized_embedding_loss(Vh, Vn)
+
+
+
+# Assume embedding_1 and embedding_2 are the original embeddings, not the cosine matrices
+mtx1, mtx2, disparity = procrustes(cosine_similarity_node2vec, cosine_similarity_hyperbolic)
+
+# Step 1: Flatten the upper triangular part of both matrices (since they are symmetric)
+indices = np.triu_indices_from(cosine_similarity_node2vec, k=1)
+matrix_1_flat = cosine_similarity_node2vec[indices]
+matrix_2_flat = cosine_similarity_hyperbolic[indices]
+
+# Step 2: Compute Pearson correlation between the two flattened matrices
+pearson_corr, _ = pearsonr(matrix_1_flat, matrix_2_flat)
+
+# Compute Spearman correlation as well (optional)
+spearman_corr, _ = spearmanr(matrix_1_flat, matrix_2_flat)
+frobenius_norm = np.linalg.norm(cosine_similarity_node2vec - cosine_similarity_hyperbolic, ord='fro')
+print(f"Pearson Correlation: {pearson_corr}")
+print(f"Spearman Correlation: {spearman_corr}")
+
+print(f"Procrustes Disparity: {disparity}") # smaller is better aligned
+print(f"Normalized Embedding Loss: {loss}")
+OUTPUT 0
+Pearson Correlation: 0.4739049507935453
+Spearman Correlation: 0.41457976977996447
+Procrustes Disparity: 0.7096659585283295
+Normalized Embedding Loss: 0.5415879178823049
+
+CELL 20 code exec=None
+
+OUTPUT 0
+Pearson Correlation: 0.4739049507935452
+Spearman Correlation: 0.41457976977996447
+Procrustes Disparity: 0.7096659585283294
+Normalized Embedding Loss: 0.5415879178823049
+
+CELL 21 code exec=1
+# Correlation for length
+
+CELL 22 code exec=78
+hype_dists = data['radius']
+n2v_dists  = np.linalg.norm(emb,axis=1)
+
+CELL 23 code exec=79
+pearson_corr, _ = pearsonr(hype_dists, n2v_dists)
+spearman_corr, _ = spearmanr(hype_dists, n2v_dists)
+print(f"Pearson Correlation: {pearson_corr}")
+print(f"Spearman Correlation: {spearman_corr}")
+OUTPUT 0
+Pearson Correlation: 0.12671805293594426
+Spearman Correlation: 0.1006973192286987
+
+CELL 24 code exec=80
+degrees = [i[1] for i in (nx.degree(G))]
+
+# Generate some example degree data for the scatter plot (replace with actual data)
+# Create the figure and two subplots
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
+
+# Scatter plot for degrees vs n2v_dists
+ax1.scatter(degrees, n2v_dists, alpha=0.5, color='orange')
+ax1.set_xlabel('Degree')
+ax1.set_ylabel('L2 Norms')
+ax1.set_title('Scatter Plot: Degree vs L2 Norms')
+
+# Scatter plot for degrees vs hype_dists
+#ax2.set_yscale("log")
+ax2.scatter(degrees, hype_dists, alpha=0.5, color='blue')
+ax2.set_xlabel('Degree')
+ax2.set_ylabel('Hyperbolic Radii')
+ax2.set_title('Scatter Plot: Degree vs Hyperbolic Radii')
+
+# Display the plot
+plt.tight_layout()
+plt.show()
+
+PLAIN <Figure size 1200x600 with 2 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell24 output0
+
+CELL 25 markdown exec=None
+## Angular Synchronization
+
+CELL 26 code exec=22
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import eigs
+import matplotlib.pyplot as plt
+import math
+
+def angular_synchronization(n, measurements):
+    """
+    Compute the angles on S^1 via angular synchronization.
+    
+    Parameters:
+    - n: int, number of nodes.
+    - measurements: list of tuples (i, j, delta_theta) indicating that
+      measurement from node i to node j is delta_theta (in radians).
+      
+    Returns:
+    - theta_est: numpy array of estimated angles for each node.
+    """
+    # Build lists for sparse matrix construction
+    row = []
+    col = []
+    data = []
+    
+    # For each measurement, add H_{ij} = exp(i * delta_theta)
+    for i, j, delta in measurements:
+        row.append(i)
+        col.append(j)
+        data.append(np.exp(1j * delta))
+        
+        # Optionally, if the measurements are symmetric, you can add the conjugate
+        # measurement as well:
+        row.append(j)
+        col.append(i)
+        data.append(np.exp(-1j * delta))
+    
+    # Construct sparse matrix H
+    H = coo_matrix((data, (row, col)), shape=(n, n)).tocsr()
+    
+    # Compute the leading eigenvector
+    # Note: since H is generally non-Hermitian if measurements are inconsistent,
+    # we may want to compute eigenvalues of H (or H + H^*.T for symmetry).
+    # Here, we assume H is approximately Hermitian.
+    vals, vecs = eigs(H, k=1, which='LM')
+    v = vecs[:, 0]
+    
+    # Normalize the eigenvector (not strictly necessary)
+    v = v / np.abs(v)
+    
+    # Extract angles
+    theta_est = np.angle(v)
+    
+    return theta_est
+
+import numpy as np
+
+def align_angles(theta_true, theta_est):
+    """
+    Align estimated angles to the true angles by finding the optimal global offset.
+    
+    Parameters:
+      theta_true : numpy.ndarray
+          The ground truth angles (in radians).
+      theta_est : numpy.ndarray
+          The estimated angles (in radians).
+    
+    Returns:
+      theta_est_aligned : numpy.ndarray
+          The estimated angles shifted by the optimal offset.
+      offset : float
+          The computed optimal offset.
+    """
+    # Compute the differences between true and estimated angles.
+    # Because the angles are periodic, we compute these differences in the complex plane.
+    differences = np.exp(1j * (theta_true - theta_est))
+    
+    # The optimal global offset is the phase (angle) of the mean of these differences.
+    offset = np.angle(np.mean(differences))
+    
+    # Align the estimated angles by adding the offset and wrapping them into [0, 2*pi)
+    theta_est_aligned = (theta_est + offset) % (2 * np.pi)
+    return theta_est_aligned, offset
+
+
+
+n_nodes = len(G.nodes())
+np.random.seed(42)
+
+true_angles = np.array([datum['theta'] for datum in data] )
+cosine_similarity_node2vec = cosine_similarity((emb))
+
+measurements = []
+
+for i in range(n_nodes):
+    for j in range(i+1, n_nodes):
+               
+        measurements.append((i, j, math.acos(cosine_similarity_node2vec[i][j])))
+
+
+# Run angular synchronization
+theta_est = angular_synchronization(n_nodes, measurements)
+#print("Estimated angles:", theta_est)
+
+theta_aligned, offset = align_angles(true_angles, theta_est)
+print("Optimal offset:", offset)
+#print("Aligned estimated angles:", theta_aligned)
+OUTPUT 0
+Optimal offset: -0.816873130574169
+
+CELL 27 code exec=26
+n_printb = 0
+n_printe = 999
+plt.figure(figsize=(8,4))
+plt.scatter(range(n_printb,n_printe), true_angles[n_printb:n_printe], c='blue', label='True Angles')
+plt.scatter(range(n_printb,n_printe), theta_aligned[n_printb:n_printe], c='red', marker='x', label='Estimated Angles')
+plt.xlabel('Node index')
+plt.ylabel('Angle (radians)')
+plt.legend()
+plt.title('Angular Synchronization: True vs Estimated Angles')
+plt.show()
+PLAIN <Figure size 800x400 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell27 output0
+
+CELL 28 code exec=146
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.sparse import coo_matrix
+from scipy.sparse.linalg import eigs
+
+# -----------------------------
+# Angular Synchronization Code
+# -----------------------------
+def angular_synchronization(n, measurements):
+    """
+    Compute the angles on S^1 via angular synchronization.
+
+    Parameters:
+      n: int, number of nodes.
+      measurements: list of tuples (i, j, delta_theta) indicating that
+        the measurement from node i to node j is delta_theta (in radians).
+
+    Returns:
+      theta_est: numpy array of estimated angles for each node.
+    """
+    # Build lists for sparse matrix construction
+    row = []
+    col = []
+    data = []
+    
+    # For each measurement, add H_{ij} = exp(i * delta_theta)
+    for i, j, delta in measurements:
+        row.append(i)
+        col.append(j)
+        data.append(np.exp(1j * delta))
+        
+        # Also add the conjugate measurement to enforce antisymmetry:
+        row.append(j)
+        col.append(i)
+        data.append(np.exp(-1j * delta))
+    
+    # Construct sparse matrix H
+    H = coo_matrix((data, (row, col)), shape=(n, n)).tocsr()
+    
+    # Compute the leading eigenvector.
+    # (We assume H is approximately Hermitian.)
+    vals, vecs = eigs(H, k=1, which='LM')
+    v = vecs[:, 0]
+    
+    # Normalize the eigenvector (each entry divided by its magnitude)
+    v = v / np.abs(v)
+    
+    # Extract angles from the complex phases
+    theta_est = np.angle(v)
+    
+    return theta_est
+
+def align_angles(theta_true, theta_est):
+    """
+    Align estimated angles to the true angles by finding the optimal global offset.
+    
+    Parameters:
+      theta_true : numpy.ndarray
+          The ground truth angles (in radians).
+      theta_est : numpy.ndarray
+          The estimated angles (in radians).
+    
+    Returns:
+      theta_est_aligned : numpy.ndarray
+          The estimated angles shifted by the optimal offset.
+      offset : float
+          The computed optimal offset.
+    """
+    # Compute the differences in the complex plane
+    differences = np.exp(1j * (theta_true - theta_est))
+    
+    # The optimal global offset is the phase of the mean difference
+    offset = np.angle(np.mean(differences))
+    
+    # Apply the offset (and wrap into [0, 2*pi))
+    theta_est_aligned = (theta_est + offset) % (2 * np.pi)
+    return theta_est_aligned, offset
+
+
+n = len(G.nodes())
+
+#cosine_matrix = cosine_similarity_node2vec
+true_angles = data['theta']
+
+cosine_matrix = cosine_similarity(emb - np.mean(emb, axis=0))
+#cosine_matrix = cosine_similarity(emb )
+measurements = []
+for i in range(n):
+    for j in range(i+1, n):
+        # Compute the unsigned angle difference
+        cos = (cosine_matrix[i, j])
+        #delta = np.arctan2(np.sqrt(1- cos**2),cos)
+        delta = math.acos(cos)
+        measurements.append((i, j, delta))
+
+# measurements = []
+# for i in range(n):
+#     for j in range(i+1,n):
+#         delta = np.pi - np.abs(np.pi - np.abs(data['theta'][i] - data['theta'][j])) #+  np.random.normal(0, 0.1)
+#         measurements.append((i,j,delta))
+        
+# Run angular synchronization
+theta_est = angular_synchronization(n_nodes, measurements)
+#print("Estimated angles:", theta_est)
+
+theta_aligned, offset = align_angles(true_angles, theta_est)
+print("Optimal offset:", offset)
+#print("Aligned estimated angles:", theta_aligned)
+ 
+plt.figure(figsize=(8,4))
+plt.scatter(range(n_nodes), true_angles, c='blue', label='True Angles')
+plt.scatter(range(n_nodes), theta_aligned, c='red', marker='x', label='Estimated Angles')
+plt.xlabel('Node index')
+plt.ylabel('Angle (radians)')
+plt.legend()
+plt.title('Angular Synchronization: True vs Estimated Angles')
+plt.show()
+OUTPUT 0
+Optimal offset: 2.3163870435131155
+PLAIN <Figure size 800x400 with 1 Axes>
+IMAGE are_angles_important/LFR Testing.ipynb cell28 output1
+
+CELL 29 code exec=148
+emb
+PLAIN array([[-0.17911623, -0.81152534, -0.34416151, ..., -0.61777848,
+         0.46045303, -0.41266778],
+       [-0.4938007 , -0.70790505, -0.35416001, ..., -0.1092367 ,
+         0.27545574,  0.0323911 ],
+       [-0.28154674, -0.31251869, -0.23196973, ..., -0.42933348,
+         0.67248881,  0.24205381],
+       ...,
+       [ 0.35051724, -0.14384349, -0.41458556, ...,  0.22159541,
+        -0.29582867,  0.79941386],
+       [-0.02076532, -0.51965487, -0.61322242, ..., -0.09937095,
+        -0.36581871, -0.5636735 ],
+       [-0.28773028, -0.36978519, -0.4054755 , ..., -0.49310684,
+        -0.19824815, -0.08708794]])
+
+CELL 30 code exec=None
