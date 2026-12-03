@@ -41,6 +41,8 @@ SETTINGS = {
     # loss-check diagnostics only: defaults with one ingredient removed
     "d_noshrink": dict(vector_size=100, window=5, shrink_windows=False, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5),
     "d_nosample": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=0.75, sample=0.0, min_count=5, epochs=5),
+    # specificity check (spec_check.py): defaults with negatives drawn in proportion to frequency (exponent 1)
+    "d_exp1": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=1.0, sample=1e-3, min_count=5, epochs=5),
 }
 # Window 1 on BlogCatalog: 99.25% of node pairs never co-occur (J = 0) and carry 79% of the negative
 # weight; their free optimal score is -infinity, so without Gensim's +-6 update cut-off the objective
