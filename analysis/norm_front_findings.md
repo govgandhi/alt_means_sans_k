@@ -3,6 +3,12 @@
 Exploratory diagnosis of the Fig. 1 curves (2026-11-21), prompted by the question of why the three settings give rising, humped, and falling norm–degree curves.
 Single seed, BA graphs only, with a numba reimplementation of Gensim's skip-gram update; treat it as a hypothesis with supporting evidence.
 
+> **Status (2026-12-05): predates PR #62 (merged 2026-11-24) and is largely superseded by it.**
+> #62 repeats the fresh-corpus test with patched Gensim on five seeds and formalizes the moving front as noise KL times update-limited progress (`analysis/norm_theory_notes.md`, section 2).
+> It also adds a mechanism this note lacks: at one-hop, large SGD steps shrink hubs (the step-size penalty), which accounts for most of the falling side on BlogCatalog and hep-th.
+> Settings here are named A, B, and SW; #62 renamed them default, one-hop, and wide.
+> Not covered in #62: the subspace overlap with the corpus noise matrix D, the dimension sweep on the actual BA graph, and the NetMF check.
+
 ![diagnosis](../results/norm_front/norm_degree_diagnosis.png)
 
 ## Hypothesis
