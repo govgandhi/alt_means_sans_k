@@ -1,0 +1,12 @@
+{
+ "frozen_at": "2026-12-04 01:31:14",
+ "kind": "rrg",
+ "note": "from expected pair counts only, before any optimum of this graph x setting was solved",
+ "degree_bins": [
+  19.999999999999996
+ ],
+ "kl_median_by_bin": [
+  1.8000785223033655
+ ],
+ "rule": "optimal length spread (max/min - 1 of the 5th-95th percentile) below 5% of the mean"
+}

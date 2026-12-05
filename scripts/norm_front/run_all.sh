@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate every run behind analysis/norm_front_findings.md (seed 0, N=10,000).
+# Regenerate every run behind archive/analysis_superseded/norm_front_findings.md (seed 0, N=10,000).
 # Outputs go to results/norm_front/runs/ (gitignored). The large-d graph runs take longest.
 set -euo pipefail
 cd "$(dirname "$0")"

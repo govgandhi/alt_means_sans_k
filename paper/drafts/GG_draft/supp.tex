@@ -30,6 +30,36 @@ Vertical axes as in Fig.~1.}
 \label{fig:bin-support}
 \end{figure*}
 
+\section{Expected pair counts with token deletion}
+\label{sec:kept-paths}
+% Derivation and code: scripts/sampled_target/target.py (gensim 4.4.0, word2vec_inner.pyx).
+
+Subsampling deletes each token of node \(i\) independently with probability \(1-\kappa_i\) before windows are formed, and the minimum count deletes every token of a rare node (\(\kappa_i=0\)).
+Deletion shortens distances: two kept tokens \(g\) steps apart are at kept distance \(m+1\) when exactly \(m\) of the \(g-1\) tokens between them are kept.
+Write \(T_k=P\diag(\kappa)\) and \(T_d=P\diag(\ones-\kappa)\), and let \(E^{(g)}_m\) collect the \(g\)-step paths with \(m\) kept tokens after the first:
+\begin{equation}
+    E^{(0)}_0=I,
+    \qquad
+    E^{(g)}_m=E^{(g-1)}_mT_d+E^{(g-1)}_{m-1}T_k.
+    \label{eq:kept-paths}
+\end{equation}
+Then \(J=J'+J'^\top\), with
+\begin{equation}
+    J'_{ij}
+    =
+    n_w\sum_{g=1}^{L-1}
+    \Bigl(\sum_{a=0}^{L-1-g}s_a\Bigr)_i\,
+    \kappa_i
+    \sum_{m=0}^{W-1}\rho_{m+1}
+    \bigl(E^{(g-1)}_mT_k\bigr)_{ij}.
+    \label{eq:subsampled-counts}
+\end{equation}
+The factor \(\kappa_i\) keeps the first token, \(E^{(g-1)}_m\) carries the walk through \(g-1\) steps with \(m\) kept tokens, and the last factor \(T_k\) lands on a kept token of node \(j\).
+With \(\kappa=\ones\), only \(m=g-1\) survives, and Eq.~\eqref{eq:subsampled-counts} reduces to Eq.~(3) of the main text.
+Nodes with \(\kappa_i=0\) are never in a window and never drawn as negatives (\(q_i=0\)).
+We read \(\kappa_i=(\texttt{sample\_int}_i+1)/2^{32}\) and \(q\) from Gensim's tables after it builds its vocabulary, so the integer rounding in those tables is included.
+The sum over \(g\) stops once the remaining path mass falls below \(10^{-14}n\); without deletion it ends exactly at \(g=W\).
+
 % Write here. Enable the bibliography below once you add citations.
 % \bibliography{references}
 

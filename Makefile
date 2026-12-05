@@ -10,9 +10,6 @@ all:
 dryrun:
 	snakemake -n -r -p
 
-dag.svg: workflow/Snakefile
-	snakemake --dag | dot -Tsvg > dag.svg
-
 test:
 	uv run --frozen python -m pytest
 

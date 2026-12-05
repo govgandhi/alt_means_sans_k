@@ -82,8 +82,9 @@ vectors. This loses no generality, since only the scores enter the loss. Two lin
 - Our copy of Gensim's sampling rules is checked against Gensim's own tables. **[have, PR #64]**
 
 ### 2.2 Trained vectors contain the optimum exactly
-- The component along the optimal direction equals the optimal norm at every degree (1.31 vs
-  1.313, five seeds). **[have]**
+- The component along the optimal direction equals the optimal norm at every degree (1.306–1.311
+  vs 1.313, five seeds). **[have]** The optimum with Gensim's sigmoid read-out is 1.304
+  (`results/step0/optimum_ba.json`, 2026-12-05); re-check the pass rule against it.
 
 ### 2.3 Everything else, the remainder, carries the whole degree dependence, and lies above the optimum
 - Trained norms exceed the optimum at every degree. **[have]**

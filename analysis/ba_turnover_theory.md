@@ -1,6 +1,6 @@
 # Norm–degree curve near the flat optimum: the bowl approximation
 
-Drafted 2026-11-14. Companion to `analysis/ba_turnover_mechanism_protocol.md`.
+Drafted 2026-11-14. Companion to `archive/analysis_superseded/ba_turnover_mechanism_protocol.md`.
 
 ## Setting
 

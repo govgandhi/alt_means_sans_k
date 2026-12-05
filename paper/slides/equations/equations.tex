@@ -1,0 +1,47 @@
+% 01 score
+x_{ij} = \mathbf{u}_i \cdot \mathbf{v}_j, \qquad X = U V^{\top}
+
+% 02 pair_loss
+\ell_{ij} = -\log\sigma(x_{ij}) - \sum_{n=1}^{k} \log\sigma(-x_{i j_n}), \qquad j_n \sim q
+
+% 03 neg_dist
+q_j = \frac{c_j^{\,\alpha}}{\sum_l c_l^{\,\alpha}}, \qquad \alpha = 0.75 \ \mathrm{(default)}\ \mathrm{or}\ 1
+
+% 04 corpus_loss
+\mathcal{L} = -\sum_{i,j} \left[ n^{+}_{ij} \log\sigma(x_{ij}) + n^{-}_{ij} \log\sigma(-x_{ij}) \right]
+
+% 05 expected_loss
+\mathbb{E}[\mathcal{L}] = -\sum_{i,j} \left[ J_{ij} \log\sigma(x_{ij}) + N_{ij} \log\sigma(-x_{ij}) \right], \qquad J_{ij} = \mathbb{E}[n^{+}_{ij}],\ N_{ij} = \mathbb{E}[n^{-}_{ij}]
+
+% 06 neg_counts
+N_{ij} \approx k\, q_j \sum_l J_{il}
+
+% 07 pos_counts
+J_{ij} = R \sum_{r=1}^{W} \rho_r \sum_{t=0}^{L-1-r} \left[ (\mathbf{s}_t)_i (P^r)_{ij} + (\mathbf{s}_t)_j (P^r)_{ji} \right], \qquad P = D^{-1}A,\ \ \mathbf{s}_t = \mathbf{s}_0 P^t
+
+% 08 window
+\rho_r = \frac{W + 1 - r}{W}\ \ \mathrm{(shrinking\ window)}, \qquad \rho_r = 1\ \ \mathrm{(fixed)}
+
+% 09 optimum_full
+x^{*}_{ij} = \log \frac{J_{ij}}{N_{ij}}
+
+% 10 optimum_expected
+\mathrm{expected\ graph},\ \alpha = 1,\ \mathrm{no\ subsampling:}\quad x^{*}_{ij} = -\log k\ \ \mathrm{for\ every}\ i,j
+
+% 11 optimum_rank_d
+(U^{*}, V^{*}) = \arg\min_{U, V \in \mathbb{R}^{n \times d}} \ \mathbb{E}[\mathcal{L}](U V^{\top})
+
+% 12 gauge
+U V^{\top} = (U G)(V G^{-\top})^{\top} \quad \mathrm{for\ any\ invertible}\ G
+
+% 13 balanced
+\mathrm{balanced\ gauge:}\quad U^{\top} U = V^{\top} V, \qquad \mathrm{balanced\ norm} = \Vert \mathbf{u}_i \Vert
+
+% 14 balanced_svd
+U V^{\top} = A S B^{\top}\ \mathrm{(SVD)} \ \Rightarrow\ U_{\mathrm{bal}} = A S^{1/2},\ \ V_{\mathrm{bal}} = B S^{1/2}
+
+% 15 sgd
+\mathbf{u}_i \leftarrow \mathbf{u}_i + \eta_t \left[ (1 - \sigma(x_{ij}))\, \mathbf{v}_j - \sum_{n=1}^{k} \sigma(x_{i j_n})\, \mathbf{v}_{j_n} \right], \qquad \eta_t: 0.025 \rightarrow 10^{-4}\ \mathrm{linearly}
+
+% 16 subsample
+\kappa_i = \min\left(1,\ \left(\sqrt{\frac{c_i}{s\,T}} + 1\right) \frac{s\,T}{c_i}\right), \qquad T = \sum_l c_l

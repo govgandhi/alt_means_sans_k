@@ -1,0 +1,11 @@
+{
+ "frozen_at": "2026-12-04 01:36:11",
+ "kind": "block",
+ "note": "from expected pair counts only, before any optimum of this graph x setting was solved",
+ "kl_median_by_block_size": {
+  "250": 2.3046475620308735,
+  "2000": 1.8328481409369637
+ },
+ "predicted_longer": 250,
+ "rule": "optimal length median of the predicted-longer block size exceeds the other's, at equal degree"
+}

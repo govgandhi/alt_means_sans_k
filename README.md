@@ -1,6 +1,10 @@
 # alt_means_sans_k
 
-Alternative to K-Means clustering methods for community detection of embedding vectors.
+How skip-gram (word2vec / DeepWalk) embedding norms encode degree and frequency: which part of the
+norm–frequency curve comes from the data and which from training. Paper target: PRE, collection
+"Network Science for Understanding AI". Start with `CLAUDE.md`, `paper/drafts/GG_draft/PLAN.md` and
+`analysis/INDEX.md`. (The repository name comes from its 2023 origin: alternatives to k-means for
+community detection in embeddings.)
 
 ## Corrected SGNS experiments
 
@@ -47,20 +51,10 @@ Reproducing the initial results produced by Dr Sadamori Kojaku. Read more [here]
 
 ## Current research focus
 
-The [PRE manuscript](paper/current/main.tex) studies how graph structure,
-sampling, and training affect embedding norms and their inverted-U relation
-with degree. Population rays and unigram degree cancellation are established
-foundations; the [source audit](analysis/issue31_prior_theory_audit.md) records
-their attribution and assumptions.
-
-The research priority is to explain and predict when turnover appears, moves,
-or disappears. [PR #36](https://github.com/govgandhi/alt_means_sans_k/pull/36)
-provides evidence of learning-rate dependence, with the mechanism and connection
-to the PNAS trajectory results still open. Finish the existing issue work first;
-PRs #35 and #36 remain with YY for review. Then isolate initial rate, decay, and
-duration on fixed graphs and corpora, and test the original PNAS settings.
-Keep population predictions, realized-graph targets, and training effects distinct.
-The older [strategy note](paper/current/note.tex) is historical.
+The plan is `paper/drafts/GG_draft/PLAN.md` and the draft is `paper/drafts/GG_draft/main.tex`:
+trained vectors are split into the exact optimum of the expected loss Gensim minimizes and a
+remainder added by training. `paper/current/main.tex` is the older norm-turnover manuscript;
+its notes are listed under "Old manuscript" in `analysis/INDEX.md`.
 
 ## Setup
 
@@ -70,7 +64,7 @@ git clone https://github.com/govgandhi/alt_means_sans_k.git
 cd alt_means_sans_k
 ```
 
-### 2. Create conda environment
+### 2. Create conda environment (legacy notebooks only; does not solve on Apple Silicon)
 
 **Main environment (kmeans_env):**
 ```bash
@@ -106,7 +100,6 @@ alt_means_sans_k/
 ├── results/             # Output figures and analysis
 ├── Figs/                # Publication figures
 ├── paper/               # Manuscript files
-├── workflow/            # Snakemake workflows
 ├── archive/             # Historical work (kmeans early experiments)
 ├── are_angles_important/  # Subproject: angle importance in embeddings
 ├── environment.yml      # Main conda environment (kmeans_env)

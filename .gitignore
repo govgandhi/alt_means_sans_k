@@ -48,7 +48,7 @@ are_angles_important/*.inf_log
 
 # Snakemake
 .snakemake
-workflow/config.yaml
+archive/workflow_template/config.yaml
 
 # Virtual environment
 .venv/

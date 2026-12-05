@@ -7,7 +7,7 @@ BA, expected DCSBM, a real graph, and text.
 **Status:**
 - **BA:** done (`analysis/ba_turnover_theory.md`).
 - **DCSBM:** in progress (below).
-- **Real graph and text:** pending.
+- **Real graph:** pending. Text was dropped from the paper on 2026-11-30 (PLAN.md).
 
 The norm–degree curve of the noise part is a stated gap
 (`analysis/ba_turnover_theory.md`, closing assessment).

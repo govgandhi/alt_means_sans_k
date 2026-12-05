@@ -1,0 +1,43 @@
+{
+ "defaults": {
+  "score_norm": {
+   "rho_kl": 0.8753806592893755,
+   "rho_logdeg": -0.6516374001956173,
+   "partial_logdeg_given_kl": 0.4420991329150298,
+   "partial_kl_given_logdeg": 0.8204882308702716
+  },
+  "score_dev": {
+   "rho_kl": 0.8956130124966563,
+   "rho_logdeg": -0.7319164628162674,
+   "partial_logdeg_given_kl": 0.19801733791442164,
+   "partial_kl_given_logdeg": 0.7684564585578229
+  },
+  "balanced": {
+   "rho_kl": 0.8910452945911245,
+   "rho_logdeg": -0.6785492643482688,
+   "partial_logdeg_given_kl": 0.41200388287092876,
+   "partial_kl_given_logdeg": 0.8264158408780876
+  }
+ },
+ "d_exp1": {
+  "score_norm": {
+   "rho_kl": 0.9039265155620628,
+   "rho_logdeg": -0.7167239185587011,
+   "partial_logdeg_given_kl": 0.10424606768600465,
+   "partial_kl_given_logdeg": 0.7924347808059999
+  },
+  "score_dev": {
+   "rho_kl": 0.8775043055050182,
+   "rho_logdeg": -0.8314179023219239,
+   "partial_logdeg_given_kl": -0.4052344577847083,
+   "partial_kl_given_logdeg": 0.6143425168747952
+  },
+  "balanced": {
+   "rho_kl": 0.898516954028159,
+   "rho_logdeg": -0.7580780526785981,
+   "partial_logdeg_given_kl": -0.08119445800698351,
+   "partial_kl_given_logdeg": 0.7416132435575892
+  }
+ },
+ "check_passed": false
+}

@@ -1,8 +1,13 @@
 # Findings for GG_draft, as one question chain (compiled 2026-11-20)
 
+> **Status 2026-12-05.** Kept because PLAN.md cites it; the newer master ledger is
+> `analysis/evidence_inventory.md`. Correction: the Fig. 1(d) optimum is 1.304 (defaults),
+> 1.259 (Murray et al.), 1.275 (Schakel & Wilson) with Gensim's tables and sigmoid read-out
+> (`scripts/step0/optimum_ba.py`); the 1.31/1.27/1.28 and 1.313 below used an exact sigmoid.
+
 Every item gives its statement type (EXACT = derived, no training; TESTED = rule written
 before running, with the verdict; POST HOC / EXPLORATION = seen after the data, not a test;
-GAP = stated, unexplained) and its source file. Nothing here is committed.
+GAP = stated, unexplained) and its source file.
 
 The draft (`paper/drafts/GG_draft/main.tex`) currently reaches Q1. The questions follow
 from it in order.
@@ -328,6 +333,5 @@ Discrete steps are a candidate, untested.
   - A stray `ln -sf` deleted the seed-0 vector file; it was regenerated identically.
   - Two rules were mis-set and recorded as such: Stage 1 R3 for G5, and R4 structural.
   - Several post hoc checks are labeled as such in the logs.
-- **Not committed:** `analysis/{structure_noise_split,ba_turnover_theory,dcsbm_exponent_protocol,
-  ba_turnover_mechanism_protocol}.md`, `scripts/{split,ba_mechanism}/`,
-  `results/{split,ba_mechanism}/`, and this file.
+- Now committed (as of 2026-12-05): `analysis/{structure_noise_split,ba_turnover_theory,dcsbm_exponent_protocol}.md`,
+  `scripts/{split,ba_mechanism}/`; the mechanism protocol is archived in `archive/analysis_superseded/`.

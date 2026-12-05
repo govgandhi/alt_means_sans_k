@@ -21,6 +21,7 @@ Run: scripts/sampled_target/run_blog.sh (on a GPU server); watch: scripts/sample
 """
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -43,6 +44,9 @@ SETTINGS = {
     "d_nosample": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=0.75, sample=0.0, min_count=5, epochs=5),
     # specificity check (spec_check.py): defaults with negatives drawn in proportion to frequency (exponent 1)
     "d_exp1": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=1.0, sample=1e-3, min_count=5, epochs=5),
+    # clock test (analysis/overnight_spec.md): defaults with only the window changed
+    **{f"w{w}": dict(vector_size=100, window=w, shrink_windows=True, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5)
+       for w in (3, 4, 7, 10)},
 }
 # Window 1 on BlogCatalog: 99.25% of node pairs never co-occur (J = 0) and carry 79% of the negative
 # weight; their free optimal score is -infinity, so without Gensim's +-6 update cut-off the objective
@@ -53,11 +57,16 @@ CLAMP6 = {"murray"}
 LABELS = {"defaults": "Gensim defaults", "murray": "Murray et al. (PNAS)", "sw": "Schakel & Wilson"}
 N_CHECK = 50  # fresh corpora per frozen vector set in the loss check
 # Gensim sums its loss in float32; it is reset and read every LC_BATCH walks (env BLOG_LC_BATCH)
-LC_BATCH = int(__import__("os").environ.get("BLOG_LC_BATCH", "25"))
+LC_BATCH = int(os.environ.get("BLOG_LC_BATCH", "25"))
+
+
+# Link prediction (linkpred.py) reuses every stage on a training graph: BLOG_GRAPH = scipy .npz of its
+# adjacency, BLOG_OUT = output root. Unset, the stages run on full BlogCatalog as before.
+GRAPH_FILE, OUT_ROOT = os.environ.get("BLOG_GRAPH"), Path(os.environ.get("BLOG_OUT", ROOT / "results/sampled_target/blog"))
 
 
 def out(setting: str) -> Path:
-    p = ROOT / "results/sampled_target/blog" / setting
+    p = OUT_ROOT / setting
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -65,6 +74,8 @@ def out(setting: str) -> Path:
 def graph() -> sp.csr_array:
     import scipy.io
 
+    if GRAPH_FILE:
+        return sp.csr_array(sp.load_npz(GRAPH_FILE)).astype(np.float64)
     A = sp.csr_array(scipy.io.loadmat(ROOT / "data/external/blogcatalog/downloads/blogcatalog.mat")["network"])
     A = sp.csr_array(((A + A.T) > 0).astype(np.float64))
     A.setdiag(0)
@@ -173,7 +184,7 @@ def stage_optimum(setting: str, start: int, free: bool = False) -> None:
     e = log_bins(deg[live])
     idx = np.digitize(deg[live], e)
     groups = [np.flatnonzero(live)[idx == b] for b in np.unique(idx) if (idx == b).sum() >= 10]
-    dev = torch.device("cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")  # rebalance needs float64 (not on MPS)
     scale = float(J.sum() + Nn.sum())
     Jt = torch.tensor(J / scale, dtype=torch.float32, device=dev)
     Nt = torch.tensor(Nn / scale, dtype=torch.float32, device=dev)

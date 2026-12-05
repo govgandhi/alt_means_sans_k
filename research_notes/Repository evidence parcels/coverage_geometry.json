@@ -2714,7 +2714,7 @@
       "disposition": "Excluded empirical inference: largest-component node-ID mismatch and stationary/Fiedler selection issue."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/01_foundations.py",
+      "path": "archive/notebooks/laplacian_n2v_theory/01_foundations.py",
       "exists": true,
       "sha256": "0d20ba50dc6bb2acd534d45b5d1f6b71a0acb4aa17f1861ebb83643d17e94f18",
       "parcel_ids": [
@@ -2724,7 +2724,7 @@
       "disposition": "Exact operator relation retained; transformed-basis principal-angle calculation invalid without orthonormalization."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/run_test.py",
+      "path": "archive/notebooks/laplacian_n2v_theory/run_test.py",
       "exists": true,
       "sha256": "1eceaf155d3288e594f6cfd75c4b4ff0fb86fbe00c0599b44d7a6f0075a3b2a0",
       "parcel_ids": [
@@ -2734,7 +2734,7 @@
       "disposition": "Original-space SVD comparison distinct from column-normalized transformed-space calculation; saved arrays unavailable."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/train_n2v.sh",
+      "path": "archive/notebooks/laplacian_n2v_theory/train_n2v.sh",
       "exists": true,
       "sha256": "646f679a18f8f16b19dbc4c33e872f1b3963539d1b36495294270d09b182f3df",
       "parcel_ids": [
@@ -2743,7 +2743,7 @@
       "disposition": "Training helper, no independent result."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/HONEST_ASSESSMENT.md",
+      "path": "archive/notebooks/laplacian_n2v_theory/HONEST_ASSESSMENT.md",
       "exists": true,
       "sha256": "26892450f943b0224ce004f69804c3ab2d8bdd485c435175cc64acca37672d8e",
       "parcel_ids": [
@@ -2752,7 +2752,7 @@
       "disposition": "Later qualification of earlier empirical claims; not new evidence."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/RIGOROUS_RESULTS.md",
+      "path": "archive/notebooks/laplacian_n2v_theory/RIGOROUS_RESULTS.md",
       "exists": true,
       "sha256": "0b3a4ff7dd676bd5f01612d228a78aad8aea423274de5cc4ad143f8aee3d25b6",
       "parcel_ids": [
@@ -2761,7 +2761,7 @@
       "disposition": "Historical overstatement; not proof of trained-norm law."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/SUMMARY.md",
+      "path": "archive/notebooks/laplacian_n2v_theory/SUMMARY.md",
       "exists": true,
       "sha256": "38893b2ae197b2a7c472c4ac1c3fff69623083639e67cc8ca66581bcb50d3b52",
       "parcel_ids": [
@@ -2770,7 +2770,7 @@
       "disposition": "Historical summary superseded in interpretation by explicit limitations."
     },
     {
-      "path": "notebooks/laplacian_n2v_theory/plan.md",
+      "path": "archive/notebooks/laplacian_n2v_theory/plan.md",
       "exists": true,
       "sha256": "d8df06c8b06932c2ad258eb6abe6fa5e89f2af926dddc332746f2df601e75cad",
       "parcel_ids": [

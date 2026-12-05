@@ -1,7 +1,8 @@
 """Exact expected pair counts of Gensim's skip-gram corpus for walks on a fixed graph.
 
 Derivation (gensim 4.4.0, word2vec_inner.pyx, train_batch_sg and w2v_fast_sentence_sg_neg):
-- R walks start at every node, L tokens each; s_t = s_0 P^t with s_0 uniform, P = D^-1 A.
+- R n walks of L tokens each, first token drawn from s_0 (default uniform, i.e. R walks start at
+  every node; pass s0 for other starts, e.g. in proportion to degree); s_t = s_0 P^t, P = D^-1 A.
 - Subsampling: each token of node i is kept independently with probability
   kappa_i = (sample_int_i + 1) / 2^32 (skipped when sample_int < random_int32, which is uniform on
   [0, 2^32)); deleted tokens are removed before windows are formed.
@@ -32,11 +33,11 @@ SETTINGS = {
 
 
 def expected_counts(A: sp.csr_array, q: np.ndarray, kappa: np.ndarray, R: int, L: int, W: int,
-                    k: int, shrink: bool) -> tuple[np.ndarray, np.ndarray]:
+                    k: int, shrink: bool, s0: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     n = A.shape[0]
     P = sp.csr_array(sp.diags(1 / np.asarray(A.sum(1)).ravel()) @ A)
     rho = np.array([(W + 1 - r) / W if shrink else 1.0 for r in range(1, W + 1)])
-    s = [np.full(n, 1 / n)]
+    s = [np.full(n, 1 / n) if s0 is None else np.asarray(s0, float) / np.sum(s0)]
     for _ in range(L - 1):
         s.append(P.T @ s[-1])
     cum = np.cumsum(np.array(s), axis=0)  # cum[t] = sum_{a <= t} s_a
@@ -66,14 +67,14 @@ def expected_counts(A: sp.csr_array, q: np.ndarray, kappa: np.ndarray, R: int, L
 
 
 def expected_counts_torch(A: sp.csr_array, q: np.ndarray, kappa: np.ndarray, R: int, L: int, W: int,
-                          k: int, shrink: bool, device: str = "cuda") -> tuple[np.ndarray, np.ndarray]:
+                          k: int, shrink: bool, device: str = "cuda", s0: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Same computation as expected_counts on a GPU (float64): sparse transition times dense paths."""
     import torch
 
     n = A.shape[0]
     P = sp.csr_array(sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A)
     rho = [(W + 1 - r) / W if shrink else 1.0 for r in range(1, W + 1)]
-    s = [np.full(n, 1 / n)]
+    s = [np.full(n, 1 / n) if s0 is None else np.asarray(s0, float) / np.sum(s0)]
     for _ in range(L - 1):
         s.append(P.T @ s[-1])
     cum = torch.tensor(np.cumsum(np.array(s), axis=0), dtype=torch.float64, device=device)

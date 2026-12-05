@@ -51,12 +51,14 @@ MARKERS = {
 }  # identity never by color alone
 LABELS = {
     "A": "Gensim defaults",
-    "B": "PNAS settings",
+    "B": "Murray et al. settings",
     "SW": "Schakel & Wilson settings",
 }
 MIN_PER_BIN = 10
 THIN_BIN = 30  # bins with fewer tokens than this in some seed get hollow markers
 THEORY = "theory: optimum of the objective, balanced gauge (one per setting)"
+OPTIMUM = "exact optimum of Gensim's expected loss (one per setting)"
+QIU = "Qiu et al. 2018: full-rank optimum, $M_{ij}=-\\log b$"
 
 
 def edges_for(x: np.ndarray) -> np.ndarray:
@@ -66,7 +68,10 @@ def edges_for(x: np.ndarray) -> np.ndarray:
 
 def curve(paths: list[Path], field: str = "raw_norm", normalize: bool = True):
     runs = [np.load(p) for p in paths]
-    values = [(r["x"], r[field] / (r[field].mean() if normalize else 1)) for r in runs]
+    return binned([(r["x"], r[field] / (r[field].mean() if normalize else 1)) for r in runs])
+
+
+def binned(values: list[tuple[np.ndarray, np.ndarray]]):
     edges = edges_for(np.concatenate([x for x, _ in values]))
     per_seed = []
     for x, y in values:
@@ -156,7 +161,9 @@ def main() -> None:
             f"--{name.replace('_', '-')}", dest=name, type=Path, required=True
         )
     p.add_argument("--theory", type=Path, default=Path("results/step0/theory_ba.json"))
+    p.add_argument("--optimum", type=Path, help="optimum_ba.json: draw Gensim-optimum curves and Qiu's line in (d)")
     a = p.parse_args()
+    opt = json.loads(a.optimum.read_text()) if a.optimum else None
     theory = json.loads(a.theory.read_text())
     assert theory["corpus"] == "ba", "theory line must match the ba corpus (#59)"
     levels = {k: theory[k]["level_mean"] for k in COLORS}
@@ -239,6 +246,8 @@ def main() -> None:
             "node degree",
         ),
     ):
+        if corpus == "ba" and opt:
+            inset = ax.inset_axes([0.07, 0.5, 0.38, 0.36])
         for column in ("A", "B", "SW"):  # identity: legend text and marker shape
             ba = corpus == "ba"
             field = "balanced_norm" if ba else "raw_norm"
@@ -247,8 +256,26 @@ def main() -> None:
             color, marker = COLORS[column], MARKERS[column]
             spread(ax, c, color, marker)
             plot(ax, c["x"], c["m"], c["se"], color, LABELS[column], marker)
-            if ba:
+            if ba and opt:
+                o = binned([(np.array(r["degree"]), np.array(r["norm"]["gensim"]))
+                            for r in opt["settings"][column]["runs"]])
+                for target in (ax, inset):
+                    target.plot(o["x"], o["m"], color=color, linestyle=":", linewidth=1.3)
+            elif ba:
                 ax.axhline(levels[column], color=COLORS[column], linestyle=":", linewidth=1.1)
+        if corpus == "ba" and opt:
+            for target in (ax, inset):
+                target.axhline(opt["qiu_level"], color=INK, linestyle="--", linewidth=0.8, dashes=(4, 2))
+            inset.set_xscale("log")
+            ax.set_xscale("log")
+            inset.set_xlim(ax.get_xlim())
+            inset.set_ylim(1.25, 1.315)
+            inset.set_title("optima, zoomed", fontsize=6, pad=1.5)
+            inset.tick_params(labelsize=5, length=2)
+            inset.yaxis.tick_right()
+            inset.set_xticklabels([], minor=True)
+            inset.grid(True, which="major", color=GRID, linewidth=0.3)
+            ax.indicate_inset_zoom(inset, edgecolor=MUTED, linewidth=0.5)
         ylabel = "balanced norm" if corpus == "ba" else "raw norm / mean"
         style(ax, letter, title, xlabel, ylabel)
     handles = [
@@ -267,7 +294,8 @@ def main() -> None:
             ms=2.6,
             label=LABELS["SW"],
         ),
-        plt.Line2D([], [], color=MUTED, lw=1.1, ls=":", label=THEORY),
+        plt.Line2D([], [], color=MUTED, lw=1.1, ls=":", label=OPTIMUM if opt else THEORY),
+        *([plt.Line2D([], [], color=INK, lw=0.8, ls="--", dashes=(4, 2), label=QIU)] if opt else []),
         matplotlib.patches.Patch(
             color=MUTED,
             alpha=0.25,

@@ -1,6 +1,6 @@
 # Sampled-graph target, Stage 0: protocol
 
-**Status: revised 2026-12-01** after the loss check and the N = 1,000 trial. Serves PLAN 3.2
+**Status: revised 2026-12-01; scope updated 2026-12-05 (see Not covered)** after the loss check and the N = 1,000 trial. Serves PLAN 3.2
 (bridge: the optimum on a sampled graph) and, through C4, PLAN 2.4 ("training converges to a
 different optimum"). Code: `scripts/sampled_target/` (`check_loss_formula.py`, `step1.py`,
 `run_step1.sh`). Results: `results/sampled_target/`.
@@ -75,5 +75,11 @@ Degree bins (fixed): [m, m+1), [m+1, 2m), [2m, 4m), [4m, 8m), [8m, 16m), [16m, â
 
 ## Not covered
 
-Subsampling, `min_count` > 1, shrinking windows (in the formula, not checked against Gensim),
-window 1 (no finite optimum may exist), other graph families.
+Window 1 (no finite optimum may exist) and other graph families.
+
+**Update 2026-12-05.** Subsampling, `min_count` > 1 and shrinking windows are now in the formula
+and checked against Gensim: C1 at Gensim defaults (shrinking window 5, ns_exponent 0.75,
+sample 1e-3, min_count 5; 300 corpora) passes within 0.004% and 0.52 s.e. for both vector sets
+(`results/sampled_target/defaults/loss_check.json`). The optimum checks C2â€“C4 and H1 also pass at
+defaults (`results/sampled_target/step1/defaults/N10000/step1.json`). `target.py` now accepts any
+walk-start distribution `s0` (default uniform).

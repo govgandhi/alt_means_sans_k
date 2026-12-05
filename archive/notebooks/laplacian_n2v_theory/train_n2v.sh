@@ -16,7 +16,7 @@ warnings.filterwarnings('ignore')
 
 random.seed(42)
 
-data = np.load('/nobackup/gogandhi/alt_means_sans_k/notebooks/laplacian_n2v_theory/matrices.npz')
+data = np.load('/nobackup/gogandhi/alt_means_sans_k/archive/notebooks/laplacian_n2v_theory/matrices.npz')
 A = data['A']
 n = A.shape[0]
 
@@ -54,6 +54,6 @@ for i in range(n):
     Cctx[i] = model.syn1neg[idx]
 
 print(f'E shape={E.shape}')
-np.savez('/nobackup/gogandhi/alt_means_sans_k/notebooks/laplacian_n2v_theory/embeddings.npz', E=E, Cctx=Cctx)
+np.savez('/nobackup/gogandhi/alt_means_sans_k/archive/notebooks/laplacian_n2v_theory/embeddings.npz', E=E, Cctx=Cctx)
 print('Done!')
 PYTHONEOF
