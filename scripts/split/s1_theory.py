@@ -1,5 +1,10 @@
 """Exact theory for the S1 (hyperbolic) panel of the structure + residual split.
 
+Not the reference target. It starts walks stationary and ignores subsampling; the corpus we
+train on starts 10 walks at every node and subsamples. Use scripts/sampled_target/target.py
+(expected_counts) for any expected pair counts (2026-12-05: on BlogCatalog, stationary starts
+undercount degree-1 nodes' pairs by 42%; specificity is unaffected).
+
 No training. For an expected graph Omega, the expected SGNS loss of Gensim (window 5 with
 shrink_windows, walks of length 80 started stationary, k = 5 negatives drawn as count^e, the
 negative equal to the context skipped) is
