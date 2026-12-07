@@ -1,0 +1,104 @@
+{
+ "F_defaults": {
+  "starts": 3,
+  "start_spread": 0.0013679136878563813,
+  "rho_len_logdeg": -0.8515034642098177,
+  "rho_len_kl": 0.9647726456237768,
+  "partial_len_kl_given_logdeg": 0.8664590825857459,
+  "partial_len_logdeg_given_kl": -0.09947252309700427,
+  "balanced": {
+   "cell_median": {
+    "small_low": 4.117570430473819,
+    "small_high": 3.658243515147356,
+    "large_low": 3.8099118953120406,
+    "large_high": 3.483397806663285
+   },
+   "order": [
+    "small_low",
+    "large_low",
+    "small_high",
+    "large_high"
+   ],
+   "O1_within_degree": true,
+   "O1_order_matches_kl": true,
+   "O2": false
+  },
+  "centred_scores": {
+   "cell_median": {
+    "small_low": 132.07641881230262,
+    "small_high": 118.35692795708815,
+    "large_low": 132.4187542073923,
+    "large_high": 121.4998606884947
+   },
+   "order": [
+    "large_low",
+    "small_low",
+    "large_high",
+    "small_high"
+   ],
+   "O1_within_degree": false,
+   "O1_order_matches_kl": false,
+   "O2": false
+  }
+ },
+ "C_defaults": {
+  "starts": 3,
+  "start_spread": 0.0005191627799880916,
+  "rho_len_logdeg": -0.9355649035966802,
+  "rho_len_kl": 0.9734436093245372,
+  "partial_len_kl_given_logdeg": 0.761442157287117,
+  "partial_len_logdeg_given_kl": 0.0018358094700338021,
+  "O3": true
+ },
+ "F_d_exp1": {
+  "starts": 3,
+  "start_spread": 0.0015142913475518771,
+  "rho_len_logdeg": -0.8452745436978337,
+  "rho_len_kl": 0.9592722816034683,
+  "partial_len_kl_given_logdeg": 0.8517019387723387,
+  "partial_len_logdeg_given_kl": -0.13218592117621752,
+  "balanced": {
+   "cell_median": {
+    "small_low": 4.056280652184565,
+    "small_high": 3.6084947180473423,
+    "large_low": 3.744098702122972,
+    "large_high": 3.4339345875192464
+   },
+   "order": [
+    "small_low",
+    "large_low",
+    "small_high",
+    "large_high"
+   ],
+   "O1_within_degree": true,
+   "O1_order_matches_kl": true,
+   "O2": false
+  },
+  "centred_scores": {
+   "cell_median": {
+    "small_low": 120.04220645729144,
+    "small_high": 108.10719130148627,
+    "large_low": 122.03942051798631,
+    "large_high": 112.74897179295314
+   },
+   "order": [
+    "large_low",
+    "small_low",
+    "large_high",
+    "small_high"
+   ],
+   "O1_within_degree": false,
+   "O1_order_matches_kl": false,
+   "O2": false
+  }
+ },
+ "C_d_exp1": {
+  "starts": 3,
+  "start_spread": 0.0004825401968957532,
+  "rho_len_logdeg": -0.9361468704500772,
+  "rho_len_kl": 0.96980384310136,
+  "partial_len_kl_given_logdeg": 0.7277432922529654,
+  "partial_len_logdeg_given_kl": -0.14934675902139924,
+  "O3": true
+ }
+}

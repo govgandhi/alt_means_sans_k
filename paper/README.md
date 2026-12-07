@@ -1,6 +1,7 @@
 Keep the current version of the paper in the `current` folder. 
 The independent author-written PRE draft is in `drafts/GG_draft/main.tex`.
-It is not the current manuscript and will be promoted only when the author decides it is ready.
+All current work targets it (plan: `drafts/GG_draft/PLAN.md`); `current/` holds the older norm-turnover
+manuscript until the owner promotes the draft.
 When you submit, archive the version by creating a folder with a timestamped folder, e.g. `20200202_nature`. 
 
 Start writing early. 

@@ -1,0 +1,48 @@
+{
+ "setting": "shrink_only",
+ "subsampled_nodes": 0,
+ "min_keep": 1.0,
+ "gensim": "4.4.0",
+ "N": 500,
+ "m": 5,
+ "R": 10,
+ "L": 80,
+ "window": 5,
+ "negative": 5,
+ "d": 20,
+ "n_corpora": 300,
+ "expected_positive_pairs": 2329999.999999997,
+ "sets": {
+  "random": {
+   "formula": 11401579.644704435,
+   "gensim_mean": 11401577.977707112,
+   "gensim_se": 513.2530077019615,
+   "diff": 1.6669973228126764,
+   "diff_in_se": 0.003247905609509214,
+   "rel_diff": 1.4620759741082033e-07,
+   "frac_scores_outside_6": 0.0,
+   "vectors_unchanged": true,
+   "passed": true,
+   "formula_s": 0.05102750286459923,
+   "gensim_mc_s": 504.57528884429485
+  },
+  "svd": {
+   "formula": 5546231.437437937,
+   "gensim_mean": 5546231.964397786,
+   "gensim_se": 320.10116669202483,
+   "diff": -0.5269598495215178,
+   "diff_in_se": -0.001646229081159568,
+   "rel_diff": -9.501222684232527e-08,
+   "frac_scores_outside_6": 0.0,
+   "vectors_unchanged": true,
+   "passed": true,
+   "formula_s": 0.014793770387768745,
+   "gensim_mc_s": 498.7548218527809
+  }
+ },
+ "timing": {
+  "setup_s": 0.08943115454167128,
+  "formula_counts_s": 0.032406723126769066
+ },
+ "passed": true
+}

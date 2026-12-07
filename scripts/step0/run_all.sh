@@ -31,6 +31,7 @@ rm -f "$jobs"
 
 "$PY" -I scripts/step0/theory.py --runs "$RUNS"
 "$PY" -I scripts/step0/theory.py --runs "$RUNS" --corpus ba --out results/step0/theory_ba.json
+"$PY" -I scripts/step0/optimum_ba.py  # Fig. 1(d) optimum with Gensim's tables and sigmoid read-out
 "$PY" -I scripts/step0/checks.py --data "$DATA" --runs "$RUNS" --replay-dir "$(mktemp -d)"
 FACTORS="$PNAS/derived/Derived/Embeddings/precedence/factors/d300_ws1_precedence_w2vfactors.csv"
 SIZES="$PNAS/additional/Additional/2008-2019_inst_sizes.txt"
@@ -39,5 +40,6 @@ SIZES="$PNAS/additional/Additional/2008-2019_inst_sizes.txt"
 "$PY" -I scripts/step0/figure.py --runs "$RUNS" --anchor-factors "$FACTORS" --anchor-sizes "$SIZES" \
   --out results/step0/step0_problem.png
 "$PY" -I scripts/step0/figure_paper.py --runs "$RUNS" --anchor-factors "$FACTORS" --anchor-sizes "$SIZES" \
-  --out results/step0/fig1_problem.pdf
-echo "step 0 rebuilt; copy results/step0/fig1_problem.pdf to the manuscript's figures/ folder"
+  --optimum results/step0/optimum_ba.json --out results/step0/fig1_problem.pdf
+"$PY" -I scripts/step0/bin_support.py  # Fig. S1: nodes behind each Fig. 1 bin
+echo "step 0 rebuilt; copy results/step0/{fig1_problem,bin_support}.pdf to the manuscript's figures/ folder"

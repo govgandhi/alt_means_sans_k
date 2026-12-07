@@ -1,0 +1,85 @@
+CELL 0 exec 1 DUPLICATE 04 cell0
+[full stream in extraction]
+packages: fast_hdbscan
+  Building wheel for fast_hdbscan (pyproject.toml) ... [?25ldone
+[?25h  Created wheel for fast_hdbscan: filename=fast_hdbscan-0.1.3-py3-none-any.whl size=15269 sha256=82cbbc82426df878a0ce25bf5dcf57d0444544876b2db55891aa0cdb5eeb8462
+  Stored in directory: /nfs/nfs2/home/gogandhi/.cache/pip/wheels/bb/e6/e0/ae91ad36a8d1496382103a64c3086c8e2fb02a3bf7406f933d
+Successfully built fast_hdbscan
+Installing collected packages: fast_hdbscan
+Successfully installed fast_hdbscan-0.1.3
+
+CELL 1 exec 1 DUPLICATE 04 cell1
+<Figure size 640x480 with 1 Axes>
+IMAGE saved
+CELL 2 exec 6 DUPLICATE 04 cell2
+CELL 3 exec 14 
+import sys
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+from scripts.similarity_scores import *
+from scripts.nets_and_embeddings import *
+
+params = {
+    "N": 1000,
+    "k": 50,
+    "maxk": 100,
+    "minc": 5,
+    "maxc": 100,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.6,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+net, community_table, emb = create_and_save_network_and_embedding(params,emb_params,path_name=None, save_file=False)
+
+
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+X = emb.copy()
+
+clusterer = fast_hdbscan.HDBSCAN(min_cluster_size=len(set(community_table["community_id"])))
+dbscan_labels = clusterer.fit_predict(X)
+calc_esim(community_table["community_id"], dbscan_labels)
+0.30325284278874465
+CELL 4 exec 18 
+import infomap
+
+r, c, v = sparse.find(net + net.T)
+im = infomap.Infomap(silent=True)
+for i in range(len(r)):
+    im.add_link(r[i], c[i], 1)
+    
+im.run()
+    
+
+cids = np.zeros(net.shape[0])
+for node in im.tree:
+    if node.is_leaf:
+        cids[node.node_id] = node.module_id
+
+infomap_labels = np.unique(cids, return_inverse=True)[1]
+
+calc_esim(community_table["community_id"], infomap_labels)
+0.0
+CELL 5 exec 21 
+from sklearn.cluster import OPTICS
+optics = OPTICS().fit(X)
+calc_esim(community_table["community_id"], optics.labels_)
+0.43376577991546256
+CELL 6 exec 22 
+import belief_propagation
+
+belief_prop_labels = belief_propagation.detect(net, q=len(set(community_table['community_id'])), init_memberships=community_table["community_id"]) 
+calc_esim(community_table["community_id"], belief_prop_labels)
+
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/scipy/sparse/_index.py:143: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+
+ERROR FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpc8dw5gv2/tmp.csv'
+CELL 7 exec None 

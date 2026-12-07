@@ -1,0 +1,20 @@
+{
+ "50": {
+  "s_(d-1)": 170.0,
+  "tau_star_pred": 0.0414,
+  "turnaround_fraction_pred_at_a025_E10": 0.182,
+  "x_mid_from_toy": 7.03
+ },
+ "100": {
+  "s_(d-1)": 143.7,
+  "tau_star_pred": 0.049,
+  "turnaround_fraction_pred_at_a025_E10": 0.22,
+  "x_mid_from_toy": 7.03
+ },
+ "200": {
+  "s_(d-1)": 121.2,
+  "tau_star_pred": 0.058,
+  "turnaround_fraction_pred_at_a025_E10": 0.268,
+  "x_mid_from_toy": 7.03
+ }
+}

@@ -1,0 +1,756 @@
+notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember.ipynb
+CELL 0 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell0
+CELL 1 exec=1
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell1
+CELL 2 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell2
+CELL 3 exec=2
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell3
+PLAIN dict_keys(['dot', 'euclidean', 'cosine'])
+CELL 4 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell4
+CELL 5 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell5
+CELL 6 exec=1
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell6
+OUTPUT 0
+Ignore this message if you do not use Glove. Otherwise, install glove python package by 'pip install glove_python_binary' 
+CELL 7 exec=2
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell7
+CELL 8 exec=14
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell8
+CELL 9 exec=15
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell9
+OUTPUT 0
+{'proposed_cosine': 0.0031555383554726173, 'proposed_dot': 0.003613122519308848, 'proposed_euclidean': 0.0033003300330033}
+123.4834451675415
+CELL 10 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell10
+CELL 11 exec=3
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell11
+CELL 12 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell12
+CELL 13 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell13
+CELL 14 exec=None
+import os
+import numpy as np
+import pandas as pd
+import time
+import torch
+from tqdm import tqdm
+N = 10000
+K = 50
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+params_template = {
+    "N": N,
+    "k": K,
+    "maxk": int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+}
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+score_keys = {"proposed_euclidean","proposed_cosine","proposed_dot"}
+output_dir = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50/"
+os.makedirs(output_dir, exist_ok=True)
+def process_run(run_no, mu):
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv"
+    emb_filename = path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl"
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    results = []
+    for emb_key, emb in emb_dict.items():
+        result = clustering_method_values(net, community_table, emb, score_keys,device_name="cuda:0")
+        result_values = [result[key] for key in score_keys]
+        result_str = f"{run_no},{mu}," + ",".join(map(str, result_values))
+        results.append((emb_key, result_str))
+        print(f"Completed Run {run_no} with Mu {mu} for embedding '{emb_key}'")
+    return results
+def process_all_combinations_sequential():
+    runs_mu_combinations = [(run_no, mu) for run_no in range(1, 11) for mu in mu_values]
+    total_combinations = len(runs_mu_combinations)
+    start_time = time.time()
+    for run_no, mu in tqdm(runs_mu_combinations, total=total_combinations, desc="Processing combinations"):
+        run_results = process_run(run_no, mu)
+        for emb_key, result_str in run_results:
+            output_file = os.path.join(output_dir, f"n2v_{emb_key}_altmeans_clustering.txt")
+            if not os.path.exists(output_file):
+                with open(output_file, "w") as f:
+                    header = "run_no,mu," + ",".join(score_keys) + "\n"
+                    f.write(header)
+            with open(output_file, "a") as f:
+                f.write(result_str + "\n")
+    total_elapsed_time = time.time() - start_time
+    print(f"All combinations processed sequentially. Total elapsed time: {total_elapsed_time:.2f} seconds.")
+if __name__ == "__main__":
+    process_all_combinations_sequential()
+OUTPUT 1
+Completed Run 1 with Mu 0.05 for embedding 'dot'
+Completed Run 1 with Mu 0.05 for embedding 'euclidean'
+OUTPUT 3
+Completed Run 1 with Mu 0.05 for embedding 'cosine'
+Completed Run 1 with Mu 0.1 for embedding 'dot'
+Completed Run 1 with Mu 0.1 for embedding 'euclidean'
+OUTPUT 5
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+Completed Run 1 with Mu 0.15 for embedding 'dot'
+Completed Run 1 with Mu 0.15 for embedding 'euclidean'
+OUTPUT 7
+Completed Run 1 with Mu 0.15 for embedding 'cosine'
+Completed Run 1 with Mu 0.2 for embedding 'dot'
+Completed Run 1 with Mu 0.2 for embedding 'euclidean'
+OUTPUT 9
+Completed Run 1 with Mu 0.2 for embedding 'cosine'
+Completed Run 1 with Mu 0.25 for embedding 'dot'
+Completed Run 1 with Mu 0.25 for embedding 'euclidean'
+OUTPUT 11
+Completed Run 1 with Mu 0.25 for embedding 'cosine'
+Completed Run 1 with Mu 0.3 for embedding 'dot'
+Completed Run 1 with Mu 0.3 for embedding 'euclidean'
+OUTPUT 13
+Completed Run 1 with Mu 0.3 for embedding 'cosine'
+Completed Run 1 with Mu 0.35 for embedding 'dot'
+Completed Run 1 with Mu 0.35 for embedding 'euclidean'
+OUTPUT 15
+Completed Run 1 with Mu 0.35 for embedding 'cosine'
+Completed Run 1 with Mu 0.4 for embedding 'dot'
+Completed Run 1 with Mu 0.4 for embedding 'euclidean'
+OUTPUT 17
+Completed Run 1 with Mu 0.4 for embedding 'cosine'
+Completed Run 1 with Mu 0.45 for embedding 'dot'
+OUTPUT 18
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 19
+Completed Run 1 with Mu 0.45 for embedding 'euclidean'
+OUTPUT 21
+Completed Run 1 with Mu 0.45 for embedding 'cosine'
+Completed Run 1 with Mu 0.5 for embedding 'dot'
+OUTPUT 22
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 23
+Completed Run 1 with Mu 0.5 for embedding 'euclidean'
+OUTPUT 25
+Completed Run 1 with Mu 0.5 for embedding 'cosine'
+Completed Run 1 with Mu 0.55 for embedding 'dot'
+OUTPUT 26
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 27
+Completed Run 1 with Mu 0.55 for embedding 'euclidean'
+OUTPUT 29
+Completed Run 1 with Mu 0.55 for embedding 'cosine'
+Completed Run 1 with Mu 0.6 for embedding 'dot'
+OUTPUT 30
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 31
+Completed Run 1 with Mu 0.6 for embedding 'euclidean'
+OUTPUT 33
+Completed Run 1 with Mu 0.6 for embedding 'cosine'
+Completed Run 1 with Mu 0.65 for embedding 'dot'
+OUTPUT 34
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 35
+Completed Run 1 with Mu 0.65 for embedding 'euclidean'
+OUTPUT 37
+Completed Run 1 with Mu 0.65 for embedding 'cosine'
+Completed Run 1 with Mu 0.7 for embedding 'dot'
+OUTPUT 38
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 39
+Completed Run 1 with Mu 0.7 for embedding 'euclidean'
+OUTPUT 41
+Completed Run 1 with Mu 0.7 for embedding 'cosine'
+Completed Run 1 with Mu 0.75 for embedding 'dot'
+OUTPUT 42
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 43
+Completed Run 1 with Mu 0.75 for embedding 'euclidean'
+OUTPUT 45
+Completed Run 1 with Mu 0.75 for embedding 'cosine'
+Completed Run 1 with Mu 0.8 for embedding 'dot'
+OUTPUT 46
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 47
+Completed Run 1 with Mu 0.8 for embedding 'euclidean'
+OUTPUT 49
+Completed Run 1 with Mu 0.8 for embedding 'cosine'
+Completed Run 1 with Mu 0.85 for embedding 'dot'
+OUTPUT 50
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 51
+Completed Run 1 with Mu 0.85 for embedding 'euclidean'
+OUTPUT 53
+Completed Run 1 with Mu 0.85 for embedding 'cosine'
+Completed Run 1 with Mu 0.9 for embedding 'dot'
+OUTPUT 54
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 55
+Completed Run 1 with Mu 0.9 for embedding 'euclidean'
+OUTPUT 57
+Completed Run 1 with Mu 0.9 for embedding 'cosine'
+Completed Run 1 with Mu 0.95 for embedding 'dot'
+OUTPUT 58
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 59
+Completed Run 1 with Mu 0.95 for embedding 'euclidean'
+OUTPUT 61
+Completed Run 1 with Mu 0.95 for embedding 'cosine'
+Completed Run 1 with Mu 1.0 for embedding 'dot'
+OUTPUT 62
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 63
+Completed Run 1 with Mu 1.0 for embedding 'euclidean'
+OUTPUT 65
+Completed Run 1 with Mu 1.0 for embedding 'cosine'
+Completed Run 2 with Mu 0.05 for embedding 'dot'
+Completed Run 2 with Mu 0.05 for embedding 'euclidean'
+OUTPUT 67
+Completed Run 2 with Mu 0.05 for embedding 'cosine'
+Completed Run 2 with Mu 0.1 for embedding 'dot'
+Completed Run 2 with Mu 0.1 for embedding 'euclidean'
+OUTPUT 69
+Completed Run 2 with Mu 0.1 for embedding 'cosine'
+Completed Run 2 with Mu 0.15 for embedding 'dot'
+Completed Run 2 with Mu 0.15 for embedding 'euclidean'
+OUTPUT 71
+Completed Run 2 with Mu 0.15 for embedding 'cosine'
+Completed Run 2 with Mu 0.2 for embedding 'dot'
+Completed Run 2 with Mu 0.2 for embedding 'euclidean'
+OUTPUT 73
+Completed Run 2 with Mu 0.2 for embedding 'cosine'
+Completed Run 2 with Mu 0.25 for embedding 'dot'
+Completed Run 2 with Mu 0.25 for embedding 'euclidean'
+OUTPUT 75
+Completed Run 2 with Mu 0.25 for embedding 'cosine'
+Completed Run 2 with Mu 0.3 for embedding 'dot'
+Completed Run 2 with Mu 0.3 for embedding 'euclidean'
+OUTPUT 77
+Completed Run 2 with Mu 0.3 for embedding 'cosine'
+Completed Run 2 with Mu 0.35 for embedding 'dot'
+Completed Run 2 with Mu 0.35 for embedding 'euclidean'
+OUTPUT 79
+Completed Run 2 with Mu 0.35 for embedding 'cosine'
+Completed Run 2 with Mu 0.4 for embedding 'dot'
+Completed Run 2 with Mu 0.4 for embedding 'euclidean'
+OUTPUT 81
+Completed Run 2 with Mu 0.4 for embedding 'cosine'
+Completed Run 2 with Mu 0.45 for embedding 'dot'
+Completed Run 2 with Mu 0.45 for embedding 'euclidean'
+OUTPUT 83
+Completed Run 2 with Mu 0.45 for embedding 'cosine'
+Completed Run 2 with Mu 0.5 for embedding 'dot'
+OUTPUT 84
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 85
+Completed Run 2 with Mu 0.5 for embedding 'euclidean'
+OUTPUT 87
+Completed Run 2 with Mu 0.5 for embedding 'cosine'
+Completed Run 2 with Mu 0.55 for embedding 'dot'
+OUTPUT 88
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 89
+Completed Run 2 with Mu 0.55 for embedding 'euclidean'
+OUTPUT 91
+Completed Run 2 with Mu 0.55 for embedding 'cosine'
+Completed Run 2 with Mu 0.6 for embedding 'dot'
+OUTPUT 92
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 93
+Completed Run 2 with Mu 0.6 for embedding 'euclidean'
+OUTPUT 95
+Completed Run 2 with Mu 0.6 for embedding 'cosine'
+Completed Run 2 with Mu 0.7 for embedding 'dot'
+OUTPUT 96
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 97
+Completed Run 2 with Mu 0.7 for embedding 'euclidean'
+OUTPUT 99
+Completed Run 2 with Mu 0.7 for embedding 'cosine'
+Completed Run 2 with Mu 0.75 for embedding 'dot'
+OUTPUT 100
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 101
+Completed Run 2 with Mu 0.75 for embedding 'euclidean'
+OUTPUT 103
+Completed Run 2 with Mu 0.75 for embedding 'cosine'
+Completed Run 2 with Mu 0.8 for embedding 'dot'
+OUTPUT 104
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 105
+Completed Run 2 with Mu 0.8 for embedding 'euclidean'
+OUTPUT 107
+Completed Run 2 with Mu 0.8 for embedding 'cosine'
+Completed Run 2 with Mu 0.9 for embedding 'dot'
+OUTPUT 108
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 109
+Completed Run 2 with Mu 0.9 for embedding 'euclidean'
+OUTPUT 111
+Completed Run 2 with Mu 0.9 for embedding 'cosine'
+Completed Run 2 with Mu 0.95 for embedding 'dot'
+OUTPUT 112
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 113
+Completed Run 2 with Mu 0.95 for embedding 'euclidean'
+OUTPUT 115
+Completed Run 2 with Mu 0.95 for embedding 'cosine'
+Completed Run 2 with Mu 1.0 for embedding 'dot'
+OUTPUT 116
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 117
+Completed Run 2 with Mu 1.0 for embedding 'euclidean'
+OUTPUT 119
+Completed Run 2 with Mu 1.0 for embedding 'cosine'
+Completed Run 3 with Mu 0.05 for embedding 'dot'
+Completed Run 3 with Mu 0.05 for embedding 'euclidean'
+OUTPUT 121
+Completed Run 3 with Mu 0.05 for embedding 'cosine'
+Completed Run 3 with Mu 0.1 for embedding 'dot'
+Completed Run 3 with Mu 0.1 for embedding 'euclidean'
+OUTPUT 123
+Completed Run 3 with Mu 0.1 for embedding 'cosine'
+Completed Run 3 with Mu 0.15 for embedding 'dot'
+Completed Run 3 with Mu 0.15 for embedding 'euclidean'
+OUTPUT 125
+Completed Run 3 with Mu 0.15 for embedding 'cosine'
+Completed Run 3 with Mu 0.2 for embedding 'dot'
+Completed Run 3 with Mu 0.2 for embedding 'euclidean'
+OUTPUT 127
+Completed Run 3 with Mu 0.2 for embedding 'cosine'
+Completed Run 3 with Mu 0.3 for embedding 'dot'
+Completed Run 3 with Mu 0.3 for embedding 'euclidean'
+OUTPUT 129
+Completed Run 3 with Mu 0.3 for embedding 'cosine'
+Completed Run 3 with Mu 0.35 for embedding 'dot'
+Completed Run 3 with Mu 0.35 for embedding 'euclidean'
+OUTPUT 131
+Completed Run 3 with Mu 0.35 for embedding 'cosine'
+Completed Run 3 with Mu 0.4 for embedding 'dot'
+Completed Run 3 with Mu 0.4 for embedding 'euclidean'
+OUTPUT 133
+Completed Run 3 with Mu 0.4 for embedding 'cosine'
+Completed Run 3 with Mu 0.5 for embedding 'dot'
+OUTPUT 134
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 135
+Completed Run 3 with Mu 0.5 for embedding 'euclidean'
+OUTPUT 137
+Completed Run 3 with Mu 0.5 for embedding 'cosine'
+Completed Run 3 with Mu 0.55 for embedding 'dot'
+OUTPUT 138
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 139
+Completed Run 3 with Mu 0.55 for embedding 'euclidean'
+OUTPUT 141
+Completed Run 3 with Mu 0.55 for embedding 'cosine'
+Completed Run 3 with Mu 0.6 for embedding 'dot'
+OUTPUT 142
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 143
+Completed Run 3 with Mu 0.6 for embedding 'euclidean'
+OUTPUT 145
+Completed Run 3 with Mu 0.6 for embedding 'cosine'
+Completed Run 3 with Mu 0.65 for embedding 'dot'
+OUTPUT 146
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 147
+Completed Run 3 with Mu 0.65 for embedding 'euclidean'
+OUTPUT 149
+Completed Run 3 with Mu 0.65 for embedding 'cosine'
+Completed Run 3 with Mu 0.7 for embedding 'dot'
+OUTPUT 150
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 151
+Completed Run 3 with Mu 0.7 for embedding 'euclidean'
+OUTPUT 153
+Completed Run 3 with Mu 0.7 for embedding 'cosine'
+Completed Run 3 with Mu 0.75 for embedding 'dot'
+OUTPUT 154
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 155
+Completed Run 3 with Mu 0.75 for embedding 'euclidean'
+OUTPUT 157
+Completed Run 3 with Mu 0.75 for embedding 'cosine'
+Completed Run 3 with Mu 0.8 for embedding 'dot'
+OUTPUT 158
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 159
+Completed Run 3 with Mu 0.8 for embedding 'euclidean'
+OUTPUT 161
+Completed Run 3 with Mu 0.8 for embedding 'cosine'
+Completed Run 3 with Mu 0.85 for embedding 'dot'
+OUTPUT 162
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 163
+Completed Run 3 with Mu 0.85 for embedding 'euclidean'
+OUTPUT 165
+Completed Run 3 with Mu 0.85 for embedding 'cosine'
+Completed Run 3 with Mu 0.9 for embedding 'dot'
+OUTPUT 166
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 167
+Completed Run 3 with Mu 0.9 for embedding 'euclidean'
+OUTPUT 169
+Completed Run 3 with Mu 0.9 for embedding 'cosine'
+Completed Run 3 with Mu 0.95 for embedding 'dot'
+OUTPUT 170
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 171
+Completed Run 3 with Mu 0.95 for embedding 'euclidean'
+OUTPUT 173
+Completed Run 3 with Mu 0.95 for embedding 'cosine'
+Completed Run 3 with Mu 1.0 for embedding 'dot'
+OUTPUT 174
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 175
+Completed Run 3 with Mu 1.0 for embedding 'euclidean'
+OUTPUT 177
+Completed Run 3 with Mu 1.0 for embedding 'cosine'
+Completed Run 4 with Mu 0.1 for embedding 'dot'
+Completed Run 4 with Mu 0.1 for embedding 'euclidean'
+OUTPUT 179
+Completed Run 4 with Mu 0.1 for embedding 'cosine'
+Completed Run 4 with Mu 0.15 for embedding 'dot'
+Completed Run 4 with Mu 0.15 for embedding 'euclidean'
+OUTPUT 181
+Completed Run 4 with Mu 0.15 for embedding 'cosine'
+Completed Run 4 with Mu 0.2 for embedding 'dot'
+Completed Run 4 with Mu 0.2 for embedding 'euclidean'
+OUTPUT 183
+Completed Run 4 with Mu 0.2 for embedding 'cosine'
+Completed Run 4 with Mu 0.3 for embedding 'dot'
+Completed Run 4 with Mu 0.3 for embedding 'euclidean'
+OUTPUT 185
+Completed Run 4 with Mu 0.3 for embedding 'cosine'
+Completed Run 4 with Mu 0.35 for embedding 'dot'
+Completed Run 4 with Mu 0.35 for embedding 'euclidean'
+OUTPUT 187
+Completed Run 4 with Mu 0.35 for embedding 'cosine'
+Completed Run 4 with Mu 0.4 for embedding 'dot'
+Completed Run 4 with Mu 0.4 for embedding 'euclidean'
+OUTPUT 189
+Completed Run 4 with Mu 0.4 for embedding 'cosine'
+Completed Run 4 with Mu 0.45 for embedding 'dot'
+Completed Run 4 with Mu 0.45 for embedding 'euclidean'
+OUTPUT 191
+Completed Run 4 with Mu 0.45 for embedding 'cosine'
+Completed Run 4 with Mu 0.5 for embedding 'dot'
+OUTPUT 192
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 193
+Completed Run 4 with Mu 0.5 for embedding 'euclidean'
+OUTPUT 195
+Completed Run 4 with Mu 0.5 for embedding 'cosine'
+Completed Run 4 with Mu 0.55 for embedding 'dot'
+OUTPUT 196
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 197
+Completed Run 4 with Mu 0.55 for embedding 'euclidean'
+OUTPUT 199
+Completed Run 4 with Mu 0.55 for embedding 'cosine'
+Completed Run 4 with Mu 0.6 for embedding 'dot'
+OUTPUT 200
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 201
+Completed Run 4 with Mu 0.6 for embedding 'euclidean'
+OUTPUT 203
+Completed Run 4 with Mu 0.6 for embedding 'cosine'
+Completed Run 4 with Mu 0.7 for embedding 'dot'
+OUTPUT 204
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 205
+Completed Run 4 with Mu 0.7 for embedding 'euclidean'
+OUTPUT 207
+Completed Run 4 with Mu 0.7 for embedding 'cosine'
+Completed Run 4 with Mu 0.75 for embedding 'dot'
+OUTPUT 208
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 209
+Completed Run 4 with Mu 0.75 for embedding 'euclidean'
+OUTPUT 211
+Completed Run 4 with Mu 0.75 for embedding 'cosine'
+Completed Run 4 with Mu 0.8 for embedding 'dot'
+OUTPUT 212
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 213
+Completed Run 4 with Mu 0.8 for embedding 'euclidean'
+OUTPUT 215
+Completed Run 4 with Mu 0.8 for embedding 'cosine'
+Completed Run 4 with Mu 0.9 for embedding 'dot'
+OUTPUT 216
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 217
+Completed Run 4 with Mu 0.9 for embedding 'euclidean'
+OUTPUT 219
+Completed Run 4 with Mu 0.9 for embedding 'cosine'
+Completed Run 4 with Mu 0.95 for embedding 'dot'
+OUTPUT 220
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 221
+Completed Run 4 with Mu 0.95 for embedding 'euclidean'
+OUTPUT 223
+Completed Run 4 with Mu 0.95 for embedding 'cosine'
+Completed Run 4 with Mu 1.0 for embedding 'dot'
+OUTPUT 224
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 225
+Completed Run 4 with Mu 1.0 for embedding 'euclidean'
+Completed Run 8 with Mu 0.8 for embedding 'dot'
+OUTPUT 226
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 227
+Completed Run 8 with Mu 0.8 for embedding 'euclidean'
+OUTPUT 229
+Completed Run 8 with Mu 0.8 for embedding 'cosine'
+Completed Run 8 with Mu 0.9 for embedding 'dot'
+OUTPUT 230
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 231
+Completed Run 8 with Mu 0.9 for embedding 'euclidean'
+OUTPUT 233
+Completed Run 8 with Mu 0.9 for embedding 'cosine'
+Completed Run 8 with Mu 0.95 for embedding 'dot'
+OUTPUT 234
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 235
+Completed Run 8 with Mu 0.95 for embedding 'euclidean'
+OUTPUT 237
+Completed Run 8 with Mu 0.95 for embedding 'cosine'
+Completed Run 8 with Mu 1.0 for embedding 'dot'
+OUTPUT 238
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 239
+Completed Run 8 with Mu 1.0 for embedding 'euclidean'
+OUTPUT 241
+Completed Run 8 with Mu 1.0 for embedding 'cosine'
+Completed Run 9 with Mu 0.05 for embedding 'dot'
+Completed Run 9 with Mu 0.05 for embedding 'euclidean'
+OUTPUT 243
+Completed Run 9 with Mu 0.05 for embedding 'cosine'
+Completed Run 9 with Mu 0.1 for embedding 'dot'
+Completed Run 9 with Mu 0.1 for embedding 'euclidean'
+OUTPUT 245
+Completed Run 9 with Mu 0.1 for embedding 'cosine'
+Completed Run 9 with Mu 0.15 for embedding 'dot'
+Completed Run 9 with Mu 0.15 for embedding 'euclidean'
+OUTPUT 247
+Completed Run 9 with Mu 0.15 for embedding 'cosine'
+Completed Run 9 with Mu 0.2 for embedding 'dot'
+Completed Run 9 with Mu 0.2 for embedding 'euclidean'
+OUTPUT 249
+Completed Run 9 with Mu 0.2 for embedding 'cosine'
+Completed Run 9 with Mu 0.3 for embedding 'dot'
+Completed Run 9 with Mu 0.3 for embedding 'euclidean'
+OUTPUT 251
+Completed Run 9 with Mu 0.3 for embedding 'cosine'
+Completed Run 9 with Mu 0.35 for embedding 'dot'
+Completed Run 9 with Mu 0.35 for embedding 'euclidean'
+OUTPUT 253
+Completed Run 9 with Mu 0.35 for embedding 'cosine'
+Completed Run 9 with Mu 0.4 for embedding 'dot'
+Completed Run 9 with Mu 0.4 for embedding 'euclidean'
+OUTPUT 255
+Completed Run 9 with Mu 0.4 for embedding 'cosine'
+Completed Run 9 with Mu 0.5 for embedding 'dot'
+OUTPUT 256
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 257
+Completed Run 9 with Mu 0.5 for embedding 'euclidean'
+OUTPUT 259
+Completed Run 9 with Mu 0.5 for embedding 'cosine'
+Completed Run 9 with Mu 0.55 for embedding 'dot'
+OUTPUT 260
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 261
+Completed Run 9 with Mu 0.55 for embedding 'euclidean'
+OUTPUT 263
+Completed Run 9 with Mu 0.55 for embedding 'cosine'
+Completed Run 9 with Mu 0.6 for embedding 'dot'
+OUTPUT 264
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 265
+Completed Run 9 with Mu 0.6 for embedding 'euclidean'
+OUTPUT 267
+Completed Run 9 with Mu 0.6 for embedding 'cosine'
+Completed Run 9 with Mu 0.65 for embedding 'dot'
+OUTPUT 268
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 269
+Completed Run 9 with Mu 0.65 for embedding 'euclidean'
+OUTPUT 271
+Completed Run 9 with Mu 0.65 for embedding 'cosine'
+Completed Run 9 with Mu 0.7 for embedding 'dot'
+OUTPUT 272
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 273
+Completed Run 9 with Mu 0.7 for embedding 'euclidean'
+OUTPUT 275
+Completed Run 9 with Mu 0.7 for embedding 'cosine'
+Completed Run 9 with Mu 0.75 for embedding 'dot'
+OUTPUT 276
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+/tmp/ipykernel_1458634/4279771338.py:11: RuntimeWarning: invalid value encountered in scalar divide
+  rho=b0 / w1,
+OUTPUT 277
+Completed Run 9 with Mu 0.75 for embedding 'euclidean'
+OUTPUT 279
+Completed Run 9 with Mu 0.75 for embedding 'cosine'
+CELL 15 exec=85
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+PLAIN array([0.8 , 0.85, 0.9 , 0.95, 1.  ])
+CELL 16 exec=79
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell16
+OUTPUT 0
+Completed Run 1 with Mu 0.1 for embedding 'dot'
+Completed Run 1 with Mu 0.1 for embedding 'euclidean'
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+Direct call results: [('dot', '1,0.1,0.930774835825718,0.9078791558988919,0.8109024487542578,0.8850640546357088'), ('euclidean', '1,0.1,1.0,1.0,0.47745189633168655,1.0'), ('cosine', '1,0.1,0.9577367930235333,0.9694957803036819,0.7632839896711154,1.0')]
+72.08514332771301
+CELL 17 exec=7
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell18
+CELL 18 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

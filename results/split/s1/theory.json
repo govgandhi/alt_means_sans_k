@@ -1,0 +1,30 @@
+{
+ "solver": [
+  {
+   "lbfgs_iter_budget_used": 2200,
+   "loss": 0.688015948511505,
+   "grad_inf_scaled": 99.45025634765625,
+   "seconds": 395
+  },
+  {
+   "lbfgs_iter_budget_used": 3200,
+   "loss": 0.6879745595401764,
+   "grad_inf_scaled": 64.88169860839844,
+   "seconds": 472
+  }
+ ],
+ "degree_range": [
+  0.8004282481467031,
+  2300.6496345413643
+ ],
+ "inits_centre_norm_max_rel_diff": 0.019639273352924702,
+ "product_vs_Xstar_weighted_rms": 0.446831762971248,
+ "centre_norm_spearman_degree": -0.2508999186609992,
+ "Xstar_singular_values_1_5_50_100_200": [
+  10538.004497279615,
+  4143.3100181622285,
+  331.4405590091552,
+  148.28725906618044,
+  65.91398763749122
+ ]
+}

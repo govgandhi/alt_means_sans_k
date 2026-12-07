@@ -2,7 +2,7 @@
 
 Usage: python scripts/step0/train.py CORPUS COLUMN SEED --data data/derived/step0 --out
   results/step0/runs
-  CORPUS: real | null | pop | ba | blog | text
+  CORPUS: real | null | pop | ba | blog | text | regular | er
   COLUMN: A | B | SW | A50 | B50 (A or B at 50 epochs)
   (SW = Schakel & Wilson 2015 published settings; text, blog, ba).
   Corrected Gensim build, one worker.
@@ -83,14 +83,14 @@ class Lines:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("corpus", choices=["real", "null", "pop", "ba", "blog", "text"])
+    p.add_argument("corpus", choices=["real", "null", "pop", "ba", "blog", "text", "regular", "er"])
     p.add_argument("column", choices=list(COLUMNS))
     p.add_argument("seed", type=int)
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    if a.column == "SW" and a.corpus not in ("text", "blog", "ba"):
-        raise ValueError("SW settings are run on the text, blog and ba corpora only")
+    if a.column == "SW" and a.corpus not in ("text", "blog", "ba", "regular", "er"):
+        raise ValueError("SW settings are run on the text, blog, ba, regular and er corpora only")
     if a.corpus == "text":
         corpus, strength = Lines(a.data / "hepth_tokens.txt"), None
     else:
@@ -124,9 +124,6 @@ def main() -> None:
         balanced_norm=balanced,
         x=x,
         settings=json.dumps(settings),
-        vocabulary_before_cutoff=len(model.raw_vocab)
-        if hasattr(model, "raw_vocab") and model.raw_vocab
-        else -1,
     )
     print(f"{a.corpus} {a.column} s{a.seed}: {len(tokens)} tokens kept", flush=True)
 

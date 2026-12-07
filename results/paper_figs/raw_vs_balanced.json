@@ -1,0 +1,100 @@
+{
+ "organizations A": {
+  "spearman": 0.9749511737263706,
+  "ratio_min": 0.8768354366372492,
+  "ratio_max": 0.9432058135786344,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 5
+ },
+ "organizations B": {
+  "spearman": 0.9943369746577995,
+  "ratio_min": 0.9224809351271867,
+  "ratio_max": 1.008116278342805,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 5
+ },
+ "hep-th A": {
+  "spearman": 0.9970474228042384,
+  "ratio_min": 0.8785767232569307,
+  "ratio_max": 0.9399234308146575,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 5
+ },
+ "hep-th B": {
+  "spearman": 0.9880707093809123,
+  "ratio_min": 0.8720581398771413,
+  "ratio_max": 1.0045220314652805,
+  "same_peak_bin_all_seeds": false,
+  "seeds": 5
+ },
+ "hep-th SW": {
+  "spearman": 0.9906357153375366,
+  "ratio_min": 0.8359807926147266,
+  "ratio_max": 0.9339902351228617,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 5
+ },
+ "BlogCatalog A": {
+  "spearman": 0.9885663578509117,
+  "ratio_min": 0.8300795189336188,
+  "ratio_max": 0.9312674800028458,
+  "same_peak_bin_all_seeds": false,
+  "seeds": 5
+ },
+ "BlogCatalog B": {
+  "spearman": 0.9980912837599183,
+  "ratio_min": 0.8501468697005624,
+  "ratio_max": 1.014794747164141,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 5
+ },
+ "BlogCatalog SW": {
+  "spearman": 0.9962835835620254,
+  "ratio_min": 0.7573786525983689,
+  "ratio_max": 0.9276674608096714,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 5
+ },
+ "wiki-Vote A": {
+  "spearman": 0.9910438754813198,
+  "ratio_min": 0.8941256788393385,
+  "ratio_max": 0.929364712666577,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 1
+ },
+ "ca-AstroPh A": {
+  "spearman": 0.9877980005113923,
+  "ratio_min": 0.9202304309321939,
+  "ratio_max": 0.9926136186897809,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 1
+ },
+ "Cora A": {
+  "spearman": 0.9924293389513773,
+  "ratio_min": 0.9762800874227658,
+  "ratio_max": 0.9907546984480617,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 1
+ },
+ "AS Internet A": {
+  "spearman": 0.9982722273911495,
+  "ratio_min": 0.9411731432966747,
+  "ratio_max": 0.9733210480146248,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 1
+ },
+ "Bitcoin OTC A": {
+  "spearman": 0.9943233442314383,
+  "ratio_min": 0.930445590387523,
+  "ratio_max": 0.9594790928987605,
+  "same_peak_bin_all_seeds": true,
+  "seeds": 1
+ },
+ "BlogCatalog (Fig. 2b) A": {
+  "spearman": 0.9875514710559912,
+  "ratio_min": 0.8299262962261472,
+  "ratio_max": 0.9306231692043512,
+  "same_peak_bin_all_seeds": false,
+  "seeds": 5
+ }
+}

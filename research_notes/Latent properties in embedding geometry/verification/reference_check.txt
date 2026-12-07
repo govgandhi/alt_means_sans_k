@@ -1,0 +1,84 @@
+DOI OK  10.1007/978-3-540-77004-6_11 | Young None | Random Dot Product Graph Models for Social Networks
+DOI OK  10.1007/978-3-642-31585-5_51 | Gugelmann 2012 | Random Hyperbolic Graphs: Degree Sequence and Clustering
+DOI OK  10.1016/j.physa.2026.131888 | Liu 2026 | Uncovering and correcting the norm-degree correlation in graph representation learning for link prediction
+DOI OK  10.1016/j.socnet.2009.04.001 | Krivitsky 2009 | Representing degree distributions, clustering, and homophily in social networks with latent cluster random eff
+DOI OK  10.1038/nature11459 | Papadopoulos 2012 | Popularity versus similarity in growing networks
+DOI OK  10.1038/ncomms1063 | Boguñá 2010 | Sustaining the Internet with hyperbolic mapping
+DOI OK  10.1038/s41467-024-52355-w | Kojaku 2024 | Network community detection via neural embeddings
+DOI OK  10.1038/s42005-023-01143-x | Kovács 2023 | Model-independent embedding of directed networks into Euclidean and hyperbolic spaces
+DOI OK  10.1038/s42254-020-00264-4 | Boguñá 2021 | Network geometry
+DOI OK  10.1073/pnas.1814462116 | Priebe 2019 | On a two-truths phenomenon in spectral graph clustering
+DOI OK  10.1073/pnas.1911030117 | Seshadhri 2020 | The impossibility of low-rank representations for triangle-rich complex networks
+DOI OK  10.1073/pnas.2305414120 | Murray 2023 | Unsupervised embedding of trajectories captures the latent structure of scientific migration
+DOI OK  10.1080/01621459.2024.2388903 | Ke 2024 | Optimal Network Membership Estimation under Severe Degree Heterogeneity
+DOI OK  10.1088/1367-2630/ab57d2 | García-Pérez 2019 | Mercator: uncovering faithful hyperbolic embeddings of complex networks
+DOI OK  10.1103/PhysRevE.104.044315 | Zhang 2021 | Systematic comparison of graph embedding methods in practical tasks
+DOI OK  10.1103/PhysRevE.82.036106 | Krioukov 2010 | Hyperbolic geometry of complex networks
+DOI OK  10.1103/PhysRevE.83.016107 | Karrer 2011 | Stochastic blockmodels and community structure in networks
+DOI OK  10.1103/PhysRevE.90.052808 | Martin 2014 | Localization and centrality in networks
+DOI OK  10.1103/PhysRevLett.100.078701 | Serrano 2008 | Self-Similarity of Complex Networks and Hidden Metric Spaces
+DOI OK  10.1103/PhysRevLett.121.098301 | Faqeeh 2018 | Characterizing the Analogy Between Hyperbolic Embedding and Community Structure of Complex Networks
+DOI OK  10.1109/TNSE.2022.3208520 | Lin 2023 | Ergodic Limits, Relaxations, and Geometric Properties of Random Walk Node Embeddings
+DOI OK  10.1109/TPAMI.2023.3327631 | Zhang 2024 | A Theoretical Analysis of DeepWalk and Node2vec for Exact Recovery of Community Structures in Stochastic Block
+DOI OK  10.1111/rssb.12509 | Rubin-Delanchy 2022 | A Statistical Interpretation of Spectral Embedding: The Generalised Random Dot Product Graph
+DOI OK  10.1145/2623330.2623732 | Perozzi 2014 | DeepWalk
+DOI OK  10.1145/2736277.2741093 | Tang 2015 | LINE
+DOI OK  10.1145/2939672.2939754 | Grover 2016 | node2vec
+DOI OK  10.1145/3159652.3159706 | Qiu 2018 | Network Embedding as Matrix Factorization
+DOI OK  10.1145/3269206.3269320 | Zhang 2018 | Improve Network Embeddings with Regularization
+DOI OK  10.1145/3447548.3467300 | Huang 2021 | A Broader Picture of Random-walk Based Graph Embedding
+DOI OK  10.1162/tacl_a_00098 | Hashimoto 2016 | Word Embeddings as Metric Recovery in Semantic Spaces
+DOI OK  10.1162/tacl_a_00106 | Arora 2016 | A Latent Variable Model Approach to PMI-based Word                     Embeddings
+DOI OK  10.1198/016214502388618906 | Hoff 2002 | Latent Space Approaches to Social Network Analysis
+DOI OK  10.1198/016214504000001015 | Hoff 2005 | Bilinear Mixed-Effects Models for Dyadic Data
+DOI OK  10.1214/10-AAP728 | Chatterjee 2011 | Random graphs with a given degree sequence
+DOI OK  10.1214/11-AOS887 | Rohe 2011 | Spectral clustering and the high-dimensional stochastic blockmodel
+DOI OK  10.1214/14-AOS1265 | Jin 2015 | Fast community detection by SCORE
+DOI OK  10.1214/14-AOS1274 | Lei 2015 | Consistency of spectral clustering in stochastic block models
+DOI OK  10.1214/17-AOS1623 | Tang 2018 | Limit theorems for eigenvectors of the normalized Laplacian for random graphs
+DOI OK  10.1613/jair.1.11368 | Assylbekov 2019 | Context Vectors are Reflections of Word Vectors in Half the Dimensions
+DOI OK  10.18653/v1/2020.acl-main.41 | Liu 2020 | Norm-Based Curriculum Learning for Neural Machine Translation
+DOI OK  10.18653/v1/2020.emnlp-main.236 | Yokoi 2020 | Word Rotator’s Distance
+DOI OK  10.18653/v1/2022.findings-emnlp.190 | Zhou 2022 | On the Curious Case of l2 norm of Sense Embeddings
+DOI OK  10.18653/v1/2023.emnlp-main.131 | Oyama 2023 | Norm of Word Embedding Encodes Information Gain
+DOI OK  10.18653/v1/2025.findings-emnlp.734 | Amigo 2025 | On the Correspondence between the Squared Norm and Information Content in Text Embeddings
+DOI OK  10.18653/v1/D15-1036 | Schnabel 2015 | Evaluation methods for unsupervised word embeddings
+DOI OK  10.18653/v1/D17-1308 | Mimno 2017 | The strange geometry of skip-gram with negative sampling
+DOI OK  10.18653/v1/N18-1049 | Pagliardini 2018 | Unsupervised Learning of Sentence Embeddings Using Compositional
+            n-Gram Features
+DOI OK  10.18653/v1/P19-1315 | Ethayarajh 2019 | Towards Understanding Linear Word Analogies
+ARX OK  2011.08103v2 | Yi-Jiao Zhang 2020 | Model-free hidden geometry of complex networks
+ARX OK  1809.06858v2 | Chengyue Gong 2018 | FRAGE: Frequency-Agnostic Word Representation
+ARX OK  1702.01417v2 | Jiaqi Mu 2017 | All-but-the-Top: Simple and Effective Postprocessing for Word Representations
+ARX OK  1806.03417v2 | Maximilian Nickel 2018 | Learning Continuous Hierarchies in the Lorentz Model of Hyperbolic Geometry
+ARX OK  1911.02656v1 | Rachel Carrington 2019 | Invariance and identifiability issues for word embeddings
+ARX OK  1802.03560v2 | Yihan Gao 2018 | The Importance of Norm Regularization in Linear Graph Embedding: Theoretical Analysis and Empirical Demonstrat
+ARX OK  1810.04882v9 | Kawin Ethayarajh 2018 | Towards Understanding Linear Word Analogies
+ARX OK  1810.06546v2 | Alexandru Tifrea 2018 | Poincaré GloVe: Hyperbolic Word Embeddings
+ARX OK  1508.02297v1 | Adriaan M. J. Schakel 2015 | Measuring Word Significance using Distributed Representations of Words
+ARX OK  1705.08039v2 | Maximilian Nickel 2017 | Poincaré Embeddings for Learning Hierarchical Representations
+ARX OK  1309.4111v1 | Tai Qin 2013 | Regularized Spectral Clustering under the Degree-Corrected Stochastic Blockmodel
+ARX OK  1310.4546v1 | Tomas Mikolov 2013 | Distributed Representations of Words and Phrases and their Compositionality
+ARX OK  2006.05592v2 | Sudhanshu Chanpuriya 2020 | Node Embeddings and Exact Low-Rank Representations of Complex Networks
+ARX OK  1805.09209v2 | Nikolay Arefyev 2018 | How much does a word weigh? Weighting word embeddings for word sense induction
+ARX OK  1806.04313v1 | Bhuwan Dhingra 2018 | Embedding Text in Hyperbolic Spaces
+ARX OK  1709.05454v1 | Avanti Athreya 2017 | Statistical inference on random dot product graphs: a survey
+ARX OK  1510.02675v2 | Benjamin J. Wilson 2015 | Controlled Experiments for Word Embeddings
+ARX OK  1310.0532v4 | Vince Lyzinski 2013 | Perfect Clustering for Stochastic Blockmodel Graphs via Adjacency Spectral Embedding
+ARX OK  1705.02372v2 | Zhuang Ma 2017 | Exploration of Large Networks with Covariates via Fast and Universal Latent Space Model Fitting
+ARX OK  1705.09755v1 | Andrew J. Landgraf 2017 | word2vec Skip-Gram with Negative Sampling is a Weighted Logistic PCA
+ARX OK  2110.07654v1 | Sadamori Kojaku 2021 | Residual2Vec: Debiasing graph embedding with random graphs
+ARX OK  2101.07354v2 | Yichi Zhang 2021 | Exact Recovery of Community Structures Using DeepWalk and Node2vec
+ARX OK  2411.00680v1 | Sho Yokoi 2024 | Zipfian Whitening
+ARX OK  2310.17712v3 | Andrew Davison 2023 | Community Detection Guarantees Using Embeddings Learned by Node2Vec
+ARX OK  2502.09863v3 | Dhruva Karkada 2025 | Closed-Form Training Dynamics Reveal Learned Features and Linear Structure in Word2Vec-like Models
+ARX OK  2410.20248v1 | Christopher Harker 2024 | Convergence Guarantees for the DeepWalk Embedding on Block Models
+ARX OK  2608.10845v1 | John Park 2026 | Spectral Embeddings of Degree-$α$ Laplacians in Random Dot Product Graphs
+ARX OK  2309.10013v1 | Gabriel Moreira 2023 | Hyperbolic vs Euclidean Embeddings in Few-Shot Learning: Two Sides of the Same Coin
+ARX OK  2201.01689v3 | Andrew Davison 2022 | Asymptotics of $\ell_2$ Regularized Network Embeddings
+ARX OK  2604.00911v1 | Antonin Sulc 2026 | Event Embedding of Protein Networks : Compositional Learning of Biological Function
+ARX OK  2107.10014v1 | Dominik Kloepfer 2021 | Delving Into Deep Walkers: A Convergence Analysis of Random-Walk-Based Vertex Embeddings
+ARX OK  2502.05868v1 | Yunhui Liu 2025 | Norm Augmented Graph AutoEncoders for Link Prediction
+ARX OK  2107.02363v4 | Andrew Davison 2021 | Asymptotics of Network Embeddings Learned via Subsampling
+ARX OK  2105.00987v2 | Alexander Modell 2021 | Spectral clustering under degree heterogeneity: a case for the random walk Laplacian
+ARX OK  2604.13681v1 | Luca Avena 2026 | node2vec or triangle-biased random walks: stationarity, regularity & recurrence

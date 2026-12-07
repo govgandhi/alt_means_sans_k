@@ -1,0 +1,42 @@
+{
+ "rrg": {
+  "nodes": 5000,
+  "edges": 50000,
+  "degree_min": 20.0,
+  "degree_median": 20.0,
+  "degree_max": 20.0,
+  "assortativity": null
+ },
+ "block": {
+  "nodes": 5000,
+  "edges": 50000,
+  "degree_min": 20.0,
+  "degree_median": 20.0,
+  "degree_max": 20.0,
+  "assortativity": null
+ },
+ "neutral": {
+  "nodes": 5000,
+  "edges": 19984,
+  "degree_min": 4.0,
+  "degree_median": 5.0,
+  "degree_max": 253.0,
+  "assortativity": -0.02883339924054932
+ },
+ "assort": {
+  "nodes": 5000,
+  "edges": 19984,
+  "degree_min": 4.0,
+  "degree_median": 5.0,
+  "degree_max": 253.0,
+  "assortativity": 0.20582180665232164
+ },
+ "disassort": {
+  "nodes": 5000,
+  "edges": 19984,
+  "degree_min": 4.0,
+  "degree_median": 5.0,
+  "degree_max": 253.0,
+  "assortativity": -0.1748195471550026
+ }
+}

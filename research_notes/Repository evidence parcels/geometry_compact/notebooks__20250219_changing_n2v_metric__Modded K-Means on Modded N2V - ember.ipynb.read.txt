@@ -1,0 +1,249 @@
+notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember.ipynb
+CELL 0 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell0
+CELL 1 exec=1
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell1
+CELL 2 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell2
+CELL 3 exec=2
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-ember-Copy1.ipynb cell3
+PLAIN dict_keys(['dot', 'euclidean', 'cosine'])
+CELL 4 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell4
+CELL 5 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell5
+CELL 6 exec=15
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell6
+CELL 7 exec=66
+import numpy as np
+from scipy.spatial.distance import cdist
+from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.utils import check_random_state
+from numba import njit
+from sklearn.cluster import KMeans 
+from scipy import sparse
+import pandas as pd
+import pickle
+class CustomKMeans:
+    def __init__(self, n_clusters, metric='euclidean', max_iter=300, tol=1e-4, random_state=None, n_init=20, init='k-means++', batch_size=None):
+        self.n_clusters = n_clusters
+        self.metric = metric
+        self.max_iter = max_iter
+        self.tol = tol
+        self.random_state = random_state
+        self.n_init = n_init
+        self.init = init
+        self.batch_size = batch_size  # Mini-batch size, if any
+    def calculate_distances(self, X, centroids):
+        """Optimized distance calculation for the specified metric."""
+        if self.metric == 'euclidean':
+            return cdist(X, centroids, metric='euclidean')
+        elif self.metric == 'manhattan':
+            return cdist(X, centroids, metric='cityblock')
+        elif self.metric == 'cosine':
+            return 1 - cosine_similarity(X, centroids)
+        elif self.metric == 'dot':
+            return -np.dot(X, centroids.T)
+        elif self.metric == 'geodesic':
+            cos_sim = cosine_similarity(X, centroids)
+            cos_sim = np.clip(cos_sim, -1.0, 1.0)
+            return np.arccos(cos_sim)
+        else:
+            raise ValueError(f"Unsupported metric: {self.metric}")
+    def _initialize_centroids(self, X, rng):
+        """Efficient k-means++ initialization."""
+        centroids = [X[rng.randint(X.shape[0])]]
+        closest_dist_sq = self.calculate_distances(X, np.array(centroids))[:, 0] ** 2
+        for _ in range(1, self.n_clusters):
+            probs = closest_dist_sq / closest_dist_sq.sum()
+            cumulative_probs = np.cumsum(probs)
+            r = rng.rand()
+            new_centroid = X[np.searchsorted(cumulative_probs, r)]
+            centroids.append(new_centroid)
+            new_dist_sq = self.calculate_distances(X, np.array([new_centroid]))[:, 0] ** 2
+            closest_dist_sq = np.minimum(closest_dist_sq, new_dist_sq)
+        return np.array(centroids)
+    @staticmethod
+    @njit
+    def _update_centroids(X, labels, n_clusters):
+        """Compute new centroids using JIT compilation for efficiency."""
+        new_centroids = np.zeros((n_clusters, X.shape[1]), dtype=X.dtype)
+        counts = np.zeros(n_clusters, dtype=np.int64)
+        for i in range(X.shape[0]):
+            new_centroids[labels[i]] += X[i]
+            counts[labels[i]] += 1
+        for j in range(n_clusters):
+            if counts[j] > 0:
+                new_centroids[j] /= counts[j]
+        return new_centroids
+    def _run_kmeans(self, X, rng):
+        """Run a single instance of K-means clustering with optional mini-batch."""
+        centroids = self._initialize_centroids(X, rng)
+        n_samples = X.shape[0]
+        for i in range(self.max_iter):
+            if self.batch_size:
+                batch_indices = rng.choice(n_samples, self.batch_size, replace=False)
+                X_batch = X[batch_indices]
+                distances = self.calculate_distances(X_batch, centroids)
+                labels = np.argmin(distances, axis=1)
+            else:
+                distances = self.calculate_distances(X, centroids)
+                labels = np.argmin(distances, axis=1)
+            new_centroids = self._update_centroids(X, labels, self.n_clusters)
+            centroid_shifts = np.linalg.norm(new_centroids - centroids, axis=1)
+            if np.all(centroid_shifts < self.tol * np.linalg.norm(centroids, axis=1)):
+                break
+            centroids = new_centroids
+        inertia = np.sum(np.min(distances, axis=1) ** 2)
+        return centroids, labels, inertia
+    def fit(self, X):
+        """Run KMeans with multiple initializations to get the best clustering."""
+        best_inertia = np.inf
+        best_centroids = None
+        best_labels = None
+        rng = check_random_state(self.random_state)
+        for _ in range(self.n_init):
+            centroids, labels, inertia = self._run_kmeans(X, rng)
+            if inertia < best_inertia:
+                best_inertia = inertia
+                best_centroids = centroids
+                best_labels = labels
+        self.centroids_ = best_centroids
+        self.labels_ = best_labels
+        self.inertia_ = best_inertia
+        return self
+    def predict(self, X):
+        """Predict the closest cluster each sample in X belongs to."""
+        distances = self.calculate_distances(X, self.centroids_)
+        return np.argmin(distances, axis=1)
+CELL 8 exec=71
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell8
+CELL 9 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell10
+CELL 10 exec=68
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell11
+CELL 11 exec=69
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell11
+CELL 12 exec=74
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded K-Means on Modded N2V - ember final.ipynb cell12
+OUTPUT 0
+{'kmeans++': 0.8883255562176959, 'kmeans_euclidean': 0.9190984190926753, 'kmeans_dot': 0.676045991603713, 'kmeans_cosine': 0.8216621800325635}
+{'kmeans++': 0.9925325345751824, 'kmeans_euclidean': 0.9925325345751824, 'kmeans_dot': 0.6464478510220129, 'kmeans_cosine': 0.9903730792768748}
+{'kmeans++': 0.9478108231369303, 'kmeans_euclidean': 0.9385970563145652, 'kmeans_dot': 0.7824215655820644, 'kmeans_cosine': 0.9515917299553007}
+CELL 13 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell12
+CELL 14 exec=None
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell13
+CELL 15 exec=77
+import os
+import numpy as np
+import pandas as pd
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import torch
+N = 10000
+K = 50
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+params_template = {
+    "N": N,
+    "k": K,
+    "maxk": int(np.sqrt(10 * N)),
+    "minc": 50,
+    "maxc": int(np.ceil(np.sqrt(N * 10))),
+    "tau": 3.0,
+    "tau2": 1.0,
+}
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+score_keys = ['kmeans++', 'kmeans_euclidean', 'kmeans_dot', 'kmeans_cosine']
+output_dir = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50/"
+def process_run(run_no, mu):
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv"
+    emb_filename = path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl"
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    results = []
+    for emb_key, emb in emb_dict.items():
+        result = clustering_method_values(net, community_table, emb, score_keys)
+        result_values = [result[key] for key in score_keys]
+        result_str = f"{run_no},{mu}," + ",".join(map(str, result_values))
+        results.append((emb_key, result_str))
+        print(f"Completed Run {run_no} with Mu {mu} for embedding '{emb_key}'")
+    return results
+def process_all_combinations_parallel():
+    runs_mu_combinations = [(run_no, mu) for run_no in range(1, 2) for mu in [0.1]]
+    total_combinations = len(runs_mu_combinations)
+    start_time = time.time()
+    all_results = {}  # {embedding_key: [result_str, ...]}
+    with ProcessPoolExecutor(max_workers=10) as executor:
+        futures = {executor.submit(process_run, run_no, mu): (run_no, mu) 
+                   for run_no, mu in runs_mu_combinations}
+        for idx, future in enumerate(as_completed(futures), start=1):
+            run_no, mu = futures[future]
+            try:
+                run_results = future.result()  # List of (emb_key, result_str) tuples
+                for emb_key, result_str in run_results:
+                    if emb_key not in all_results:
+                        all_results[emb_key] = []
+                    all_results[emb_key].append(result_str)
+                print(f"Processed {idx}/{total_combinations} combinations: Run {run_no}, Mu {mu}")
+            except Exception as e:
+                print(f"Error processing Run {run_no}, Mu {mu}: {e}")
+    for emb_key, results in all_results.items():
+        output_file = os.path.join(output_dir, f"n2v_{emb_key}_kmeans_clustering.txt")
+        with open(output_file, "w") as f:
+            header = "run_no,mu," + ",".join(score_keys) + "\n"
+            f.write(header)
+            for line in results:
+                f.write(line + "\n")
+        print(f"Results written to {output_file}")
+    total_elapsed_time = time.time() - start_time
+    print(f"All combinations processed in parallel. Total elapsed time: {total_elapsed_time:.2f} seconds.")
+if __name__ == "__main__":
+    process_all_combinations_parallel()
+OUTPUT 0
+1
+OUTPUT 1
+Process ForkProcess-23:
+Process ForkProcess-24:
+Process ForkProcess-29:
+Process ForkProcess-28:
+Process ForkProcess-30:
+Process ForkProcess-22:
+Process ForkProcess-26:
+Process ForkProcess-25:
+Process ForkProcess-27:
+Traceback (most recent call last):
+[101 repetitive stream lines retained in full extract]
+KeyboardInterrupt
+  File "/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/multiprocessing/synchronize.py", line 95, in __enter__
+    return self._semlock.__enter__()
+KeyboardInterrupt
+KeyboardInterrupt
+  File "/nobackup/gogandhi/miniconda3/envs/gensim_mod_env/lib/python3.9/multiprocessing/connection.py", line 379, in _recv
+    chunk = read(handle, remaining)
+KeyboardInterrupt
+KeyboardInterrupt
+KeyboardInterrupt
+ERROR KeyboardInterrupt: 
+CELL 16 exec=79
+EXACT SOURCE DUPLICATE notebooks/20250219_changing_n2v_metric/Modded Alt-Means on Modded N2V-Copy1.ipynb cell16
+OUTPUT 0
+Completed Run 1 with Mu 0.1 for embedding 'dot'
+Completed Run 1 with Mu 0.1 for embedding 'euclidean'
+Completed Run 1 with Mu 0.1 for embedding 'cosine'
+Direct call results: [('dot', '1,0.1,0.930774835825718,0.9078791558988919,0.8109024487542578,0.8850640546357088'), ('euclidean', '1,0.1,1.0,1.0,0.47745189633168655,1.0'), ('cosine', '1,0.1,0.9577367930235333,0.9694957803036819,0.7632839896711154,1.0')]
+72.08514332771301
+CELL 17 exec=2
+import torch 
+import gc
+gc.collect()
+torch.cuda.empty_cache()
+CELL 18 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

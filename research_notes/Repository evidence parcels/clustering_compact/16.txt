@@ -1,0 +1,296 @@
+CELL 0 exec 2 DUPLICATE 15 cell0
+CELL 1 exec 15 
+# First testing if different embedding methods give result
+
+
+params = {
+    "N": 1000,
+    "k": 50,
+    "maxk": 100,
+    "minc": 5,
+    "maxc": 100,
+    "tau": 3.0,
+    "tau2": 1.0,
+    "mu": 0.2,
+}
+
+emb_params = {
+    "method": "node2vec",
+    "window_length": 10,
+    "walk_length": 80,
+    "num_walks": 10,
+    "dim": 64,
+}
+
+score_keys = ['kmeans','dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+CELL 2 exec 20 
+num_cores = 15
+runs = np.arange(1, 11)
+
+
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+test_run=False
+
+device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+
+path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_{params['N']}_{params['k']}_{params['tau']}"
+if test_run:
+    path_name += "_test_run"
+    
+#################### End of Params #################
+
+#if not os.path.isdir(path_name):
+#    os.mkdir(path_name)
+
+def create_unique_folder(base_folder):
+    if os.path.exists(base_folder):
+        index = 1
+        while True:
+            new_folder = f"{base_folder}_{index}"
+            if not os.path.exists(new_folder):
+                break
+            index += 1
+    else:
+        new_folder = base_folder
+
+    os.mkdir(new_folder)
+    return new_folder
+    
+path_name = create_unique_folder(path_name)
+
+# Just for this parameter set.
+path_name =  "/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_1000_50_3.0"
+
+
+csv_file_path = path_name + "/result_stream.csv"
+
+print("Hello, you can find results at:\n",path_name)
+
+with open(csv_file_path, 'w', newline='') as csv_file:
+    csv_writer = csv.writer(csv_file)
+    csv_writer.writerow(['run_no','emb', 'mu'] + score_keys)
+CELL 3 exec None 
+emb_methods = ['node2vec', 'deepwalk', 'leigenmap', 'modspectralemb', 'nonbackspectralemb']
+runs = np.arange(1, 11)
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+
+# First let's create networks and embeddings first, and then run clustering:
+
+
+for run_no in runs:
+    
+    start_run_time = time.perf_counter()
+   
+    for emb_method in emb_methods:
+        temp_emb_params = deepcopy(emb_params)
+        temp_emb_params['method'] = emb_method
+    
+        start_time = time.perf_counter()
+        
+        if not os.path.exists(f"{path_name}/Run_{run_no}/"):
+            os.mkdir(f"{path_name}/Run_{run_no}/")
+        
+        for mu in mu_values:
+            
+            temp_params = deepcopy(params)
+            
+            temp_params['mu']= mu
+            
+            net, comm, emb = create_and_save_network_and_embedding(temp_params,temp_emb_params, f"{path_name}/Run_{run_no}/")
+            print(run_no, emb_method, mu)
+        
+        print(f"Emb Method {emb_method} took:{time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}") 
+        
+    print(f"Run took: {time.perf_counter() - start_run_time}")
+    
+CELL 4 exec 27 
+path_name
+'/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_1000_50_3.0'
+CELL 5 exec 56 
+def process_and_save_result(run_no, mu, emb_method, path_name, score_keys, device_name, emb_params, params, csv_file_path):
+    start_time = time.perf_counter()
+
+
+    result_run_mu = get_scores(params, emb_params, score_keys, f"{path_name}/Run_{run_no}/", device_name)
+    
+    with open(csv_file_path, 'a', newline='') as csv_file:
+        csv_writer = csv.writer(csv_file)
+        csv_writer.writerow([run_no, emb_method, mu] + [result_run_mu[key] for key in score_keys])
+        
+    elapsed_time = time.perf_counter() - start_time
+    
+    print(run_no,mu, emb_method, elapsed_time)
+    return run_no, mu, result_run_mu
+
+device_names = [f"cuda:{i}" for i in [0,1,2,3]]  # ['cuda:0', 'cuda:1', 'cuda:2', 'cuda:3']
+emb_methods = ['node2vec', 'deepwalk', 'leigenmap', 'modspectralemb', 'nonbackspectralemb']
+runs = np.arange(2, 11)
+mu_values = np.round(np.arange(0, 1.05, 0.05),decimals=2)
+
+op_time = time.perf_counter()
+for run_no in runs:
+    
+    start_run_time = time.perf_counter()
+   
+    for emb_method in emb_methods:
+        
+        temp_emb_params = deepcopy(emb_params)
+        temp_emb_params['method'] = emb_method
+    
+        start_time = time.perf_counter()
+        
+        if not os.path.exists(f"{path_name}/Run_{run_no}/"):
+            os.mkdir(f"{path_name}/Run_{run_no}/")
+        
+        for mu, device_name in zip(mu_values,cycle(device_names)):
+            
+            temp_params = deepcopy(params)
+            
+            temp_params['mu']= mu
+            run_no, mu, result_run_mu = process_and_save_result(run_no, mu, emb_method, path_name, score_keys, device_name, temp_emb_params, temp_params, csv_file_path)
+        
+        print(f"Emb Method {emb_method} took:{time.perf_counter() - start_time}, avg time per mu_val: {(time.perf_counter() - start_time)/len(mu_values)}") 
+        
+    print(f"Run took: {time.perf_counter() - start_run_time}")
+    
+print("Everything took: ", (time.perf_counter() - op_time)/3600)
+[full stream in extraction]
+emb 4.050265314057469
+3 0.05 nonbackspectralemb 4.493744719773531
+3 0.1 nonbackspectralemb 5.201499497517943
+3 0.15 nonbackspectralemb 5.102918546646833
+3 0.2 nonbackspectralemb 6.269760444760323
+3 0.25 nonbackspectralemb 5.322975212708116
+3 0.3 nonbackspectralemb 5.75639203004539
+3 0.35 nonbackspectralemb 10.572659699246287
+3 0.4 nonbackspectralemb 6.1081027910113335
+3 0.45 nonbackspectralemb 5.925561426207423
+3 0.5 nonbackspectralemb 7.00244559161365
+3 0.55 nonbackspectralemb 6.71200711093843
+
+[full stream in extraction]
+56985903
+5 0.55 modspectralemb 7.02184166572988
+5 0.6 modspectralemb 7.957825034856796
+5 0.65 modspectralemb 9.206841826438904
+5 0.7 modspectralemb 10.604615712538362
+5 0.75 modspectralemb 11.009741542860866
+5 0.8 modspectralemb 13.252090187743306
+5 0.85 modspectralemb 11.897749777883291
+5 0.9 modspectralemb 11.577448427677155
+5 0.95 modspectralemb 13.606239015236497
+5 1.0 modspectralemb 12.900640962645411
+Emb Method modspectralemb took:171.90472617931664, avg time per mu_val: 8.185939687171153
+
+[full stream in extraction]
+took:161.53367279469967, avg time per mu_val: 7.692079988175204
+7 0.0 modspectralemb 4.578832605853677
+7 0.05 modspectralemb 5.080285836011171
+7 0.1 modspectralemb 5.613892810419202
+7 0.15 modspectralemb 5.6665176674723625
+7 0.2 modspectralemb 5.246997671201825
+7 0.25 modspectralemb 5.981360096484423
+7 0.3 modspectralemb 5.4549646358937025
+7 0.35 modspectralemb 5.573785409331322
+7 0.4 modspectralemb 5.677186718210578
+7 0.45 modspectralemb 6.362613581120968
+7 0.5 modspectralemb 6.404425006359816
+
+[full stream in extraction]
+.45 leigenmap 6.645305924117565
+9 0.5 leigenmap 7.299149660393596
+9 0.55 leigenmap 7.38349599763751
+9 0.6 leigenmap 7.492261754348874
+9 0.65 leigenmap 8.083359703421593
+9 0.7 leigenmap 8.695172311738133
+9 0.75 leigenmap 14.440930532291532
+9 0.8 leigenmap 13.189186913892627
+9 0.85 leigenmap 10.703849716112018
+9 0.9 leigenmap 12.341535760089755
+9 0.95 leigenmap 12.006588973104954
+9 1.0 leigenmap 11.163091687485576
+Emb Method leigenmap took:166.2812446244061, avg time per mu_val: 7.918154652718277
+
+[full stream in extraction]
+ectralemb 8.18838325329125
+10 0.7 nonbackspectralemb 8.419260270893574
+10 0.75 nonbackspectralemb 10.945956997573376
+10 0.8 nonbackspectralemb 14.21403444185853
+10 0.85 nonbackspectralemb 10.90597539395094
+10 0.9 nonbackspectralemb 11.25163265503943
+10 0.95 nonbackspectralemb 13.757450820878148
+10 1.0 nonbackspectralemb 14.263857703655958
+Emb Method nonbackspectralemb took:167.10283990204334, avg time per mu_val: 7.957278472415748
+Run took: 836.8147679623216
+Everything took:  2.1249714871832275
+
+CELL 6 exec 87 
+import matplotlib.pyplot as plt
+#def plotting_mu_change(path_name, params):
+
+csv_file_path = path_name + "/result_stream.csv"
+
+result_df = pd.read_csv(csv_file_path)
+runs = result_df['run_no'].unique()
+df_grouped = result_df.groupby(['mu', 'emb']).agg(['mean', 'std'])
+
+# Create subplots
+fig, axes = plt.subplots(len(score_keys), 1, figsize=(8, 20))
+
+# Plot for the "proposed" column
+
+for i in range(-1, -1 + len(axes)):
+    ax0 = axes[i+1]
+    for dim_value in df_grouped.index.levels[1]:
+        index = [i for i,j in list(df_grouped.loc(axis=0)[:, dim_value]['kmeans']['mean'].index)]
+        mean_values = df_grouped.loc(axis=0)[:, dim_value][score_keys[i]]['mean']
+        std_values = df_grouped.loc(axis=0)[:, dim_value][score_keys[i]]['std']
+
+        ax0.plot(index, mean_values, '-o', label=f'dim={dim_value}')
+        ax0.fill_between(index, mean_values - std_values, mean_values + std_values, alpha=0.2)
+
+    ax0.set_xlabel(r'Mixing Parameter: $\mu$')
+    ax0.set_ylabel(f"Element Centric Similarity")
+    ax0.legend(title="Embedding Method", loc='upper right', bbox_to_anchor=(1.3, 1))
+    ax0.grid(True)
+    ax0.set_title(f"Method: {score_keys[i]}")
+    
+plt.suptitle(rf'Runs: {len(runs)} | Nodes: {params["N"]} | $\tau$: {params["tau"]} | $<k>$: {params["k"]}',y=1.001)
+
+# Adjust layout
+plt.tight_layout()
+
+# Save the figure
+plt.savefig(f"{path_name}/changing_embeddings_plot.png", bbox_inches='tight')
+#plt.close()
+
+#    returnzv
+<Figure size 800x2000 with 7 Axes>
+IMAGE saved
+CELL 7 exec 86 
+
+<Figure size 800x2000 with 7 Axes>
+IMAGE saved
+CELL 8 exec 52 
+# # Regenerating a corrupted file:
+# temp_emb_params = deepcopy(emb_params)
+# temp_emb_params['method'] = "nonbackspectralemb"
+# temp_params = deepcopy(params)
+# temp_params['mu']= 0.85
+
+# net, comm, emb = create_and_save_network_and_embedding(temp_params,temp_emb_params, f"{path_name}/Run_{1}/")
+# # Testing it
+# for method in emb_methods:
+#     for r in runs:
+#         for mu_val in mu_values:
+#             try:
+#                 emb = np.load(f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_emb_change_1000_50_3.0/Run_{r}/emb_LFR_n_1000_tau1_3.0_tau2_1.0_mu_{mu_val}_k_50_mincomm_5_{method}_window_length_10_dim_64.npz")['emb']    
+
+#             except:
+#                 print(r, mu_val)
+CELL 9 exec 57 
+score_keys
+['kmeans', 'dbscan', 'optics', 'xmeans', 'infomap', 'flatsbm', 'proposed']
+CELL 10 exec None 

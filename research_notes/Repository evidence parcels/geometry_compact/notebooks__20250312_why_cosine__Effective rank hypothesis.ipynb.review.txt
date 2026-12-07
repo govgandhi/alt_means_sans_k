@@ -1,0 +1,834 @@
+notebooks/20250312_why_cosine/Effective rank hypothesis.ipynb
+CELL 0 exec=None
+WHy does the cosine-cosine combination in the Embedding+Clustering algorithm protocol outperform every other combination?
+One thought was that intrinsic dimensionality was lower for cosine than embeddings generated using dot or euclidean and that makes it easier to be identifiable?
+CELL 1 exec=1
+import numpy as np
+
+def compute_effective_rank(X):
+    """
+    Computes the effective rank of the dataset X.
+    
+    Parameters:
+    -----------
+    X : numpy.ndarray
+        Data matrix of shape (n_samples, n_features).
+        
+    Returns:
+    --------
+    effective_rank : float
+        The effective rank computed using the Shannon entropy of the normalized eigenvalues.
+    """
+    # Center the data
+    X_centered = X - np.mean(X, axis=0)
+    
+    # Compute the covariance matrix
+    cov_matrix = np.cov(X_centered, rowvar=False)
+    
+    # Eigenvalue decomposition of the covariance matrix
+    eigenvalues = np.linalg.eigvalsh(cov_matrix)
+    
+    # Ensure numerical stability by removing any negative eigenvalues (if any)
+    eigenvalues = np.maximum(eigenvalues, 0)
+    
+    # Normalize the eigenvalues to get a probability distribution
+    total_variance = np.sum(eigenvalues)
+    if total_variance == 0:
+        raise ValueError("Total variance is zero; cannot compute effective rank.")
+    p = eigenvalues / total_variance
+    
+    # Compute the effective rank using the Shannon entropy formula
+    # Adding a small constant to avoid log(0)
+    effective_rank = np.exp(-np.sum(p * np.log(p + 1e-12)))
+    
+    return effective_rank
+CELL 2 exec=2
+np.random.seed(42)
+X = np.random.randn(1000, 64)
+
+# Compute and print the effective rank
+rank = compute_effective_rank(X)
+print("Effective Rank:", rank)
+OUTPUT 0
+Effective Rank: 61.98788147473849
+CELL 3 exec=None
+Now load in the embeddings we generated to create a plot of this
+CELL 4 exec=41
+import numpy as np
+import pandas as pd
+import pickle
+from scipy import sparse
+import matplotlib.pyplot as plt
+from tqdm import tqdm
+
+def load_net_and_embedding(net_filename, comm_filename, emb_filename):
+    net = sparse.load_npz(net_filename)
+    community_table = pd.read_csv(comm_filename)
+    with open(emb_filename, 'rb') as f:
+        emb_dict = pickle.load(f)
+    return net, community_table, emb_dict
+
+def process_run(run_no, mu, K):
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv"
+    emb_filename = path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl"
+    
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    return net, community_table, emb_dict
+
+def compute_effective_rank(X):
+    # Center the data
+    X_centered = X - np.mean(X, axis=0)
+    # Compute the covariance matrix
+    cov_matrix = np.cov(X_centered, rowvar=False)
+    # Eigenvalue decomposition (for symmetric matrices)
+    eigenvalues = np.linalg.eigvalsh(cov_matrix)
+    # Ensure eigenvalues are non-negative (numerical stability)
+    eigenvalues = np.maximum(eigenvalues, 0)
+    total_variance = np.sum(eigenvalues)
+    if total_variance == 0:
+        return 0
+    # Normalize eigenvalues to form a probability distribution
+    p = eigenvalues / total_variance
+    # Compute effective rank using Shannon entropy
+    effective_rank = np.exp(-np.sum(p * np.log(p + 1e-12)))
+    return effective_rank
+
+# Define the parameters
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+K_values = [5, 10, 50]
+embedding_types = ['dot', 'euclidean', 'cosine']
+num_runs = 10
+
+# List to store the raw results for every run.
+raw_results = []
+
+# Loop over each K, each mixing parameter mu, and each run, with tqdm for progress.
+for K in tqdm(K_values, desc="Processing K values"):
+    for i, mu in tqdm(enumerate(mu_values), total=len(mu_values), desc=f"Processing mu for K={K}"):
+        for run_no in tqdm(range(1, num_runs + 1), desc=f"Processing runs for mu={mu}, K={K}", leave=False):
+            try:
+                _, _, emb_dict = process_run(run_no, mu, K)
+                # If emb_dict is empty, record missing values for all embedding types.
+                if not emb_dict:
+                    tqdm.write(f"emb_dict empty for run {run_no} (mu={mu}, K={K}); marking as missing.")
+                    for etype in embedding_types:
+                        raw_results.append({
+                            "K": K,
+                            "mu": mu,
+                            "run_no": run_no,
+                            "embedding_type": etype,
+                            "effective_rank": np.nan
+                        })
+                    continue
+                for etype in embedding_types:
+                    try:
+                        # Assume emb_dict[etype] is a numpy array with shape (n_samples, embedding_dimension)
+                        eff_rank = compute_effective_rank(emb_dict[etype])
+                    except Exception as e:
+                        tqdm.write(f"Error computing effective rank for run {run_no}, mu {mu}, K {K}, type {etype}: {e}")
+                        eff_rank = np.nan
+                    raw_results.append({
+                        "K": K,
+                        "mu": mu,
+                        "run_no": run_no,
+                        "embedding_type": etype,
+                        "effective_rank": eff_rank
+                    })
+            except Exception as e:
+                tqdm.write(f"Error processing run {run_no} for mu {mu} and K {K}: {e}")
+                # Record missing values for all embedding types if process_run fails.
+                for etype in embedding_types:
+                    raw_results.append({
+                        "K": K,
+                        "mu": mu,
+                        "run_no": run_no,
+                        "embedding_type": etype,
+                        "effective_rank": np.nan
+                    })
+
+# Convert raw_results into a DataFrame for further analysis
+df_results = pd.DataFrame(raw_results)
+print(df_results.head())
+
+# Aggregate the results: compute mean, standard deviation, count and standard error for each combination.
+agg_results = (
+    df_results.groupby(["K", "mu", "embedding_type"])["effective_rank"]
+    .agg(["mean", "std", "count"])
+    .reset_index()
+)
+agg_results["se"] = agg_results["std"] / np.sqrt(agg_results["count"])
+print(agg_results.head())
+OUTPUT 0
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 1
+emb_dict empty for run 4 (mu=0.05, K=10); marking as missing.
+emb_dict empty for run 6 (mu=0.05, K=10); marking as missing.
+emb_dict empty for run 7 (mu=0.05, K=10); marking as missing.
+emb_dict empty for run 10 (mu=0.05, K=10); marking as missing.
+OUTPUT 2
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 3
+emb_dict empty for run 3 (mu=0.25, K=10); marking as missing.
+emb_dict empty for run 4 (mu=0.25, K=10); marking as missing.
+emb_dict empty for run 5 (mu=0.25, K=10); marking as missing.
+emb_dict empty for run 7 (mu=0.25, K=10); marking as missing.
+emb_dict empty for run 8 (mu=0.25, K=10); marking as missing.
+emb_dict empty for run 9 (mu=0.25, K=10); marking as missing.
+OUTPUT 4
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 5
+emb_dict empty for run 4 (mu=0.45, K=10); marking as missing.
+emb_dict empty for run 5 (mu=0.45, K=10); marking as missing.
+emb_dict empty for run 6 (mu=0.45, K=10); marking as missing.
+emb_dict empty for run 9 (mu=0.45, K=10); marking as missing.
+emb_dict empty for run 10 (mu=0.45, K=10); marking as missing.
+OUTPUT 6
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 7
+emb_dict empty for run 2 (mu=0.65, K=10); marking as missing.
+emb_dict empty for run 3 (mu=0.65, K=10); marking as missing.
+emb_dict empty for run 4 (mu=0.65, K=10); marking as missing.
+emb_dict empty for run 8 (mu=0.65, K=10); marking as missing.
+OUTPUT 8
+[A                                      
+                                         [A[A
+OUTPUT 9
+emb_dict empty for run 10 (mu=0.65, K=10); marking as missing.
+OUTPUT 10
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 11
+emb_dict empty for run 2 (mu=0.85, K=10); marking as missing.
+emb_dict empty for run 5 (mu=0.85, K=10); marking as missing.
+emb_dict empty for run 6 (mu=0.85, K=10); marking as missing.
+emb_dict empty for run 8 (mu=0.85, K=10); marking as missing.
+OUTPUT 12
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 13
+emb_dict empty for run 9 (mu=0.85, K=10); marking as missing.
+emb_dict empty for run 10 (mu=0.85, K=10); marking as missing.
+OUTPUT 14
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 15
+emb_dict empty for run 4 (mu=0.05, K=50); marking as missing.
+emb_dict empty for run 7 (mu=0.05, K=50); marking as missing.
+OUTPUT 16
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 17
+emb_dict empty for run 10 (mu=0.05, K=50); marking as missing.
+OUTPUT 18
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 19
+emb_dict empty for run 3 (mu=0.25, K=50); marking as missing.
+emb_dict empty for run 4 (mu=0.25, K=50); marking as missing.
+emb_dict empty for run 5 (mu=0.25, K=50); marking as missing.
+emb_dict empty for run 6 (mu=0.25, K=50); marking as missing.
+emb_dict empty for run 7 (mu=0.25, K=50); marking as missing.
+emb_dict empty for run 9 (mu=0.25, K=50); marking as missing.
+OUTPUT 20
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 21
+emb_dict empty for run 3 (mu=0.45, K=50); marking as missing.
+emb_dict empty for run 5 (mu=0.45, K=50); marking as missing.
+emb_dict empty for run 6 (mu=0.45, K=50); marking as missing.
+OUTPUT 22
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 23
+emb_dict empty for run 9 (mu=0.45, K=50); marking as missing.
+emb_dict empty for run 10 (mu=0.45, K=50); marking as missing.
+OUTPUT 24
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 25
+emb_dict empty for run 2 (mu=0.65, K=50); marking as missing.
+emb_dict empty for run 4 (mu=0.65, K=50); marking as missing.
+OUTPUT 26
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 27
+emb_dict empty for run 6 (mu=0.65, K=50); marking as missing.
+emb_dict empty for run 7 (mu=0.65, K=50); marking as missing.
+emb_dict empty for run 10 (mu=0.65, K=50); marking as missing.
+OUTPUT 28
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 29
+emb_dict empty for run 2 (mu=0.85, K=50); marking as missing.
+emb_dict empty for run 4 (mu=0.85, K=50); marking as missing.
+emb_dict empty for run 5 (mu=0.85, K=50); marking as missing.
+OUTPUT 30
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 31
+emb_dict empty for run 7 (mu=0.85, K=50); marking as missing.
+emb_dict empty for run 8 (mu=0.85, K=50); marking as missing.
+emb_dict empty for run 9 (mu=0.85, K=50); marking as missing.
+OUTPUT 32
+                                         [A[A
+                                         [A[A
+                                         [A[A
+OUTPUT 33
+   K    mu  run_no embedding_type  effective_rank
+0  5  0.05       1            dot       33.271431
+1  5  0.05       1      euclidean       18.448877
+2  5  0.05       1         cosine       20.759823
+3  5  0.05       2            dot       31.521005
+4  5  0.05       2      euclidean       16.147264
+   K    mu embedding_type       mean       std  count        se
+0  5  0.05         cosine  18.521978  1.485354     10  0.469710
+1  5  0.05            dot  30.786971  1.620551     10  0.512463
+2  5  0.05      euclidean  16.308103  1.287413     10  0.407116
+3  5  0.10         cosine  17.728570  1.232331     10  0.389697
+4  5  0.10            dot  34.997502  2.011542     10  0.636105
+CELL 5 exec=52
+color_map = {"cosine": "blue", "dot": "orange", "euclidean": "green"}
+
+# Plotting with error bars: one subplot per K value.
+import matplotlib.pyplot as plt
+
+K_unique = sorted(agg_results['K'].unique())
+etype_unique = sorted(agg_results['embedding_type'].unique())
+
+fig, axes = plt.subplots(1, len(K_unique), figsize=(18, 5), sharey=True)
+
+for ax, K in zip(axes, K_unique):
+    df_K = agg_results[agg_results['K'] == K]
+    for etype in etype_unique:
+        df_type = df_K[df_K['embedding_type'] == etype]
+        ax.errorbar(
+            df_type['mu'], 
+            df_type['mean'], 
+            yerr=df_type['se'], 
+            marker='o', 
+            capsize=4, 
+            label=etype,
+            color=color_map[etype]
+        )
+    ax.set_title(f"K = {K}")
+    ax.set_xlabel("Mixing parameter (mu)")
+    ax.grid(True)
+    ax.legend()
+axes[0].set_ylabel("Effective Rank")
+plt.tight_layout()
+plt.show()
+
+OUTPUT 0
+<Figure size 1800x500 with 3 Axes>
+IMAGE
+CELL 6 exec=None
+Can we find the detectability limit using this? Even without clustering?
+CELL 7 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+CELL 8 exec=None
+# We notice the same pattern in the PCA explained variance metric also
+CELL 9 exec=None
+import numpy as np
+import pandas as pd
+import pickle
+from scipy import sparse
+import matplotlib.pyplot as plt
+from tqdm import tqdm
+
+def load_net_and_embedding(net_filename, comm_filename, emb_filename):
+    net = sparse.load_npz(net_filename)
+    community_table = pd.read_csv(comm_filename)
+    with open(emb_filename, 'rb') as f:
+        emb_dict = pickle.load(f)
+    return net, community_table, emb_dict
+
+def process_run(run_no, mu, K):
+    path_name = f"/nobackup/gogandhi/alt_means_sans_k/data/experiment_n2v_metric_change_10000_{K}_3.0_minc50/Run_{run_no}/"
+    net_filename = path_name + f"net_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.npz"
+    comm_filename = path_name + f"community_table_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.csv"
+    emb_filename = path_name + f"embeddings_LFR_n_10000_tau1_3.0_tau2_1.0_mu_{mu}_k_{K}_mincomm_50.pkl"
+    
+    net, community_table, emb_dict = load_net_and_embedding(net_filename, comm_filename, emb_filename)
+    return net, community_table, emb_dict
+
+def pca_intrinsic_dim(X, variance_threshold=0.95):
+    """
+    Compute the intrinsic dimension using PCA.
+    Returns the smallest number of principal components needed to reach the given variance threshold.
+    """
+    X_centered = X - np.mean(X, axis=0)
+    U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+    explained_variance = (S**2) / np.sum(S**2)
+    cumulative_variance = np.cumsum(explained_variance)
+    intrinsic_dim = np.searchsorted(cumulative_variance, variance_threshold) + 1
+    return intrinsic_dim
+
+# Define parameters
+mu_values = np.round(np.arange(0.05, 1.05, 0.05), decimals=2)
+K_values = [5, 10, 50]
+embedding_types = ['dot', 'euclidean', 'cosine']
+num_runs = 10
+
+# We'll store the raw intrinsic dimension values for each run.
+# Structure: raw_pca_results[K][etype][mu] will be a list of intrinsic dimensions (one per run).
+raw_pca_results = {
+    K: {etype: {mu: [] for mu in mu_values} for etype in embedding_types} 
+    for K in K_values
+}
+
+# Loop over each K, each μ, and each run.
+for K in tqdm(K_values, desc="Processing K values for PCA"):
+    for mu in tqdm(mu_values, desc=f"Processing mu for K={K}", leave=False):
+        for run_no in tqdm(range(1, num_runs + 1), desc=f"Processing runs for mu={mu}, K={K}", leave=False):
+            try:
+                _, _, emb_dict = process_run(run_no, mu, K)
+                if not emb_dict:
+                    tqdm.write(f"emb_dict empty for run {run_no} (mu={mu}, K={K}); skipping run.")
+                    # Record NaN for each embedding type.
+                    for etype in embedding_types:
+                        raw_pca_results[K][etype][mu].append(np.nan)
+                    continue
+                for etype in embedding_types:
+                    try:
+                        intrinsic_dim = pca_intrinsic_dim(emb_dict[etype], variance_threshold=0.95)
+                    except Exception as e:
+                        tqdm.write(f"Error computing intrinsic dim for run {run_no}, mu {mu}, K {K}, type {etype}: {e}")
+                        intrinsic_dim = np.nan
+                    raw_pca_results[K][etype][mu].append(intrinsic_dim)
+            except Exception as e:
+                tqdm.write(f"Error processing run {run_no} for mu {mu} and K {K}: {e}")
+                for etype in embedding_types:
+                    raw_pca_results[K][etype][mu].append(np.nan)
+
+# Now, compute the aggregated mean and standard error for each K, μ, and embedding type.
+pca_agg_results = {K: {etype: {'mean': [], 'se': []} for etype in embedding_types} for K in K_values}
+
+for K in K_values:
+    for etype in embedding_types:
+        for mu in mu_values:
+            values = np.array(raw_pca_results[K][etype][mu])
+            valid = ~np.isnan(values)
+            if valid.sum() > 0:
+                mean_val = np.mean(values[valid])
+                se_val = np.std(values[valid], ddof=1) / np.sqrt(valid.sum())
+            else:
+                mean_val = np.nan
+                se_val = np.nan
+            pca_agg_results[K][etype]['mean'].append(mean_val)
+            pca_agg_results[K][etype]['se'].append(se_val)
+OUTPUT 0
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 1
+emb_dict empty for run 4 (mu=0.05, K=10); skipping run.
+emb_dict empty for run 6 (mu=0.05, K=10); skipping run.
+emb_dict empty for run 7 (mu=0.05, K=10); skipping run.
+OUTPUT 2
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 3
+emb_dict empty for run 10 (mu=0.05, K=10); skipping run.
+OUTPUT 4
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 5
+emb_dict empty for run 3 (mu=0.25, K=10); skipping run.
+emb_dict empty for run 4 (mu=0.25, K=10); skipping run.
+emb_dict empty for run 5 (mu=0.25, K=10); skipping run.
+emb_dict empty for run 7 (mu=0.25, K=10); skipping run.
+OUTPUT 6
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 7
+emb_dict empty for run 8 (mu=0.25, K=10); skipping run.
+emb_dict empty for run 9 (mu=0.25, K=10); skipping run.
+OUTPUT 8
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 9
+emb_dict empty for run 4 (mu=0.45, K=10); skipping run.
+emb_dict empty for run 5 (mu=0.45, K=10); skipping run.
+emb_dict empty for run 6 (mu=0.45, K=10); skipping run.
+OUTPUT 10
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 11
+emb_dict empty for run 9 (mu=0.45, K=10); skipping run.
+emb_dict empty for run 10 (mu=0.45, K=10); skipping run.
+OUTPUT 12
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 13
+emb_dict empty for run 2 (mu=0.65, K=10); skipping run.
+emb_dict empty for run 3 (mu=0.65, K=10); skipping run.
+emb_dict empty for run 4 (mu=0.65, K=10); skipping run.
+OUTPUT 14
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 15
+emb_dict empty for run 8 (mu=0.65, K=10); skipping run.
+emb_dict empty for run 10 (mu=0.65, K=10); skipping run.
+OUTPUT 16
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+OUTPUT 17
+emb_dict empty for run 2 (mu=0.85, K=10); skipping run.
+OUTPUT 18
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 19
+emb_dict empty for run 5 (mu=0.85, K=10); skipping run.
+emb_dict empty for run 6 (mu=0.85, K=10); skipping run.
+emb_dict empty for run 8 (mu=0.85, K=10); skipping run.
+OUTPUT 20
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 21
+emb_dict empty for run 9 (mu=0.85, K=10); skipping run.
+emb_dict empty for run 10 (mu=0.85, K=10); skipping run.
+OUTPUT 22
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+OUTPUT 23
+emb_dict empty for run 4 (mu=0.05, K=50); skipping run.
+OUTPUT 24
+                                         [A[A
+[A                                      
+OUTPUT 25
+emb_dict empty for run 7 (mu=0.05, K=50); skipping run.
+OUTPUT 26
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 27
+emb_dict empty for run 10 (mu=0.05, K=50); skipping run.
+OUTPUT 28
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 29
+emb_dict empty for run 3 (mu=0.25, K=50); skipping run.
+emb_dict empty for run 4 (mu=0.25, K=50); skipping run.
+emb_dict empty for run 5 (mu=0.25, K=50); skipping run.
+emb_dict empty for run 6 (mu=0.25, K=50); skipping run.
+emb_dict empty for run 7 (mu=0.25, K=50); skipping run.
+OUTPUT 30
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 31
+emb_dict empty for run 9 (mu=0.25, K=50); skipping run.
+OUTPUT 32
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 33
+emb_dict empty for run 3 (mu=0.45, K=50); skipping run.
+emb_dict empty for run 5 (mu=0.45, K=50); skipping run.
+OUTPUT 34
+[A                                      
+OUTPUT 35
+emb_dict empty for run 6 (mu=0.45, K=50); skipping run.
+OUTPUT 36
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 37
+emb_dict empty for run 9 (mu=0.45, K=50); skipping run.
+emb_dict empty for run 10 (mu=0.45, K=50); skipping run.
+OUTPUT 38
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 39
+emb_dict empty for run 2 (mu=0.65, K=50); skipping run.
+emb_dict empty for run 4 (mu=0.65, K=50); skipping run.
+OUTPUT 40
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 41
+emb_dict empty for run 6 (mu=0.65, K=50); skipping run.
+emb_dict empty for run 7 (mu=0.65, K=50); skipping run.
+OUTPUT 42
+[A                                      
+                                         [A[A
+OUTPUT 43
+emb_dict empty for run 10 (mu=0.65, K=50); skipping run.
+OUTPUT 44
+                                         [A[A
+                                         [A[A
+                                         [A[A
+                                         [A[A
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 45
+emb_dict empty for run 2 (mu=0.85, K=50); skipping run.
+emb_dict empty for run 4 (mu=0.85, K=50); skipping run.
+OUTPUT 46
+[A                                      
+                                         [A[A
+[A                                      
+OUTPUT 47
+emb_dict empty for run 5 (mu=0.85, K=50); skipping run.
+emb_dict empty for run 7 (mu=0.85, K=50); skipping run.
+OUTPUT 48
+[A                                      
+                                         [A[A
+[A                                      
+                                         [A[A
+OUTPUT 49
+emb_dict empty for run 8 (mu=0.85, K=50); skipping run.
+emb_dict empty for run 9 (mu=0.85, K=50); skipping run.
+OUTPUT 50
+                                         [A[A
+                                         [A[A
+                                         [A[A
+CELL 10 exec=51
+# Define a color map for consistency.
+color_map = {"cosine": "blue", "dot": "orange", "euclidean": "green"}
+
+# Plot with error bars: one subplot per K value.
+fig, axes = plt.subplots(1, len(K_values), figsize=(18, 5), sharey=True)
+for ax, K in zip(axes, K_values):
+    for etype in embedding_types:
+        means = np.array(pca_agg_results[K][etype]['mean'])
+        ses = np.array(pca_agg_results[K][etype]['se'])
+        ax.errorbar(
+            mu_values, 
+            means, 
+            yerr=ses, 
+            marker='o', 
+            capsize=4, 
+            label=etype, 
+            color=color_map[etype]
+        )
+    ax.set_title(f"K = {K}")
+    ax.set_xlabel("Mixing parameter (mu)")
+    ax.grid(True)
+    ax.legend()
+axes[0].set_ylabel("Intrinsic Dimension (PCA, 95% variance)")
+plt.tight_layout()
+plt.show()
+
+OUTPUT 0
+<Figure size 1800x500 with 3 Axes>
+IMAGE
+CELL 11 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

@@ -1,11 +1,10 @@
 # Author's working draft
 
-Start writing in `main.tex`, below `\maketitle`. The abstract and body are blank;
-the headings are suggestions you can freely rename or remove. Author information
-was copied from the current manuscript into `authors.tex`.
+The working draft of the paper: introduction, Fig. 1 and Methods are written; the plan is
+`PLAN.md`. Prose follows the `paper-prose` skill (`.claude/skills/paper-prose/SKILL.md`).
+Author information is in `authors.tex`.
 
-This folder is an independent draft. `paper/current/` remains the current
-manuscript. Nothing here is automatically promoted, synchronized, or uploaded.
+`paper/current/` holds the older manuscript until this draft is promoted. Nothing here is automatically promoted, synchronized, or uploaded.
 When you decide this draft should become the main manuscript, archive the old
 current version, move this draft into `paper/current/`, and handle upload then.
 

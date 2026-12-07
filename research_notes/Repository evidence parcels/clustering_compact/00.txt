@@ -1,0 +1,570 @@
+CELL 0 exec 1 
+import sys
+import numpy as np
+from scipy import sparse
+import pandas as pd
+import networkx as nx
+import gensim
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.cluster import KMeans 
+from sklearn.cluster import OPTICS, DBSCAN
+from fastnode2vec import Graph, Node2Vec
+import faiss
+import lfr
+import embcom
+CELL 1 exec None 
+# Install a conda package in the current Jupyter kernel
+#import sys
+#!conda install --yes --prefix {sys.prefix} fastnode2vec
+#!echo $PATH
+
+CELL 2 exec 2 
+params = {
+    "N": 1000,     # number of nodes
+    "k": 50,       # average degree
+    "maxk": 1000,   # maximum degree sqrt(10*N)
+    "minc": 50,    # minimum community size
+    "maxc": 1000,   # maximum community size sqrt(10*N)
+    "tau": 3.0,    # degree exponent
+    "tau2": 1.2,   # community size exponent
+    "mu": 0.2,     # mixing rate
+}
+CELL 3 exec 8 
+ng = lfr.NetworkGenerator()
+data = ng.generate(**params)
+
+net = data["net"]                  # scipy.csr_sparse matrix
+community_table = data["community_table"]  # pandas DataFrame
+seed = data["seed"]           # Seed value
+
+print(seed, len(set(community_table['community_id'])))
+667 3
+
+CELL 4 exec 7 
+
+     node_id  community_id
+0          0             1
+1          1             2
+2          2             1
+3          3             1
+4          4             2
+..       ...           ...
+995      995             2
+996      996             2
+997      997             2
+998      998             2
+999      999             2
+
+[1000 rows x 2 columns]
+CELL 5 exec 16 
+window_length = 10
+walk_length = 80 # Standard
+
+num_walks = 10 # Standard
+dim = 64
+CELL 6 exec 17 
+model = embcom.embeddings.Node2Vec(window_length, walk_length, num_walks)
+
+model.fit(net)
+
+emb = model.transform(dim=dim)
+CELL 7 exec 6 
+#seed = 27
+file_name = f"LFR_n_{params['N']}_tau1_{params['tau']}_tau2_{params['tau2']}_mu_{params['mu']}_k_{params['k']}_mincomm_{params['minc']}_seed_{seed}"
+path_name = "/nobackup/gogandhi/kmeans/data/"
+embedding_name = f"sadamori_node2vec_window_length_{window_length}_dim_{dim}"
+CELL 8 exec 35 
+
+#sparse.save_npz(path_name+"net_"+file_name + ".npz" ,net) 
+#np.savez_compressed(path_name+"community_table_"+file_name+ ".npz",community_table)
+#community_table.to_csv(path_name+"community_table_"+file_name+ ".npz",index=False)
+#np.savez_compressed(path_name+"emb_"+file_name + embedding_name+ ".npz",emb = emb)
+
+CELL 9 exec 7 
+net = sparse.load_npz(path_name+"net_"+file_name + ".npz")
+community_table = pd.read_csv(path_name+"community_table_"+file_name+ ".npz")
+emb = np.load(path_name+"emb_"+file_name + embedding_name+ ".npz")['emb']
+CELL 10 exec None 
+# Don't use Networkx since it doesn't recreate LFR accurately - Sadamori
+
+"""
+# Create a NetworkX graph
+n = 100000
+tau1 = 3 # Power law exponent determining degree of nodes
+tau2 = 1.5 # Power law exponent of function that generates community sizes
+mu = 0.2
+min_community=70
+seed=42
+avg_deg = 50
+#!TODO:
+#if Graph exists:
+#    load
+#else:
+#    G = 
+G = nx.LFR_benchmark_graph(n, tau1, tau2, mu, average_degree=avg_deg, min_community=min_community, seed=seed)
+print(G)
+#nx.write_graphml(G, f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_{avg_deg}_mincomm_{min_community}_seed_{seed}.graphml")
+
+"""
+CELL 11 exec 17 
+# This has Rejection Sampling, so we use negative sampling node2vec
+"""
+# Create a Fastnode2vec Graph
+fastnode2vec_graph = Graph(list(G.edges()), directed = False, weighted = False)
+"""
+                                                                                                                         
+CELL 12 exec None 
+#print(f"LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}")
+CELL 13 exec None 
+We need a coherent list of community labels, since community of node 1 gives a set of all elements node 1 belongs alongside in a community
+CELL 14 exec 18 
+"""comm_dict = nx.get_node_attributes(G,"community")
+comm_dict = list(comm_dict.values())
+# Sample list with sets
+
+# Get unique sets
+unique_sets = list(set(tuple(s) for s in comm_dict))
+# Convert the unique sets back to a list of sets
+unique_list_of_sets = [set(s) for s in unique_sets]
+"""
+CELL 15 exec 9 
+"""node_to_comm_mapping = {}
+
+for node in list(G.nodes()):
+    for set_index, current_set in enumerate(unique_list_of_sets):
+
+        if node in current_set:
+            node_to_comm_mapping[node] = set_index+1
+membership = np.array(list(node_to_comm_mapping.values()))
+"""
+
+
+CELL 16 exec 19 
+
+{1, 2, 3}
+CELL 17 exec 18 
+groups = community_table.groupby('community_id')
+# Create a histogram of the element lengths
+plt.hist(groups.count(), bins=30, edgecolor='black', alpha=0.7)
+
+# Set plot labels and title
+plt.xlabel('Cluster Size')
+plt.ylabel('Count')
+plt.title('Cluster Size Distribution in LFR Graph')
+
+# Show the histogram
+plt.show()
+<Figure size 640x480 with 1 Axes>
+IMAGE saved
+CELL 18 exec 12 
+"""n2v = Node2Vec(fastnode2vec_graph, dim=64, walk_length=100, window=10, p=2.0, q=0.5, workers=15)
+
+n2v.train(epochs=100)
+
+print(n2v.wv[0])
+n2v.wv.save(f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}.txt.gz.wv")
+"""
+'n2v = Node2Vec(fastnode2vec_graph, dim=64, walk_length=100, window=10, p=2.0, q=0.5, workers=15)\n\nn2v.train(epochs=100)\n\nprint(n2v.wv[0])\nn2v.wv.save(f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}.txt.gz.wv")\n'
+CELL 19 exec 13 
+# To Load Embeddings:
+"""from gensim.models import KeyedVectors
+
+#wv = KeyedVectors.load("/data/LFR_n_10000_tau1_3_tau2_1.5_mu_0.2_k_5_mincomm_25_seed_10.txt.gz.wv", mmap='r')
+wv = KeyedVectors.load((f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}.txt.gz.wv"), mmap='r')
+
+len(wv), len(wv[0]), len(unique_list_of_sets)
+"""
+'from gensim.models import KeyedVectors\n\n#wv = KeyedVectors.load("/data/LFR_n_10000_tau1_3_tau2_1.5_mu_0.2_k_5_mincomm_25_seed_10.txt.gz.wv", mmap=\'r\')\nwv = KeyedVectors.load((f"/data/LFR_n_{n}_tau1_{tau1}_tau2_{tau2}_mu_{mu}_k_5_mincomm_{min_community}_seed_{seed}.txt.gz.wv"), mmap=\'r\')\n\nlen(wv), len(wv[0]), len(unique_list_of_sets)\n'
+CELL 20 exec None 
+## Reproducing results
+CELL 21 exec 20 
+# Need net, node_table and emb files
+# net is G, emb files are wv, node_table probably
+# has some info about ground truth community labels or smth like that.
+
+# Define a function that calculates element-centric similarity:
+def calc_esim(y, ypred):
+
+    ylab, y = np.unique(y, return_inverse=True)
+    ypredlab, ypred = np.unique(ypred, return_inverse=True)
+    
+    Ka, Kb = len(ylab), len(ypredlab)
+    K = np.maximum(Ka, Kb)
+    N = len(y)
+    
+    UA = sparse.csr_matrix((np.ones_like(y), (np.arange(y.size), y)), shape=(N,K))
+    UB = sparse.csr_matrix((np.ones_like(ypred), (np.arange(ypred.size), ypred)), shape=(N, K))    
+    
+    nA = np.array(UA.sum(axis=0)).reshape(-1)
+    nB = np.array(UB.sum(axis=0)).reshape(-1)
+
+# nAB[i][j] is read as the number of elements that belong to ith ground truth label and jth predicrted label.
+# nAB[1][0] = 1 For ground truth label with index 1 and predicted label 0 we have 1 element. i.e. 0000|1| vs 1110|0|
+
+    nAB = (UA.T @ UB).toarray()
+    nAB_rand = np.outer(nA, nB) / N
+    
+# assuming that each element has an equal probability of being assigned to any label,
+# and the expected counts are calculated based on label frequencies.
+
+
+    # Calc element-centric similarity
+    Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    Q = 1 / np.maximum(Q, 1)
+    S = np.sum(np.multiply(Q, (nAB**2))) / N
+    
+    # Calc the expected element-centric similarity for random partitions
+    Q = np.maximum(nA[:, None] @ np.ones((1, K)), np.ones((K, 1)) @ nB[None, :]) 
+    Q = 1 / np.maximum(Q, 1)
+    Srand = np.sum(np.multiply(Q, (nAB_rand**2))) / N
+    Scorrected = (S - Srand) / (1 - Srand)
+    return Scorrected
+
+CELL 22 exec 21 
+#wv_array = np.vstack([wv[node] for node in list(G.nodes())])
+
+# Normalize the vector of each node to have unit length. This normalization improves clustering.
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+X = emb.copy()
+# Clustering
+kmeans = KMeans(n_clusters= len(set(community_table["community_id"])), random_state=0).fit(X)
+dbscan = DBSCAN().fit(X)
+optics = OPTICS().fit(X)
+
+# Evaluate the clustering
+score_kmeans = calc_esim(community_table["community_id"], kmeans.labels_)
+score_dbscan = calc_esim(community_table["community_id"], dbscan.labels_)
+score_optics = calc_esim(community_table["community_id"], optics.labels_)
+
+print(f"Element-centric similarity:") 
+print(f"K-means: {score_kmeans}")
+print(f"DBSCAN: {score_dbscan}") # Something Wrong
+print(f"OPTICS: {score_optics}") # Something Wrong
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:1416: FutureWarning: The default value of `n_init` will change from 10 to 'auto' in 1.4. Set the value of `n_init` explicitly to suppress the warning
+  super()._check_params_vs_input(X, default_n_init=10)
+
+Element-centric similarity:
+K-means: 1.0
+DBSCAN: 0.19087314858728066
+OPTICS: 0.24290083673363666
+
+CELL 23 exec None 
+### The cluster size distribution is right skewed and fat tailed. (N/A for N=1000)
+Many communities are small (<40) but large ones exist too. The K means does detect some communities of higher size. Maybe the order of magnitude is not sufficiently large, but still not perfectly of course.  
+(#TODO: Increase order of magnitude by 1)
+CELL 24 exec 12 
+def find_knn_edges(emb, num_neighbors, 
+                   target=None, metric="dotsim",
+                   device=None):
+    
+    k = int(np.minimum(num_neighbors + 1, emb.shape[0]).astype(int))
+    indices, distances = find_knn(emb if target is None else target, emb,
+                                  num_neighbors=k,
+                                  metric=metric,
+                                  device=device)
+    r = np.outer(np.arange(indices.shape[0]), np.ones((1, indices.shape[1]))).astype(int)
+    r, c, distances = (r.reshape(-1),indices.astype(int).reshape(-1),distances.reshape(-1))
+    if len(r) == 0:
+        return r, c, distances 
+    
+    return r, c, distances
+
+
+def find_knn(target, emb, num_neighbors, metric="dotsim", device=None): 
+    if metric == "dotsim":
+        index = faiss.IndexFlatIP(emb.shape[1]) 
+    else:
+        index = faiss.IndexFlatL2(emb.shape[1]) 
+    
+    if device is None:
+        index.add(emb.astype(np.float32))
+        distances, indices = index.search(target.astype(np.float32), k=num_neighbors)
+        # This line takes too long to load.
+    else: 
+        try:
+            gpu_id = int(device[-1])
+            res = faiss.StandardGpuResources()
+            index = faiss.index_cpu_to_gpu(res, gpu_id, index)
+            index.add(emb.astype(np.float32))
+            distances, indices = index.search(
+                target.astype(np.float32), k=num_neighbors
+            )
+        except RuntimeError:
+            if metric == "dotsim":
+                index = faiss.IndexFlatIP(emb.shape[1]) 
+            else:
+                index = faiss.IndexFlatL2(emb.shape[1])
+            
+            index.add(emb.astype(np.float32))
+            distances, indices = index.search(target.astype(np.float32),
+                                              k=num_neighbors)
+    return indices, distances
+CELL 25 exec 28 
+#If you want to find the GPU IDs. But I recommend gpustat on terminal to see live usage.
+'''
+
+import pynvml
+
+def find_gpu_id():
+    pynvml.nvmlInit()
+    num_gpus = pynvml.nvmlDeviceGetCount()
+    
+    gpu_info = []
+    for i in range(num_gpus):
+        handle = pynvml.nvmlDeviceGetHandleByIndex(i)
+        name = pynvml.nvmlDeviceGetName(handle)
+        gpu_info.append(f"GPU {i}: {name}")
+    
+    pynvml.nvmlShutdown()
+    
+    return gpu_info
+
+if __name__ == "__main__":
+    gpu_info = find_gpu_id()
+    for info in gpu_info:
+        print(info)
+'''
+'\n\nimport pynvml\n\ndef find_gpu_id():\n    pynvml.nvmlInit()\n    num_gpus = pynvml.nvmlDeviceGetCount()\n    \n    gpu_info = []\n    for i in range(num_gpus):\n        handle = pynvml.nvmlDeviceGetHandleByIndex(i)\n        name = pynvml.nvmlDeviceGetName(handle)\n        gpu_info.append(f"GPU {i}: {name}")\n    \n    pynvml.nvmlShutdown()\n    \n    return gpu_info\n\nif __name__ == "__main__":\n    gpu_info = find_gpu_id()\n    for info in gpu_info:\n        print(info)\n'
+CELL 26 exec 13 
+rpos, cpos, vpos = find_knn_edges(emb, num_neighbors=100, device = "cuda:3")
+cneg = np.random.choice(emb.shape[0], len(cpos))
+vneg = np.array(np.sum(emb[rpos, :] * emb[cneg, :], axis=1)).reshape(-1)
+CELL 27 exec 30 
+#import os
+#os.system('say "Beer time."')
+CELL 28 exec 14 
+from sklearn.linear_model import LogisticRegression 
+
+model = LogisticRegression()
+model.fit(
+    np.concatenate([vpos, vneg]).reshape((-1, 1)),
+    np.concatenate([np.ones_like(vpos), np.zeros_like(vneg)]),
+)
+w1, b0 = model.coef_[0, 0], -model.intercept_[0] 
+print(f"w0={w1}, b1={b0}")
+w0=2.8579081751172253, b1=15.855637985613585
+
+CELL 29 exec 15 
+import numba
+
+def louvain(Z, w1, b0, num_neighbors=100, iteration = 50, device = "cuda:0", return_member_matrix=False):
+    """"Louvain algorithm for vecto data
+    :param Z: embedding
+    :type Z: numpy.ndarray
+    :param w1: regression coefficient
+    :type w1: float
+    :param b0: intercept
+    :type b0: float
+    :param num_neighbors: Number of neighbors, defaults to 100
+    :type num_neighbors: int, optional
+    :param iteration: The maximum number of iterations, defaults to 50
+    :type iteration: int, optional
+    :param device: _description_, defaults to "cuda:0"
+    :type device: str, optional
+    :param return_member_matrix: _description_, defaults to False
+    :type return_member_matrix: bool, optional
+    :return: _description_
+    :rtype: _type_
+    """
+    # Initialize the intermediate variables
+    num_nodes = Z.shape[0]
+    node_size = np.ones(num_nodes)
+    U = sparse.identity(num_nodes, format="csr")
+    Vt = Z.copy()
+    
+    # The main loop for the Louvain algorithm
+    while True:
+        # Find the community assignment for the given graph # using a label switching algorithm
+        cids_t = label_switching(
+               Z=Vt,
+               num_neighbors=num_neighbors,
+               rho=b0/w1,
+               node_size=node_size,
+               epochs=iteration,
+               device=device,
+                )
+        
+        # This is to make the community labels continuous integer variables
+        _, cids_t = np.unique(cids_t, return_inverse=True)
+        
+        # If no merging, we are good to go out from the loop
+        if int(max(cids_t) + 1) == Vt.shape[0]: 
+            break
+            
+        # If two nodes are merged, we created an aggregated network, 
+        #where a node represents a community.
+        
+        num_nodes_t = len(cids_t)
+        k = int(np.max(cids_t) + 1)
+        Ut = sparse.csr_matrix((np.ones(num_nodes_t), (np.arange(num_nodes_t), cids_t)), shape=(num_nodes_t, k))
+        U = U @ Ut
+        Vt = Ut.T @ Vt
+        
+        node_size = np.array(Ut.T @ node_size).reshape(-1)
+    if return_member_matrix: 
+        return U
+    cids = np.array((U @ sparse.diags(np.arange(U.shape[1]))).sum(axis=1)).reshape(-1)
+
+    return cids
+
+#
+# Clustering based on a label switching algorithm
+#
+def label_switching(Z, rho, num_neighbors=50, node_size=None, device=None,epochs=50):
+    num_nodes, dim = Z.shape
+    if node_size is None:
+        node_size = np.ones(num_nodes)
+    Z = Z.copy(order="C").astype(np.float32)
+    # Construct the candidate graph
+    Z1 = np.hstack([Z, np.ones((num_nodes, 1))])
+    Zrho = np.hstack([Z, -rho * node_size.reshape((-1, 1))])
+
+    r, c, v = find_knn_edges(
+        Zrho,
+        target=Z1,
+        num_neighbors=num_neighbors,
+        metric="cosine",
+        device=device)
+    A = sparse.csr_matrix((v, (r, c)), shape=(num_nodes, num_nodes))
+    
+    return _label_switching_(
+        A_indptr=A.indptr,
+        A_indices=A.indices,
+        Z=Z,
+        num_nodes=num_nodes,
+        rho=rho,
+        node_size=node_size,
+        epochs=epochs)
+
+#@numba.jit(nopython=True, cache=True)
+def _label_switching_(A_indptr, A_indices, Z, num_nodes, rho, node_size,epochs=100):
+    Nc = np.zeros(num_nodes)
+    cids = np.arange(num_nodes)
+    Vc = Z.copy()
+    Vnorm = np.sum(np.multiply(Z, Z), axis=1).reshape(-1) 
+    for nid in range(num_nodes):
+            Nc[nid] += node_size[nid]
+    for _it in range(epochs):
+        order = np.random.choice(num_nodes, size=num_nodes, replace=False) 
+        updated_node_num = 0
+        
+        for _k, node_id in enumerate(order):
+            # Get the weight and normalized weight
+            neighbors = A_indices[A_indptr[node_id] : A_indptr[node_id + 1]]
+
+            # Calculate the grain
+            c = cids[node_id]
+            clist = np.unique(cids[neighbors])
+            next_cid = -1
+            dqmax = 0
+            qself = (
+                np.sum(Z[node_id, :] * Vc[c, :])
+                - Vnorm[node_id]
+                - rho * node_size[node_id] * (Nc[c] - node_size[node_id]))
+
+            for cprime in clist:
+                if c == cprime: 
+                    continue
+                dq = (np.sum(Z[node_id, :] * Vc[cprime, :])
+                        - rho * node_size[node_id] * Nc[cprime]) - qself
+                if dqmax < dq:
+                    next_cid = cprime
+                    dqmax = dq
+            if dqmax <= 1e-16: 
+                continue
+
+            Nc[c] -= node_size[node_id]
+            Nc[next_cid] += node_size[node_id]
+
+            Vc[c, :] -= Z[node_id, :]
+            Vc[next_cid, :] += Z[node_id, :]
+
+            cids[node_id] = next_cid
+            updated_node_num += 1
+
+        if (updated_node_num / np.maximum(1, num_nodes)) < 1e-3: 
+            break
+    return cids
+CELL 30 exec 16 
+gs = louvain(emb, w1, b0, device = "cuda:3")
+score_proposed = calc_esim(community_table["community_id"], gs)
+CELL 31 exec 18 
+ 
+print(f"Element-centric similarity:") 
+print(f"K-means: {score_kmeans}")
+print(f"DBSCAN: {score_dbscan}") # Something Wrong
+print(f"OPTICS: {score_optics}") # Something Wrong
+print(f"Proposed: {score_proposed}")
+Element-centric similarity:
+K-means: 0.8768088251741344
+DBSCAN: 0.0
+OPTICS: 0.7591568375392997
+Proposed: 1.0
+
+CELL 32 exec None 
+This element-centric similarity is markedly different from the one gotten by Sadamori. The only difference in my implementation is the way in which the embedding vectors where gotten. I used Louis Abraham's Fastnode2vec to get the embedding vectors.
+CELL 33 exec 37 
+plt.clf()
+
+clus_sz = np.unique(community_table["community_id"], return_counts=True)[1] 
+clus_sz_proposed = np.unique(gs, return_counts = True)[1]
+clus_sz_kmeans = np.unique(kmeans.labels_, return_counts=True)[1]
+clus_sz_dbscan = np.unique(dbscan.labels_, return_counts=True)[1]
+clus_sz_optics = np.unique(optics.labels_, return_counts=True)[1]
+
+sns.set_style('white')
+sns.set(font_scale=1.2)
+sns.set_style('ticks')
+
+fig, ax = plt.subplots(figsize=(5,5))
+
+sns.histplot(clus_sz_proposed, bins = 30, color = sns.color_palette().as_hex()[0],label = "Proposed", ax = ax)
+sns.histplot(clus_sz_kmeans, bins = 30, color = sns.color_palette().as_hex()[1],label = "K-means", ax = ax)
+#sns.histplot(clus_sz_dbscan, bins = 30, color = sns.color_palette().as_hex()[2],label = "DBSCAN", ax = ax)
+#sns.histplot(clus_sz_optics, bins = 30, color = sns.color_palette().as_hex()[3],label = "OPTICS", ax = ax)
+sns.histplot(clus_sz, bins = 30, color = sns.color_palette().as_hex()[4], label= "Ground-truth", ax = ax) 
+ax.legend(frameon = False) 
+ax.set_xlabel("Cluster Size")
+sns.despine()
+
+[full stream in extraction]
+ldcore.py:1498: FutureWarning: is_categorical_dtype is deprecated and will be removed in a future version. Use isinstance(dtype, CategoricalDtype) instead
+  if pd.api.types.is_categorical_dtype(vector):
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/seaborn/_oldcore.py:1119: FutureWarning: use_inf_as_na option is deprecated and will be removed in a future version. Convert inf values to NaN before operating instead.
+  with pd.option_context('mode.use_inf_as_na', True):
+
+<Figure size 640x480 with 0 Axes>
+<Figure size 500x500 with 1 Axes>
+IMAGE saved
+CELL 34 exec 32 
+np.shape(clus_sz_dbscan)
+(1,)
+CELL 35 exec 34 
+optics.labels_
+array([  0, 364,  96, ...,  30,  10,  18])
+CELL 36 exec 35 
+dbscan.labels_
+array([-1, -1, -1, ..., -1, -1, -1])
+CELL 37 exec 46 
+dbscan = DBSCAN(eps=0.5, min_samples=5)  # Adjust parameters as needed
+dbscan_labels = dbscan.fit_predict(np.random.rand(100000, 64) ) # Replace with your data)
+CELL 38 exec 47 
+dbscan_labels
+array([-1, -1, -1, ..., -1, -1, -1])
+CELL 39 exec 48 
+'''
+from sklearn.cluster import AgglomerativeClustering
+
+data = np.random.rand(100000, 64)  # Replace with your data
+
+num_clusters = len(community_table["community_id"])
+
+agg_clustering = AgglomerativeClustering(n_clusters=num_clusters)
+cluster_labels = agg_clustering.fit_predict(data)
+print(cluster_labels)
+'''
+ERROR KeyboardInterrupt: 
+CELL 40 exec None 
+
+CELL 41 exec None 

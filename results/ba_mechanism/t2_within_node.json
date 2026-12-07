@@ -1,0 +1,50 @@
+{
+ "pass": true,
+ "rows": [
+  {
+   "seed": 0,
+   "hubs": 144,
+   "partial_spearman": 0.09540822483978198,
+   "chi2_per_partner_range": [
+    0.727408193279377,
+    0.7479533756435239
+   ]
+  },
+  {
+   "seed": 1,
+   "hubs": 143,
+   "partial_spearman": 0.00546825768886886,
+   "chi2_per_partner_range": [
+    0.7279385431068358,
+    0.7476910510343215
+   ]
+  },
+  {
+   "seed": 2,
+   "hubs": 128,
+   "partial_spearman": 0.02971030165481299,
+   "chi2_per_partner_range": [
+    0.7297780568388894,
+    0.7479789593651139
+   ]
+  },
+  {
+   "seed": 3,
+   "hubs": 142,
+   "partial_spearman": 0.26265969417607543,
+   "chi2_per_partner_range": [
+    0.7296201680137703,
+    0.7496474162972847
+   ]
+  },
+  {
+   "seed": 4,
+   "hubs": 141,
+   "partial_spearman": 0.243685220799502,
+   "chi2_per_partner_range": [
+    0.7283583447408839,
+    0.7480393142028069
+   ]
+  }
+ ]
+}

@@ -1,0 +1,343 @@
+CELL 0 exec None 
+## Fixing X-Means
+While running the test code from pyclustering's official documentation (code below this image), I got the error message:
+![Image alt text](xmeans_error_message.png)
+CELL 1 exec None 
+### Simple fix:
+In case you don't want to edit files yourself, you can skip everything and do:
+`pip install https://github.com/KulikDM/pyclustering/archive/Warning-Fix.zip`
+CELL 2 exec None 
+### Reasoning and exact edit:
+The only package I found to run X-Means was pyclustering but newer NumPy removes warnings module from the main namespace, therefore numpy.warnings results in error
+`In the file: pyclustering/pyclustering/cluster/center_initializer.py`
+
+Line 234:
+`numpy.warnings.filterwarnings('ignore', r'All-NaN (slice|axis) encountered') `  
+Since warnings module is already imported here, the "numpy." specifier should be removed.
+
+I have replaced that line with this:
+`warnings.filterwarnings('ignore', r'All-NaN (slice|axis) encountered')`
+
+Let's hope it works
+CELL 3 exec 1 
+from pyclustering.cluster import cluster_visualizer
+from pyclustering.cluster.xmeans import xmeans, splitting_type
+from pyclustering.cluster.center_initializer import kmeans_plusplus_initializer
+from pyclustering.utils import read_sample
+from pyclustering.samples.definitions import FCPS_SAMPLES
+import numpy as np
+import pyclustering as pct
+print(np. __version__ )
+print(pct. __version__ )
+1.24.3
+0.11.0
+
+CELL 4 exec 2 
+# Read sample 'Target'.
+sample = read_sample(FCPS_SAMPLES.SAMPLE_TARGET)
+ 
+# Prepare initial centers - amount of initial centers defines amount of clusters from which X-Means will start analysis.
+random_seed = 1000
+amount_initial_centers = 3
+initial_centers = kmeans_plusplus_initializer(sample, amount_initial_centers, random_state=random_seed).initialize()
+ 
+# Create instance of X-Means algorithm with MNDL splitting criterion.
+xmeans_mndl = xmeans(sample, initial_centers, 20, splitting_type=splitting_type.MINIMUM_NOISELESS_DESCRIPTION_LENGTH, random_state=random_seed)
+xmeans_mndl.process()
+ 
+# Extract X-Means MNDL clustering results.
+mndl_clusters = xmeans_mndl.get_clusters()
+ 
+# Visualize clustering results.
+visualizer = cluster_visualizer(titles=['X-Means with MNDL criterion'])
+visualizer.append_clusters(mndl_clusters, sample)
+visualizer.show()
+
+"Fin"
+<Figure size 640x480 with 1 Axes>
+IMAGE saved
+'Fin'
+CELL 5 exec None 
+## Writing functions for clustering methods for our purpose
+Let's load embeddings of a network we've been working on and write modules for the other kinds of clustering methods we want to test
+CELL 6 exec None 
+
+CELL 7 exec 9 
+import sys
+import numpy as np
+from scipy import sparse
+import pandas as pd
+import os
+import networkx as nx
+import gensim
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.cluster import KMeans 
+from sklearn.cluster import OPTICS, DBSCAN
+from fastnode2vec import Graph, Node2Vec
+from sklearn.linear_model import LogisticRegression 
+import fast_hdbscan
+import faiss
+import lfr
+import embcom
+from tqdm import tqdm
+import csv
+import time
+import sys
+import belief_propagation
+import networkx as nx
+import infomap
+sys.path.append("/nobackup/gogandhi/alt_means_sans_k/")
+from scripts.similarity_scores import *
+from scripts.nets_and_embeddings import *
+CELL 8 exec 4 
+# Let's create network, emb and community for a 10000 node graph (100,000 too big :()
+# with parameters from community detection paper by Sadamori et al
+
+params = {
+                    "N": 1000,     # number of nodes
+                    "k": 50,       # average degree
+                    "maxk": 100,   # maximum degree sqrt(10*N)
+                    "minc": 5,    # minimum community size
+                    "maxc": 100,   # maximum community size sqrt(10*N)
+                    "tau": 3.0,    # degree exponent
+                    "tau2": 1.0,   # community size exponent
+                    "mu": 0.2,     # mixing rate
+                }
+emb_params = {  "method": "node2vec",
+                        "window_length": 10,
+                        "walk_length": 80,
+                        "num_walks": 10,
+                        "dim" : 64,
+                        }
+
+# file_name = f"LFR_n_{params['N']}_tau1_{params['tau']}_tau2_{params['tau2']}_mu_{params['mu']}_k_{params['k']}_mincomm_{params['minc']}"
+# path_name = "/nobackup/gogandhi/alt_means_sans_k/data/LFR_benchmark/"
+# embedding_name = f"_node2vec_window_length_{emb_params['window_length']}_dim_{emb_params['dim']}"
+# file_name
+
+# net = sparse.load_npz(path_name+"net_"+file_name + ".npz")
+# community_table = pd.read_csv(path_name+"community_table_"+file_name+ ".npz")
+# emb = np.load(path_name+"emb_"+file_name + embedding_name+ ".npz")['emb']
+CELL 9 exec 5 
+time_point  =  time.perf_counter()
+net, community_table, emb = create_and_save_network_and_embedding(params,emb_params)
+print(time.perf_counter() -time_point)
+4.290439564734697
+
+CELL 10 exec 6 
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+X = emb.copy()
+runtime= {}
+CELL 11 exec 7 
+# KMEANS 
+
+time_point  = time.perf_counter()
+kmeans = KMeans(n_clusters= len(set(community_table["community_id"])), random_state=0).fit(X)
+runtime['kmeans'] =  (time.perf_counter() - time_point)
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/sklearn/cluster/_kmeans.py:1416: FutureWarning: The default value of `n_init` will change from 10 to 'auto' in 1.4. Set the value of `n_init` explicitly to suppress the warning
+  super()._check_params_vs_input(X, default_n_init=10)
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/threadpoolctl.py:546: RuntimeWarning: 
+Found Intel OpenMP ('libiomp') and LLVM OpenMP ('libomp') loaded at
+the same time. Both libraries are known to be incompatible and this
+can cause random crashes or deadlocks on Linux when loaded in the
+same Python program.
+Using threadpoolctl may cause crashes or deadlocks. For more
+information and possible workarounds, please see
+    https://github.com/joblib/threadpoolctl/blob/master/multiple_openmp.md
+
+  warnings.warn(msg, RuntimeWarning)
+
+CELL 12 exec 18 
+# DBSCAN  NEEEDS PARAMETER TUNING!
+#dbscan = DBSCAN().fit(X)
+
+time_point = time.perf_counter()
+
+clusterer = fast_hdbscan.HDBSCAN(min_cluster_size=len(set(community_table["community_id"])))
+dbscan_labels = clusterer.fit_predict(X)
+
+runtime['dbscan'] = (time.perf_counter() - time_point)# Not accurate
+CELL 13 exec 10 
+# OPTICS
+time_point  = time.perf_counter()
+optics = OPTICS().fit(X)
+runtime['optics'] = (time.perf_counter() - time_point)
+CELL 14 exec 11 
+# XMEANS
+time_point = time.perf_counter()
+
+# Create instance of X-Means algorithm with MNDL splitting criterion.
+initial_centers = kmeans_plusplus_initializer(X, amount_centers=len(set(community_table['community_id']))).initialize()
+xmeans_mndl = xmeans(X, initial_centers, 20, splitting_type=splitting_type.MINIMUM_NOISELESS_DESCRIPTION_LENGTH)
+xmeans_mndl.process()
+mndl_clusters = xmeans_mndl.get_clusters()
+xmeans_labels = [i[1] for i in sorted([(j,i) for i in range(len(mndl_clusters)) for j in mndl_clusters[i]])]
+
+runtime['xmeans']  = (time.perf_counter() - time_point)
+CELL 15 exec 12 
+# PROPOSED METHOD
+
+time_point = time.perf_counter()
+
+rpos, cpos, vpos = find_knn_edges(emb, num_neighbors=100, device = "cuda:3")
+cneg = np.random.choice(emb.shape[0], len(cpos))
+vneg = np.array(np.sum(emb[rpos, :] * emb[cneg, :], axis=1)).reshape(-1)
+
+model = LogisticRegression()
+model.fit(
+    np.concatenate([vpos, vneg]).reshape((-1, 1)),
+    np.concatenate([np.ones_like(vpos), np.zeros_like(vneg)]),
+        )
+w1, b0 = model.coef_[0, 0], -model.intercept_[0] 
+proposed_labels = louvain(emb, w1, b0, device = "cuda:3")
+
+runtime['proposed']  = (time.perf_counter() - time_point)
+CELL 16 exec 13 
+# BELIEF PROPAGATION
+## Taking too long. Maybe Skip for now
+
+time_point = time.perf_counter()
+belief_prop_labels = belief_propagation.detect(net, q=len(set(community_table['community_id'])), init_memberships=community_table["community_id"]) 
+runtime['belief_prop']  = (time.perf_counter() - time_point)
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/scipy/sparse/_index.py:143: SparseEfficiencyWarning: Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.
+  self._set_arrayXarray(i, j, x)
+
+CELL 17 exec 14 
+# INFOMAP
+
+time_point = time.perf_counter()
+
+r, c, v = sparse.find(net + net.T)
+im = infomap.Infomap()
+for i in range(len(r)):
+    im.add_link(r[i], c[i], 1)
+im.run()
+cids = np.zeros(net.shape[0])
+for node in im.tree:
+    if node.is_leaf:
+        cids[node.node_id] = node.module_id
+        
+infomap_labels = np.unique(cids, return_inverse=True)[1]
+runtime['infomap']  = (time.perf_counter() - time_point)
+=======================================================
+  Infomap v2.7.1 starts at 2023-12-09 15:01:22
+  -> Input network: 
+  -> No file output!
+=======================================================
+  OpenMP 201511 detected with 20 threads...
+  -> Ordinary network input, using the Map Equation for first order network flows
+Calculating global network flow using flow model 'undirected'... 
+  -> Using undirected links.
+  => Sum node flow: 1, sum link flow: 1
+Build internal network with 1000 nodes and 50360 links...
+  -> One-level codelength: 9.90295976
+
+================================================
+Trial 1/1 starting at 2023-12-09 15:01:22
+================================================
+Two-level compression: 23% 3.6% 
+Partitioned to codelength 0.824079671 + 6.56719487 = 7.391274542 in 21 modules.
+Super-level compression: to codelength 7.391274542 in 21 top modules.
+
+Recursive sub-structure compression: 0% 
+CELL 18 exec 15 
+# FLAT SBM
+## Needs to install the package correctly?
+from graph_tool.all import Graph,minimize_blockmodel_dl
+CELL 19 exec 16 
+r, c, v = sparse.find(net)
+g = Graph(directed=False)
+g.add_edge_list(np.vstack([r, c]).T)
+K = len(set(community_table['community_id']))
+state = minimize_blockmodel_dl(
+    g,
+    state_args={"B_min": K, "B_max": K},
+    multilevel_mcmc_args={"B_max": K, "B_min": K},
+)
+b = state.get_blocks()
+flatsbm_labels = np.unique(np.array(b.a), return_inverse=True)[1]
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/graph_tool/inference/blockmodel.py:390: UserWarning: unrecognized keyword arguments: ['B_min', 'B_max']
+  warnings.warn("unrecognized keyword arguments: " +
+
+CELL 20 exec 1 
+scores=[]
+scores.append(calc_esim(community_table["community_id"], kmeans.labels_))
+scores.append(calc_esim(community_table["community_id"], dbscan_labels))
+scores.append(calc_esim(community_table["community_id"], optics.labels_))
+scores.append(calc_esim(community_table["community_id"], xmeans_labels))
+scores.append(calc_esim(community_table["community_id"], belief_prop_labels))
+scores.append(calc_esim(community_table["community_id"], infomap_labels))
+scores.append(calc_esim(community_table["community_id"], flatsbm_labels))
+scores.append(calc_esim(community_table["community_id"], proposed_labels))
+
+print("Scores: \nKmeans, dbscan, optics, xmeans, belief_prop, infomap, flatsbm, proposed:\n",scores)
+
+print("\nRuntime: \n",runtime)
+runtime_ratios =  {k: v / runtime["kmeans"] for k, v in runtime.items()}
+print("\nRuntime ratios: \n", runtime_ratios) # Very Rough
+ERROR NameError: name 'calc_esim' is not defined
+CELL 21 exec 155 
+embeddings= {}
+methods = ['node2vec','deepwalk','leigenmap','modspectralemb','nonbackspectralemb']
+for method in methods:
+    time_point = time.perf_counter()
+    emb_params["method"] == method
+
+    if emb_params["method"] == 'node2vec':
+        model = embcom.embeddings.Node2Vec(window_length = emb_params['window_length'], walk_length=emb_params['walk_length'], num_walks=emb_params['num_walks'])
+
+    if emb_params["method"] == 'deepwalk':
+        model = embcom.embeddings.DeepWalk(window_length=window_length, num_walks=num_walks)
+
+    if emb_params["method"] == 'leigenmap':
+        model = embcom.embeddings.LaplacianEigenMap()
+
+    if emb_params["method"] == 'modspectralemb':
+        model = embcom.embeddings.ModularitySpectralEmbedding()
+
+    if emb_params["method"] == 'nonbackspectralemb':
+        model = embcom.embeddings.NonBacktrackingSpectralEmbedding()
+
+    model.fit(net)
+
+    #emb = model.transform(dim=emb_params['dim'])
+    embeddings[method] = model.transform(dim=emb_params['dim'])
+    print(f"{method} done in ", time.perf_counter() - time_point)
+    
+method done in  22.768917510285974
+method done in  23.350048264488578
+method done in  22.737422769889235
+method done in  23.39602197520435
+method done in  22.751524241641164
+
+CELL 22 exec None 
+Okay, we have the different embeddings, a comparison of values for which performs the best for our proposed method. Let's put it into a function that returns the labels
+CELL 23 exec 159 
+def get_proposed_labels(emb):
+    rpos, cpos, vpos = find_knn_edges(emb, num_neighbors=100, device = "cuda:3")
+    cneg = np.random.choice(emb.shape[0], len(cpos))
+    vneg = np.array(np.sum(emb[rpos, :] * emb[cneg, :], axis=1)).reshape(-1)
+
+    model = LogisticRegression()
+    model.fit(
+        np.concatenate([vpos, vneg]).reshape((-1, 1)),
+        np.concatenate([np.ones_like(vpos), np.zeros_like(vneg)]),
+            )
+    w1, b0 = model.coef_[0, 0], -model.intercept_[0] 
+    proposed_labels = louvain(emb, w1, b0, device = "cuda:3")
+
+    return proposed_labels
+
+for method in methods:
+    print(f"Method {method} has esim score: ", (calc_esim(community_table["community_id"], get_proposed_labels(embeddings[method]))))
+    
+
+Method node2vec has esim score:  0.9504312902089184
+Method deepwalk has esim score:  0.9641739725391579
+Method LaplacianEigenMap has esim score:  0.9641418153683888
+Method ModularitySpectralEmbedding has esim score:  0.9595017224501843
+Method NonBacktrackingSpectralEmbedding has esim score:  0.9618058533633811
+
+CELL 24 exec None 
+We'll need to run it for more runs and for more values of mu but this is a good test run.

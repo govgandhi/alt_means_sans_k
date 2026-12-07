@@ -75,7 +75,9 @@ def test_curve_places_points_at_mean_log_x_and_drops_thin_bins(tmp_path: Path) -
     norm = np.where(x < 5, 1.0, 3.0)
     for seed in range(2):
         np.savez(tmp_path / f"run_s{seed}.npz", x=x, raw_norm=norm)
-    position, mean, se = figure_paper.curve(sorted(tmp_path.glob("*.npz")))
-    np.testing.assert_allclose(position, [2.0, 8.0])  # the 3-token bin is dropped
-    np.testing.assert_allclose(mean, [1.0, 3.0] / norm.mean())  # mean over all tokens
-    np.testing.assert_allclose(se, [0.0, 0.0])
+    c = figure_paper.curve(sorted(tmp_path.glob("*.npz")))
+    np.testing.assert_allclose(c["x"], [2.0, 8.0])  # the 3-token bin is dropped
+    np.testing.assert_allclose(c["m"], [1.0, 3.0] / norm.mean())  # mean over all tokens
+    np.testing.assert_allclose(c["se"], [0.0, 0.0])
+    np.testing.assert_allclose(c["q"], [[1.0, 3.0], [1.0, 3.0]] / norm.mean())
+    np.testing.assert_array_equal(c["n"], [12, 12])  # below THIN_BIN: hollow markers

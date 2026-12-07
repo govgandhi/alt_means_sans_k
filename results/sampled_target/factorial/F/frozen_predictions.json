@@ -1,0 +1,32 @@
+{
+ "frozen_at": "2026-12-03T00:52:02",
+ "note": "KL_q cell medians computed from pair counts only, before any optimum on F or C was solved (analysis/evidence_design.md, O1-O3)",
+ "defaults": {
+  "kl_median_by_cell": {
+   "small_low": 3.3415,
+   "small_high": 2.3728,
+   "large_low": 2.7804,
+   "large_high": 1.5254
+  },
+  "predicted_optimal_length_order": [
+   "small_low",
+   "large_low",
+   "small_high",
+   "large_high"
+  ]
+ },
+ "d_exp1": {
+  "kl_median_by_cell": {
+   "small_low": 3.3249,
+   "small_high": 2.3598,
+   "large_low": 2.7581,
+   "large_high": 1.5061
+  },
+  "predicted_optimal_length_order": [
+   "small_low",
+   "large_low",
+   "small_high",
+   "large_high"
+  ]
+ }
+}

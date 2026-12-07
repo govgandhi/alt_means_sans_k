@@ -1,0 +1,18 @@
+{
+ "test_edges_in_train": 0,
+ "train_connected": true,
+ "train_min_degree": 1,
+ "defaults": {
+  "test_pairs_J_zero": 0.0,
+  "test_pairs_J_median": 3.9283648757277057
+ },
+ "murray": {
+  "test_pairs_J_zero": 0.9984729624528415,
+  "test_pairs_J_median": 0.0
+ },
+ "sw": {
+  "test_pairs_J_zero": 0.0,
+  "test_pairs_J_median": 5.088476270066948
+ },
+ "passed": false
+}

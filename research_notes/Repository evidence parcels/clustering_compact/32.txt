@@ -1,0 +1,51 @@
+CELL 0 exec None DUPLICATE 31 cell0
+CELL 1 exec 1 DUPLICATE 31 cell1
+CELL 2 exec None 
+
+CELL 3 exec None 
+
+CELL 4 exec 2 DUPLICATE 31 cell4
+CELL 5 exec 3 DUPLICATE 31 cell5
+CELL 6 exec 4 DUPLICATE 31 cell6
+CELL 7 exec None 
+
+CELL 8 exec None DUPLICATE 31 cell8
+CELL 9 exec 6 DUPLICATE 31 cell9
+CELL 10 exec 7 DUPLICATE 31 cell10
+CELL 11 exec None DUPLICATE 31 cell11
+CELL 12 exec 19 
+# Evaluate the clustering
+#def clustering_method_values(net, community_table, emb, score_keys, device_name):
+
+
+
+# Normalize the vector of each node to have unit length. This normalization improves clustering.
+X = np.einsum("ij,i->ij", emb, 1 / np.maximum(np.linalg.norm(emb, axis=1), 1e-24))
+#X = emb.copy()
+# Clustering
+
+#def proposed_method_labels(emb,device_name):
+
+rpos, cpos, vpos = find_knn_edges(emb, num_neighbors=100, device = "cuda:1")
+cneg = np.random.choice(emb.shape[0], len(cpos))
+vneg = np.array(np.sum(emb[rpos, :] * emb[cneg, :], axis=1)).reshape(-1)
+
+CELL 13 exec 14 DUPLICATE 31 cell13
+CELL 14 exec 15 
+within_community_edge/between_community_edge
+315.52263736263734
+CELL 15 exec 16 
+model = LogisticRegression()
+model.fit(
+    np.concatenate([vpos, vneg]).reshape((-1, 1)),
+    np.concatenate([np.ones_like(vpos), np.zeros_like(vneg)]),
+        )
+w1, b0 = model.coef_[0, 0], -model.intercept_[0] 
+proposed_method_labels = louvain(emb, w1, b0, device =  "cuda:1")
+CELL 16 exec 17 DUPLICATE 31 cell16
+0.9349704000775639
+CELL 17 exec None DUPLICATE 31 cell30
+CELL 18 exec None DUPLICATE 31 cell32
+CELL 19 exec None DUPLICATE 31 cell33
+CELL 20 exec None DUPLICATE 31 cell34
+CELL 21 exec None 

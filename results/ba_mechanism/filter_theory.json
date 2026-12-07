@@ -1,0 +1,18 @@
+{
+ "0.025": {
+  "A_median_abs_log_dev": 0.9382470054971361,
+  "A_points": 5025,
+  "A_pass": false,
+  "B_spearman": 0.9064910761227691,
+  "B_median_toy_over_pred": 0.9549816684095294,
+  "B_pass": true
+ },
+ "0.0125": {
+  "A_median_abs_log_dev": 0.3805213687558302,
+  "A_points": 587,
+  "A_pass": false,
+  "B_spearman": 0.965577884894471,
+  "B_median_toy_over_pred": 0.86172382180522,
+  "B_pass": true
+ }
+}

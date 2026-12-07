@@ -1,0 +1,253 @@
+are_angles_important/SBM testing.ipynb
+CELL 0 exec=3
+import networkx as nx
+import matplotlib.pyplot as plt
+import numpy as np
+CELL 1 exec=4
+np.random.seed(42)
+sizes = [250, 250, 250, 250]  # Adjust sizes as needed
+p_intra = 0.4   # Probability of intra-community connections
+p_inter = 0.01  # Probability of inter-community connections
+probs = [[p_intra if i == j else p_inter for j in range(len(sizes))] for i in range(len(sizes))]
+G = nx.stochastic_block_model(sizes, probs, seed=42)
+G = nx.convert_node_labels_to_integers(G, first_label=0)
+community_labels = []
+for idx, size in enumerate(sizes):
+    community_labels.extend([idx] * size)
+community_labels = {node: label for node, label in enumerate(community_labels)}
+nx.set_node_attributes(G, community_labels, 'community')
+unique_communities = set(community_labels.values())
+colors = plt.cm.get_cmap('tab10', len(unique_communities))
+node_colors = [colors(community_labels[node]) for node in G.nodes()]
+plt.figure(figsize=(10, 8))
+pos = nx.spring_layout(G, seed=42)  # You can choose a different layout if desired
+nx.draw_networkx_nodes(G, pos, node_color=node_colors, node_size=50)
+nx.draw_networkx_edges(G, pos, alpha=0.5, width=0.5)
+plt.axis('off')
+plt.title('Stochastic Block Model Graph with Communities')
+from matplotlib.patches import Patch
+legend_elements = [Patch(facecolor=colors(i), label=f'Community {i}') for i in unique_communities]
+plt.legend(handles=legend_elements, loc='best')
+plt.show()
+OUTPUT 0
+/tmp/ipykernel_2653624/3777623105.py:30: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed two minor releases later. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap(obj)`` instead.
+  colors = plt.cm.get_cmap('tab10', len(unique_communities))
+PLAIN <Figure size 1000x800 with 1 Axes>
+IMAGE c1 o1
+CELL 2 exec=33
+nx.write_edgelist(G,"sbm_edgelist.txt")
+CELL 3 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell2
+CELL 4 exec=5
+import numpy as np
+coord_inferred = 'sbm_edgelist.inf_coord'  # Adjust this path if necessary
+data = np.loadtxt(coord_inferred, usecols=[0, 1, 2, 3], dtype={'names': ('name', 'kappa', 'theta', 'radius'), 'formats': ('i', 'f4', 'f4', 'f4')})
+CELL 5 exec=6
+data
+PLAIN array([(  0,  90.835 , 4.18545e+00, 5.79005),
+       (  1,  99.3589, 3.96146e+00, 5.61066),
+       (  2, 105.514 , 4.66000e+00, 5.49046),
+       (  3,  64.2771, 4.47644e+00, 6.48173),
+       (  4,  94.4534, 4.04605e+00, 5.71193),
+       (  5, 121.286 , 3.86611e+00, 5.21184),
+       (  6,  74.4122, 4.37999e+00, 6.1889 ),
+       (  7, 106.075 , 3.90077e+00, 5.47984),
+       (  8, 107.332 , 3.89305e+00, 5.45629),
+       (  9, 123.707 , 4.74338e+00, 5.17231),
+[981 array lines in full extract]
+       (991, 110.044 , 1.52048e+00, 5.40638),
+       (992,  95.8322, 1.45765e+00, 5.68294),
+       (993, 126.886 , 7.11732e-01, 5.12156),
+       (994,  92.2775, 1.56096e+00, 5.75854),
+       (995, 114.302 , 8.13402e-01, 5.33045),
+       (996,  88.7706, 1.12281e+00, 5.83603),
+       (997,  79.2178, 1.15131e+00, 6.06374),
+       (998, 125.319 , 1.52149e+00, 5.14641),
+       (999, 153.603 , 5.78574e-01, 4.7394 )],
+      dtype=[('name', '<i4'), ('kappa', '<f4'), ('theta', '<f4'), ('radius', '<f4')])
+CELL 6 exec=7
+import matplotlib.pyplot as plt
+import numpy as np
+def plot_hyperbolic_disk(data, community_labels):
+    theta = data['theta']
+    radius = data['radius']
+    unique_communities = set(community_labels.values())
+    colors = plt.cm.get_cmap('tab10', len(unique_communities))
+    node_colors = [colors(community_labels[node]) for node in range(len(theta))]
+    fig, ax = plt.subplots(subplot_kw={'projection': 'polar'}, figsize=(8, 8))
+    scatter = ax.scatter(theta, radius, c=node_colors, alpha=0.7, s=50, label='Vertices')
+    ax.set_rticks([])  # Remove radial ticks
+    ax.set_xticklabels([])  # Remove angular ticks
+    ax.set_ylim(0, np.max(radius))  # Limit radial axis
+    ax.set_title("Hyperbolic Embedding of the Graph", va='bottom')
+    from matplotlib.patches import Patch
+    legend_elements = [Patch(facecolor=colors(i), label=f'Community {i}') for i in unique_communities]
+    ax.legend(handles=legend_elements, loc='best')
+    plt.show()
+plot_hyperbolic_disk(data, community_labels)
+OUTPUT 0
+/tmp/ipykernel_2653624/275994917.py:13: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed two minor releases later. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap(obj)`` instead.
+  colors = plt.cm.get_cmap('tab10', len(unique_communities))
+PLAIN <Figure size 800x800 with 1 Axes>
+IMAGE c6 o1
+CELL 7 exec=8
+def plot_theta_distribution(data):
+    theta = data['theta']
+    plt.figure(figsize=(8, 6))
+    plt.hist(theta, bins=20, density=True, color='c', edgecolor='k', alpha=0.7)
+    plt.xlabel(r"Inferred Angle $(\theta)$")
+    plt.ylabel("Density")
+    plt.title("Angular Distribution of Vertices")
+    plt.show()
+plot_theta_distribution(data)
+PLAIN <Figure size 800x600 with 1 Axes>
+IMAGE c7 o0
+CELL 8 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell7
+CELL 9 exec=9
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell8
+CELL 10 exec=10
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell9
+PLAIN (1000, 64)
+CELL 11 exec=11
+import umap
+import numpy as np
+import matplotlib.pyplot as plt
+def plot_umap_with_communities(embedding, community_labels):
+    reducer = umap.UMAP(n_components=2, random_state=42)
+    embedding_2d = reducer.fit_transform(embedding)
+    unique_communities = set(community_labels.values())
+    colors = plt.cm.get_cmap('tab10', len(unique_communities))
+    node_colors = [colors(community_labels[node]) for node in range(len(embedding))]
+    plt.figure(figsize=(10, 7))
+    plt.scatter(embedding_2d[:, 0], embedding_2d[:, 1], c=node_colors, s=10, alpha=0.7)
+    plt.title('UMAP Projection of the Node2Vec Embedding (Colored by Community)')
+    plt.xlabel('UMAP Dimension 1')
+    plt.ylabel('UMAP Dimension 2')
+    from matplotlib.patches import Patch
+    legend_elements = [Patch(facecolor=colors(i), label=f'Community {i}') for i in unique_communities]
+    plt.legend(handles=legend_elements, loc='best')
+    plt.show()
+plot_umap_with_communities(emb, community_labels)
+OUTPUT 0
+2024-10-03 14:52:16.362217: I tensorflow/core/util/port.cc:113] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2024-10-03 14:52:17.399628: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:9261] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2024-10-03 14:52:17.399728: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:607] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2024-10-03 14:52:17.582112: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1515] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2024-10-03 14:52:17.953639: I tensorflow/core/platform/cpu_feature_guard.cc:182] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+2024-10-03 14:52:20.272901: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+/nobackup/gogandhi/miniconda3/envs/kmeans_env/lib/python3.9/site-packages/umap/umap_.py:1943: UserWarning: n_jobs value -1 overridden to 1 by setting random_state. Use no seed for parallelism.
+  warn(f"n_jobs value {self.n_jobs} overridden to 1 by setting random_state. Use no seed for parallelism.")
+/tmp/ipykernel_2653624/1861729796.py:12: MatplotlibDeprecationWarning: The get_cmap function was deprecated in Matplotlib 3.7 and will be removed two minor releases later. Use ``matplotlib.colormaps[name]`` or ``matplotlib.colormaps.get_cmap(obj)`` instead.
+  colors = plt.cm.get_cmap('tab10', len(unique_communities))
+PLAIN <Figure size 1000x700 with 1 Axes>
+IMAGE c11 o1
+CELL 12 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell11
+CELL 13 exec=12
+from sklearn.metrics.pairwise import cosine_similarity
+cosine_similarity_node2vec = cosine_similarity(emb)
+CELL 14 exec=13
+theta = data['theta']
+n = len(theta)
+cosine_similarity_hyperbolic = np.zeros((n, n))
+for i in range(n):
+    for j in range(n):
+        cosine_similarity_hyperbolic[i, j] = np.cos(theta[i] - theta[j]) # pi - |pi - |deltaij| | 
+print("Cosine Similarity Matrix for Node2Vec Embedding:")
+print(cosine_similarity_node2vec)
+print("\nCosine Similarity Matrix for Hyperbolic Embedding:")
+print(cosine_similarity_hyperbolic)
+OUTPUT 0
+Cosine Similarity Matrix for Node2Vec Embedding:
+[[1.         0.98080923 0.97844887 ... 0.28528927 0.26690897 0.38287527]
+ [0.98080923 1.         0.99173509 ... 0.31689898 0.30947654 0.42980938]
+ [0.97844887 0.99173509 1.         ... 0.32220548 0.31532937 0.43345418]
+ ...
+ [0.28528927 0.31689898 0.32220548 ... 1.         0.98624555 0.97524702]
+ [0.26690897 0.30947654 0.31532937 ... 0.98624555 1.         0.97567677]
+ [0.38287527 0.42980938 0.43345418 ... 0.97524702 0.97567677 1.        ]]
+Cosine Similarity Matrix for Hyperbolic Embedding:
+[[ 1.          0.97501898  0.88949853 ... -0.99423254 -0.8880856
+  -0.8936944 ]
+ [ 0.97501898  1.          0.76578212 ... -0.94557393 -0.76379585
+  -0.9710297 ]
+ [ 0.88949853  0.76578212  1.         ... -0.93337309 -0.99999523
+  -0.5899229 ]
+ ...
+ [-0.99423254 -0.94557393 -0.93337309 ...  1.          0.93226224
+   0.84042144]
+ [-0.8880856  -0.76379585 -0.99999523 ...  0.93226224  1.
+   0.58743072]
+ [-0.8936944  -0.9710297  -0.5899229  ...  0.84042144  0.58743072
+   1.        ]]
+CELL 15 exec=14
+import numpy as np
+from scipy.stats import pearsonr, spearmanr
+from scipy.spatial import procrustes
+import numpy as np
+from sklearn.metrics.pairwise import cosine_similarity
+def center_embeddings(V):
+    return V - np.mean(V, axis=0)
+def calculate_normalized_embedding_loss(V_a, V_b):
+    V_a_centered = center_embeddings(V_a)
+    V_b_centered = center_embeddings(V_b)
+    C_a = cosine_similarity(V_a_centered)
+    C_b = cosine_similarity(V_b_centered)
+    N = V_a.shape[0]
+    loss = 0
+    for i in range(N):
+        for j in range(i+1, N):
+            loss += np.abs(C_a[i, j] - C_b[i, j])
+    normalized_loss = (2 / (N * (N - 1))) * loss
+    return normalized_loss
+theta = data['theta']  # Converting theta into x,y coordinates on disk of radius 1
+Vh = np.column_stack((np.cos(theta), np.sin(theta))) # This is already centred, so we don't have to worry
+Vn = center_embeddings(emb)
+loss = calculate_normalized_embedding_loss(Vh, Vn)
+mtx1, mtx2, disparity = procrustes(cosine_similarity_node2vec, cosine_similarity_hyperbolic)
+indices = np.triu_indices_from(cosine_similarity_node2vec, k=1)
+matrix_1_flat = cosine_similarity_node2vec[indices]
+matrix_2_flat = cosine_similarity_hyperbolic[indices]
+pearson_corr, _ = pearsonr(matrix_1_flat, matrix_2_flat)
+spearman_corr, _ = spearmanr(matrix_1_flat, matrix_2_flat)
+frobenius_norm = np.linalg.norm(cosine_similarity_node2vec - cosine_similarity_hyperbolic, ord='fro')
+print(f"Pearson Correlation: {pearson_corr}")
+print(f"Spearman Correlation: {spearman_corr}")
+print(f"Procrustes Disparity: {disparity}") # smaller is better aligned
+print(f"Normalized Embedding Loss: {loss}")
+OUTPUT 0
+Pearson Correlation: 0.7288576743492119
+Spearman Correlation: 0.5767412064200093
+Procrustes Disparity: 0.4067760224273083
+Normalized Embedding Loss: 0.38237737441038105
+CELL 16 exec=1
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell21
+CELL 17 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell22
+CELL 18 exec=31
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell23
+OUTPUT 0
+Pearson Correlation: 0.19723346425479288
+Spearman Correlation: 0.174398540491323
+CELL 19 exec=54
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell24
+PLAIN <Figure size 1200x600 with 2 Axes>
+IMAGE c19 o0
+CELL 20 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell25
+CELL 21 exec=6
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20
+OUTPUT 0
+True angles: [2.35330497 5.97351416 4.59925358 3.76148219 0.98029403 0.98014248
+ 0.3649501  5.44234523 3.77691701 4.44895122]
+Estimated angles: [ 3.1391345   0.51240342 -0.85175256 -1.69712841  1.85155335  1.79757791
+  1.2257252   0.03119839 -1.64633923 -0.93926282]
+Optimal offset: -0.844107573905098
+Aligned estimated angles: [2.29502692 5.95148115 4.58732517 3.74194932 1.00744578 0.95347034
+ 0.38161762 5.47027612 3.7927385  4.49981492]
+PLAIN <Figure size 800x400 with 1 Axes>
+IMAGE c21 o1
+CELL 22 exec=None
+EXACT SOURCE DUPLICATE are_angles_important/LFR Testing.ipynb cell20

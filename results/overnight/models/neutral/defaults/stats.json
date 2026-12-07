@@ -1,0 +1,40 @@
+{
+ "D_negative_weight_below_minus6": 0.008706455771704836,
+ "negative_weight_on_never_cooccurring": 0.0,
+ "window": 5,
+ "starts": 3,
+ "start_bin_median_spread": 0.0008335186135843831,
+ "accepted": true,
+ "per_start": [
+  {
+   "file": "opt_s0.npz",
+   "negative_weight_beyond_minus6": 0.01966108708154917,
+   "positive_weight_beyond_6": 0.11003240602046985,
+   "score_q001_q50_q999": [
+    -8.126974704172335,
+    -3.3969743273472766,
+    4.095743092681458
+   ]
+  },
+  {
+   "file": "opt_s1.npz",
+   "negative_weight_beyond_minus6": 0.019665410026209647,
+   "positive_weight_beyond_6": 0.11020939538747489,
+   "score_q001_q50_q999": [
+    -8.127749642784835,
+    -3.396917961492811,
+    4.0953501977177424
+   ]
+  },
+  {
+   "file": "opt_s2.npz",
+   "negative_weight_beyond_minus6": 0.01966689207110654,
+   "positive_weight_beyond_6": 0.1099737107029159,
+   "score_q001_q50_q999": [
+    -8.129584705131197,
+    -3.3969129057349834,
+    4.09610967752929
+   ]
+  }
+ ]
+}
