@@ -209,18 +209,18 @@ On the expected Barab\'asi--Albert graph, the optimum is exact and has no degree
 Every trained curve in Fig.~\ref{fig:problem}(d) lies above it, and differently for each setting.
 On this graph, training alone therefore produces the norm--degree curve.
 
-On a real graph, the optimum itself depends on degree.
-Figure~\ref{fig:optimum-training} compares trained norms on BlogCatalog with the exact optimum at four windows; every run draws fresh walks, so reuse of one corpus plays no part.
-The optimal norm falls with degree at every window, from \(3.66\) in the lowest degree bin to \(2.45\) in the highest at window 5.
-Above degree about 30, trained norms lie within \(3\%\) of the optimum after 5 epochs.
-Below it, trained norms fall short, and the shortfall shrinks with training: in the lowest bin at window 5, the trained norm reaches \(66\%\), \(81\%\), \(88\%\), and \(92\%\) of the optimum after 5, 10, 15, and 20 epochs.
-Wider windows close it sooner: after 20 epochs, the lowest bin reaches \(80\%\) of the optimum at window 3 and \(100\%\) at window 10.
+On a real/sampled instance of a graph, the optimum itself can depend on degree.
+Figure~\ref{fig:optimum-training} compares trained norms on BlogCatalog with the exact optimum at four windows. 
+Every run draws a fresh corpus of walks for each epoch, so as to reduce the memorization or overfitting that might arise due to reusing the same corpus for every epoch.
+The optimal norm falls with degree at every window.
+At window 1 only edges co-occur, so the optimal score of every non-edge is \(-\infty\).
+Gensim skips updates once a score passes \(-6\), which leaves the loss unchanged as such scores drift further, so the window-1 optimum is not unique; Fig.~\ref{fig:optimum-training} therefore starts at window 3.
+Within a window, using more epochs brings the trained norms closer to the optimum, but low-degree nodes approach it more slowly than high-degree nodes.
 On this graph, the falling branch of the trained curve is the optimum, and the rising branch is the part of it that training has not yet reached.
-This holds for one graph and for Gensim's defaults with the window varied.
-
-The remainder has opposite signs in the two cases: trained norms exceed the optimum on the expected graph and fall short of it at low degree on BlogCatalog.
-The two comparisons also differ in whether a corpus is reused, and we have not separated these causes.
-Why low-degree nodes approach the optimum slowly is also unexplained.
+QUESTIONS:
+Why low-degree nodes approach their optimum norms slowly is unexplained.
+Why does the optimal norm-degree curve have this shape isn't explained either.
+Does using trained vectors not at the optimum affect performance?
 
 % ===== PLAN 2. Explaining Fig. 1(d): trained vectors = the optimal vectors + a part added by training =====
 % (list kept together; items map to PLAN 1.4 (0.), 6 (0.5.), 2.1 (1.), 4.2 (2.), 2 preamble (3.))
