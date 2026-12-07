@@ -1,0 +1,14 @@
+{
+ "nodes": 10312,
+ "edges_train": 300585,
+ "test_edges": 33398,
+ "test_fraction": "10% (12-02 split)",
+ "negatives": 33398,
+ "negatives_filled_by_resampling": 0,
+ "negatives_distinct": 33398,
+ "negatives_in_train": 0,
+ "negatives_that_are_test_edges": 0,
+ "test_edges_in_train": 0,
+ "self_pairs": 0,
+ "train_components": 1
+}
