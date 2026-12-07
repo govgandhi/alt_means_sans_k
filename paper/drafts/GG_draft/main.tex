@@ -43,42 +43,46 @@ The angles between their vectors recover community structure~\cite{kojaku2024net
 Yet vector length varies systematically with frequency and has been read as a property of the items~\cite{schakel2015measuring,murray2023unsupervised,oyama2022norm,draganov2025importance}.
 
 Studies observed that word2vec embedding norms rise with frequency and then shrink notably for the high frequency words/nodes~\cite{schakel2015measuring,murray2023unsupervised}.
-They read the curve as information about the items: how significant a word is~\cite{schakel2015measuring}, how much information its contexts carry~\cite{oyama2022norm}, or how popular and how specialized an organization is~\cite{murray2023unsupervised}.
-Ref. ~\cite{murray2023unsupervised} interprets it as nodes with long vectors have many neighbors close to each other, whereas hubs with neighbors far apart---those that are not specialized---have shorter vectors than those with the same degree
+They read the curve as information about the items: how significant a word is~\cite{schakel2015measuring}, how much information its contexts carry~\cite{oyama2022norm}, or how popular and how specialized an organization is~\cite{murray2023unsupervised}; a generative model of text instead predicts a norm that grows with frequency throughout~\cite{arora2016latent}.
+Ref.~\cite{murray2023unsupervised} interprets it as nodes with long vectors have many neighbors close to each other, whereas hubs with neighbors far apart---those that are not specialized---have shorter vectors than those with the same degree
 Some studies point to training as a source for parts of the curve: rarely seen items receive fewer updates and stay short~\cite{schnabel2015evaluation,murray2023unsupervised,oyama2022norm}.
-Such interpretations remain speculative and are not grounded in theory nor is the norm-frequency relationship checked for artifactuality. 
-All of these accounts rest on data whose optimal norms are unknown, so none can say how much of a given curve comes from the data and how much from training.
+All of these accounts rest on data whose optimal norms are unknown, so none can say how much of a given curve is the optimum of the objective and how much comes from training.
 
-Where degree ends up depends on the matrix the embedding represents: raw connection strengths, connections corrected for the degrees of their endpoints, walk co-occurrence, or co-occurrence above a null model.
+Where degree ends up depends on the matrix the embedding represents: raw connection strengths, connections corrected for the degrees of their endpoints, walk co-occurrence~\cite{qiu2018network}, or co-occurrence above a null model~\cite{kojaku2021residual2vec}.
 Two theoretical traditions derive it for some of these matrices.
 Under the degree-corrected stochastic block model~\cite{karrer2011stochastic}, population spectral embeddings place each community on a ray, with node-specific lengths~\cite{qin2013regularized,jin2015fast}.
 For skip-gram, the optimum is a shifted pointwise mutual information matrix~\cite{levy2014neural}, which \citet{qiu2018network} write in closed form for DeepWalk, LINE, PTE, and node2vec.
 Related analyses derive the target for other negative samplers~\cite{davison2023asymptotics} and show that degree cancels from it at unigram negative sampling~\cite{davison2024community}.
 \citet{oyama2022norm} relate a transformed word-vector norm to the KL divergence between a word's contexts and the marginal context distribution.
-These results describe the optimum; they do not determine the norms that finite stochastic training returns.
+These results describe the optimum in limits that a trained embedding does not reach: infinite walks and unrestricted dimension~\cite{qiu2018network}, or large graphs~\cite{davison2023asymptotics,davison2024community}.
+None of them separates a trained norm into what the objective fixes and what training adds.
+Here we compute the optimum of the loss Gensim actually minimizes, at finite walks, its sampling rules, and the embedding's dimension, and use it to make that separation.
 
 If part of the curve comes from training, readings credit the data with what training did, and downstream scores, which use the norms directly, inherit it. 
 Vector norms scale every dot-product score. 
 They affect algorithms for many applications like link/word prediction, similarity search, community detection in text, networks and beyond. 
 % While community detection, for instance, could use cosine similarity which considers only the directions.
 % In hyperbolic network models, degree sets a node's radial coordinate and similarity its angle~\cite{krioukov2010hyperbolic}.
-Disentangling the training effects from the data's representation is thus beneficial for both interpretability and potential performance of downstream tasks.
+Separating the optimum from the effects of training is thus beneficial for both interpretability and potential performance of downstream tasks.
 
 
 % --- PLAN 1.3 The curve is widespread, and on the same data its shape depends on training ---
-% Figure generated by scripts/step0/figure_paper.py (data: results/step0/runs, Figshare 13072790, KDD Cup 2003 hep-th, BlogCatalog).
+% Figure generated by scripts/paper_figs/fig1.py (data: results/step0/runs, results/step0/optimum_ba.json, results/linkpred_pilot).
 \begin{figure*}[tp]
-\includegraphics[width=\textwidth]{figures/fig1_problem.pdf}
-\caption{Skip-gram vector norms vary strongly with frequency---rising and/or falling in published vectors, in text and in a real network---and vary even on a synthetic graph where the exact optimum of the objective has no frequency dependence, differently for each training setting.
-In (a)--(c) each curve is the raw norm of the input vector (the vector Gensim returns) divided by its mean over the vocabulary, and in (d) the norm in the balanced gauge (factors with equal Gram matrices), not normalized; averaged in log-spaced bins (four per decade) and plotted at the mean logarithm of the binned quantity; error bars are s.e.\ over five seeds and are mostly smaller than the markers; bins with fewer than ten tokens in any seed are omitted. Shaded bands span the middle 50\% of tokens in each bin (quartiles averaged over seeds), and hollow markers mark bins with fewer than 30 tokens in some seed; every node behind every bin is shown in Supplemental Fig.~S1. Colors denote training settings and markers distinguish series.
-(a) Organization vectors published by Murray \textit{et al.}~\cite{murray2023unsupervised} (diamonds; trained with the Murray et al. settings), against organization size (mean yearly number of authors); error bars are s.e.\ over organizations.
-(b) Embeddings of 29\,555 hep-th titles and abstracts, the corpus of Schakel and Wilson~\cite{schakel2015measuring}; their published settings are the third series in (b)--(d).
-(c) Embeddings of random walks on the BlogCatalog social network~\cite{tang2009relational} (10\,312 nodes, 333\,983 edges), a standard benchmark for random-walk embeddings~\cite{perozzi2014deepwalk,grover2016node2vec}: \(10n\) walks of 80 steps for \(n\) nodes, started in proportion to degree, each step to a uniformly chosen neighbor.
-(d) Walks on the expected graph, at fixed degrees, of a Barab\'asi--Albert graph~\cite{barabasi1999emergence} ($N=10^4$, $m=5$; one realization per seed), which links every pair of nodes with weight proportional to the product of their degrees, so that every walk step is an independent draw in proportion to degree; walk number and length as in (c). The dotted lines are the exact optimum of the expected loss Gensim minimizes (Sec.~\ref{sec:optimum}), one per setting in its color: in the balanced gauge every input vector is identical, with norm 1.304 under Gensim defaults, 1.259 under Murray et al. settings and 1.275 under Schakel \& Wilson settings (means over seeds; seed-to-seed range below 0.002). The dashed line is the full-rank optimum of Qiu \textit{et al.}~\cite{qiu2018network}, \(x_{ij}=-\log k\) for every pair, with norm \(\sqrt{\log 5}=1.269\); the inset magnifies the optima. Raw norms carry no such guarantee, since components unused by the output vectors change raw norms without changing any score, so (d) compares balanced norms with the optimum. Every trained curve lies above its optimum at every degree.
+\includegraphics[width=\textwidth]{figures/fig1_problem_v2.pdf}
+\caption{The norm--frequency curve appears across data, its shape depends on the training settings, and training alone can draw it.
+(a) Norm of each center vector, computed in balanced factors, divided by its mean; balancing fixes norms from the scores alone, which the loss otherwise leaves free (Sec.~\ref{sec:optimum}). Norms are plotted against each data set's frequency, all at Gensim defaults: walks on the organization network of Murray \textit{et al.}~\cite{murray2023unsupervised} (7\,024 organizations; frequency is node strength), the hep-th corpus of Schakel and Wilson~\cite{schakel2015measuring} (29\,555 titles and abstracts; word count), the BlogCatalog social network~\cite{tang2009relational} (10\,312 nodes, 333\,983 edges), and the link-prediction networks wiki-Vote, ca-AstroPh, and Cora of Ref.~\cite{aiyappa2025implicit} (degree).
+(b) BlogCatalog under the three settings listed below, balanced norm divided by its mean. Supplemental Fig.~S3 repeats (a) and (b) with the raw norms Gensim returns.
+(c) Walks on the expected graph of a Barab\'asi--Albert graph~\cite{barabasi1999emergence} (\(N=10^4\), \(m=5\); one realization per seed), whose walk steps are independent draws in proportion to degree (Sec.~\ref{sec:expected-graph}); norms in the balanced gauge (Appendix~\ref{app:balanced}), not normalized.
+Dotted lines: the exact optimum of the expected loss Gensim minimizes, one per setting, with every center vector identical (norm 1.304, 1.259, and 1.275 under the three settings; seed-to-seed range below 0.002).
+Dashed line: the full-rank optimum of Qiu \textit{et al.}~\cite{qiu2018network}, \(x_{ij}=-\log k\), with norm \(\sqrt{\log 5}=1.269\); the inset magnifies the optima.
+Every trained curve lies above its optimum at every degree.
+Points are bin means (four log-spaced bins per decade, at least ten tokens in every seed) at the mean logarithm of the frequency; error bars are s.e.\ over five seeds (one seed for wiki-Vote, ca-AstroPh, and Cora) and are mostly smaller than the markers; hollow markers mark bins with fewer than 30 tokens in some seed.
+Walks: \(10n\) walks of 80 steps for \(n\) nodes, started in proportion to degree (strength for organizations, with steps in proportion to edge weight); wiki-Vote, ca-AstroPh, and Cora start 10 walks at every node and reuse one corpus for all epochs.
 Gensim defaults: 100 dimensions, window 5, negative-sampling exponent 0.75, subsampling $10^{-3}$, 5 epochs, minimum count 5.
 Murray et al. settings~\cite{murray2023unsupervised}: 300 dimensions, window 1, exponent 1, 5 epochs, minimum count 50; subsampling off (not reported).
 Schakel \& Wilson settings~\cite{schakel2015measuring}: 100 dimensions, window 10, subsampling $10^{-4}$, 20 epochs, minimum count 1.
-Under Murray et al. settings the minimum count removes 12\% of BlogCatalog nodes (those of degree three or less and about half of those of degree four); it removes no nodes in (d) and almost none in (c) under the other settings.}
+Under Murray et al. settings the minimum count removes 12\% of BlogCatalog nodes (those of degree three or less and about half of those of degree four).}
 \label{fig:problem}
 \end{figure*}
 
@@ -87,9 +91,9 @@ Networks remove both obstacles.
 We can set degree, community, etc by construction.
 
 % DRAFT (restructure 2026-12-07): contribution paragraph; first three lines moved from the old Intro end, the rest new. Review.
-This prompts us to ask how much of these curves are from data and how much from training, and whether we can understand and predict the two parts.
+This prompts us to ask how much of these curves is the optimum and how much comes from training, and whether we can understand and predict the two parts.
 One way to separate these two is by identifying the norm-frequency relationship assuming we had unlimited training for the embedding vectors to reach the optimum of SGNS' objective function.
-We can then call this our expected norm, leaving the remainder to be from (under) training.
+We can then call this our expected norm, leaving the remainder to come from training.
 Here we compute that optimum exactly for skip-gram trained with Gensim on random walks, at the settings people use, and call the trained norm minus the optimal norm the remainder (Sec.~\ref{sec:methods}).
 Figure~\ref{fig:problem} summarizes the puzzle: the curve's shape depends on training settings (Sec.~\ref{sec:settings}), and it appears even on a graph whose optimum carries no degree information.
 On that graph, training alone draws the whole curve (Sec.~\ref{sec:expected-graph}).
@@ -134,15 +138,6 @@ where \(\sigma(x) = 1/(1 + e^{-x})\) is the logistic sigmoid, and \(n^+_{ij}\) a
 
 Equation~\eqref{eq:corpus-loss} does not define a unique set of theoretical vectors, because it depends on the corpus.
 The corpus itself is a function of the random walks, context windows, and negative sampling strategy, so each run minimizes a different loss.
-% RESTRUCTURE 2026-12-07: moved from the end of the Intro; overlaps the next two lines and the Intro theory sentences (trim). The NP-hard sentence has no source.
-DeepWalk, LINE and other skip-gram based network embeddings are very useful but they were treated as heuristics and ``black boxes''~\cite{qiu2018network}.
-Levy and Goldberg~\cite{levy2014neural} showed that the SGNS algorithm of word2vec implicitly factorizes a specific word-context matrix.
-Qiu \textit{et al.}~\cite{qiu2018network} extend that logic to graphs.
-These methods implicitly factorize closed-form matrices built from the adjacency and degree matrices of the graph.
-This makes the optimum computable from the graph alone, provided the walks are infinitely long, negative samples are drawn in proportion to degree, and the dimension is large enough.
-However, these assumptions are are not met in practice, especially dimensions are nary large enough for many real world networks which end up being dense and high rank.
-Unlike spectral methods, reducing SGNS' full rank optimum to rank-d matrix factorization product is an NP hard problem.
-The better approach is to compute the optimum of the embedding under the settings Gensim's loss function actually uses.
 \citet{qiu2018network} remove this dependence by taking infinitely long walks, in which the counts converge to closed-form matrices of the graph.
 That limit requires \(\alpha=1\), fixed windows, no subsampling, and a dimension large enough to fit every score, none of which holds in a default Gensim run.
 We therefore remove the dependence on the corpus by averaging over corpora instead, at the settings actually used.
@@ -182,15 +177,29 @@ These formulas apply to DeepWalk, equivalently node2vec with \(p=q=1\), trained 
 The expected loss fixes which settings can shape the theoretical vectors.
 The graph, walk starts and length, window, subsampling, minimum count, \(\alpha\), \(k\), and \(d\) all change its minimizer.
 The numbers of walks and epochs only rescale it, and the step size, initialization, and seed do not enter it.
-Any effect on the norms by the latter group or effects we did not account for is thus associated as an effect of "training".
+Any effect on the norms by the latter group or effects we did not account for is thus associated as an effect of ``training''.
 
 The loss depends on the vectors only through the scores \(UV^\top\), and \(UV^\top=(UR)(VR^{-\top})^\top\) for every invertible \(R\).
-Norms are therefore defined only after this freedom is fixed; we use the balanced gauge factors, whose norms and angles are fixed by \(UV^\top\) alone (Appendix~\ref{app:balanced}).
+This gauge freedom changes the norms of the center vectors without changing any score, so two embeddings with the same scores can have different norm--degree curves, and a norm is defined only after the freedom is fixed.
+We fix it with balanced factors, \(U^\top U=V^\top V\), whose norms and angles are determined by the scores alone (Appendix~\ref{app:balanced}); this puts every embedding, trained or optimal, on the same footing.
+Balance is also the gauge that gradient training would keep: under gradient flow, \(U^\top U-V^\top V\) does not change~\cite{du2018algorithmic}.
+Gensim, however, starts from small random center vectors and zero context vectors and takes finite steps, so its factors are only approximately balanced.
+We therefore plot balanced norms throughout. The raw norms of the vectors Gensim returns rank nodes almost as balanced norms do (Spearman correlation \(0.975\)--\(0.998\) for every series in Figs.~\ref{fig:problem}(a), \ref{fig:problem}(b), and~\ref{fig:optimum-training}(b)), and their curves peak in the same or an adjacent degree bin; raw norms are up to \(24\%\) smaller, most at the lowest and highest degrees (Supplemental Fig.~S3).
+% Source: results/paper_figs/raw_vs_balanced.json (scripts/paper_figs/raw_vs_balanced.py): rho 0.975-0.998; raw/balanced bin ratio 0.76-1.01; peak bin differs by one in some seed for hep-th (Murray settings) and BlogCatalog (defaults).
 
-On a sampled graph, the minimizer has no closed form, and we find it numerically (Adam, then L-BFGS).
+On a sampled graph, the minimizer has no closed form.
+Without the rank limit, each score would sit at its own optimum, \(\log(J_{ij}/N_{ij})\); restricting the scores to rank \(d\) couples them.
+For the squared error with equal weights, the truncated singular value decomposition gives the best rank-\(d\) matrix, but with unequal weights the problem has no closed form in general~\cite{srebro2003weighted}, and finding its optimum is NP-hard even at rank one~\cite{gillis2011low}.
+Our loss weights each pair by its counts and is not quadratic, so no closed form is available either, and we find the minimizer numerically (Adam, then L-BFGS).
 Because it need not be unique, we run 2 random starts (maybe we need ot increase it to 5) and accept the optimum when their degree-bin median norms agree within \(0.5\%\).
 On a sampled Barab\'asi--Albert graph (\(n=10^4\), \(m=5\), \(d=100\)), the starts agree within \(0.13\%\), and pairs with \(\abs{x}\geq6\) carry under \(0.01\%\) of the weight.
 % Source: results/sampled_target/step1/N10000/step1.json (C2, C3).
+If our solution is the minimum, training started from it should leave it in place on average.
+We therefore started Gensim at the BlogCatalog solution and measured the change it makes to every vector, averaged over 20 fresh corpora with a small step size.
+The average change is indistinguishable from sampling noise, and \(0.7\%\) of its size at a vector set Gensim had trained to.
+The exception is nodes above degree about 400, whose norms would still drift, by up to \(0.35\) over a full run.
+% Source: results/sampled_target/blog/defaults/t1.json (scripts/sampled_target/t1_gradient.py; rules written 2026-12-02: R1 passed at the optimum, mean z^2 1.13; R2 failed in the top bins, measured drift up to 0.35).
+% TODO: Supplemental Table S1 (per graph: starts, bin-median and per-node spread, loss spread, weight beyond +-6).
 
 We call the trained norm minus the optimal norm the remainder.
 Its candidate sources are exactly what Eq.~\eqref{eq:expected-loss} omits: the particular corpus, reused every epoch; the finite step size; stopping before the optimum; the initialization; and implementation details such as the \(\pm6\) skip.
@@ -204,10 +213,10 @@ Section~\ref{sec:results} tests which of them produces it.
 \label{sec:settings}
 
 We observe that vector norms trained using settings used by other works produces skip-gram embeddings that vary strongly with frequency.
-In vectors of educational institutions trained using walks of academics' mobility, the norm rises with institution size and falls (Fig.~\ref{fig:problem}(a))~\cite{murray2023unsupervised}; word vectors trained on hep-th abstracts show the same rise and fall with word frequency (Fig.~\ref{fig:problem}(b))~\cite{schakel2015measuring}, and so do vectors of the BlogCatalog social network (Fig.~\ref{fig:problem}(c))~\cite{tang2009relational}.
-If we retrain on these datasets, the observed peak changes with training settings (Fig.~\ref{fig:problem}(b),(c)).
+At Gensim's defaults, the norm rises and then falls with frequency in vectors of organizations trained on walks of academics' mobility~\cite{murray2023unsupervised}, in word vectors of hep-th abstracts~\cite{schakel2015measuring}, and in node vectors of four networks (Fig.~\ref{fig:problem}(a)).
+On the same data, the peak moves with the training settings (Fig.~\ref{fig:problem}(b)).
 Settings change both the objective the embedding is trained towards and how far training gets, so this alone does not say how much of the curve is training.
-Therefore, the norm--frequency curves produced by works aren't a feature of data alone, and a single run's peak cannot be cleanly interpreted as a property of the data.
+Therefore, a norm--frequency curve is not set by the graph and the objective alone, and a single run's peak cannot be cleanly interpreted as a property of the graph.
 
 \subsection{An optimum without degree information}
 \label{sec:expected-graph}
@@ -226,7 +235,7 @@ A node appears in the walks in proportion to its degree, but the nodes near it i
 A frequent node has more positive pairs, and proportionally more negative pairs, since each positive pair brings \(k\) negatives.
 Its frequency therefore scales its share of the loss without changing the best score for any of its pairs, and because its contexts are those of every other node, that best score is the same for every node.
 Every node thus has the same optimal vector and the same norm.
-On the expected graph of Fig.~\ref{fig:problem}(d), every token is an independent draw by Eq.~\eqref{eq:expected-transition}.
+On the expected graph of Fig.~\ref{fig:problem}(c), every token is an independent draw by Eq.~\eqref{eq:expected-transition}.
 % Code: scripts/step0/ba_corpus.py (corpus), scripts/step0/optimum_ba.py -> results/step0/optimum_ba.json.
 Subsampling deletes tokens independently, so the tokens Gensim keeps are again independent draws, with probabilities \(p_j\propto k_j\kappa_j\) (Appendix~\ref{app:subsampling}).
 Hence \(J_{ij}=Cp_ip_j\) for a constant \(C\), and Eq.~\eqref{eq:negative-counts} gives \(N_{ij}=kq_jCp_i(1-p_j)\).
@@ -237,50 +246,62 @@ Each term of Eq.~\eqref{eq:expected-loss} involves one score and is minimal at
 \end{equation}
 which depends on the context \(j\) only.
 Every row of the optimal score matrix is therefore the same vector \(a\) (after the read-out of Appendix~\ref{app:sigmoid}); the matrix \(\ones a^\top\) has rank one, so it is also the rank-\(d\) optimum, and its balanced factors give every node the same center vector, with norm \((\norm{a}^2/n)^{1/4}\).
-These scores lie between \(-2.3\) and \(-0.8\) in Fig.~\ref{fig:problem}(d), so Gensim's \(\pm6\) skip does not act.
+These scores lie between \(-2.3\) and \(-0.8\) in Fig.~\ref{fig:problem}(c), so Gensim's \(\pm6\) skip does not act.
 With \(\alpha=1\), no subsampling, the exact sigmoid, and negatives allowed to equal the context, every score is \(-\log k\), the matrix of \citet{qiu2018network} for this graph, with norm \(\sqrt{\log k}\).
 %Another way to formalize this is through the work of Qiu \textit{et al.}~\cite{qiu2018network}, which shows that skip-gram trained on uniform random walks (node2vec with $p=q=1$) implicitly factorizes a closed-form matrix built from the graph's adjacency and degree matrices.
 %This is provided the walks are infinitely long, negative samples are drawn in proportion to degree, and the embedding dimension is large enough for every score to reach its optimum.
 %\footnote{Real embeddings are trained on finite walks and do not reach this optimum; we use it as a reference to define the part of a norm that any walk corpus from the same graph would share, and call the rest the training part.}
 %In the expected BA network, the optimal score matrix has identical rows at any window size and under every setting  with negative samples drawn in proportion to degree and no subsampling, it is the constant $M_{ij} = -\log b$ for $b$ negative samples.
 % TODO: cite the section of Qiu et al. and the appendix derivation (scripts/step0/theory.py).
-Yet, trained norms vary with degree, differently for each setting (Fig.~\ref{fig:problem}(d)).
+Yet, trained norms vary with degree, differently for each setting (Fig.~\ref{fig:problem}(c)).
 This shows that training alone can produce the whole curve. 
 
 \subsection{A real graph: optimum and training}
 \label{sec:real-graph}
 
-% ===== PLAN 3.2: the optimum on a real graph, and how training approaches it (Fig. 2, drafted 2026-12-05) =====
-% Figure: scripts/overnight/figure_paper_fig2.py; numbers: results/overnight/fig2_numbers.json;
-% runs and frozen rules: analysis/overnight_spec.md.
+% ===== PLAN 3.2: the optimum on real graphs, and how training approaches it (Fig. 2, remade 2026-12-07) =====
+% Figure: scripts/paper_figs/fig2.py; numbers: results/overnight/fig2_numbers.json (a), results/paper_figs/fig2_ratios.json (b);
+% runs and frozen rules for (a): analysis/overnight_spec.md.
 \begin{figure*}[t]
-\includegraphics[width=\textwidth]{figures/fig2_optimum_training.pdf}
-\caption{On BlogCatalog, trained norms approach the exact optimum of the expected loss from below at low degree and match it at high degree.
-(a)--(d) Balanced norm against degree after 5, 10, 15, and 20 epochs (light to dark) at windows 3, 5, 7, and 10, with the exact optimum of Eq.~\eqref{eq:expected-loss} at that window (black).
-Gensim defaults otherwise, with fresh walks every epoch; each epoch count is a separate run from the initial step size.
-Each point is the median over the nodes in a bin (four log-spaced bins per decade, at least ten nodes), averaged over five seeds; error bars are standard errors over seeds and are mostly smaller than the markers; hollow markers mark bins with fewer than 30 nodes.
-At each window, the optimum's degree-bin medians agree within \(0.34\%\) across solver starts.
+\includegraphics[width=\textwidth]{figures/fig2_real_networks.pdf}
+\caption{On real networks, trained norms match the exact optimum at high degree and fall short of it at low degree, on four of six networks.
+(a) BlogCatalog at window 5: balanced norm against degree after 5, 10, 15, and 20 epochs (light to dark), each a separate run from the initial step size with fresh walks every epoch, and the exact optimum (black); Gensim defaults otherwise.
+Points are medians over the nodes in a bin, averaged over five seeds; error bars are s.e.\ over seeds.
+The optimum's degree-bin medians agree within \(0.27\%\) across solver starts; windows 3, 7, and 10 are in Supplemental Fig.~S2.
+(b) Trained over optimal balanced norm (ratio of bin medians) against degree on six networks: BlogCatalog, wiki-Vote, ca-AstroPh, Cora, AS Internet (as-22july06), and Bitcoin OTC, full graphs, Gensim defaults, 10 walks from every node, one corpus reused for 5 epochs; BlogCatalog averages five training seeds, the others one.
+Cora and AS Internet are dashed with hollow markers: their two solver starts differ by \(0.56\%\) and \(0.64\%\) in some bin median, above the \(0.5\%\) acceptance rule.
+Bins: four log-spaced bins per decade with at least ten nodes; hollow markers in (a) mark bins with fewer than 30 nodes.
 The figure shows where trained norms depart from the optimum, not why low-degree nodes approach it slowly.}
 \label{fig:optimum-training}
 \end{figure*}
 
-On a real/sampled instance of a graph, the optimum itself can depend on degree.
-Figure~\ref{fig:optimum-training} compares trained norms on BlogCatalog with the exact optimum at four windows. 
-Every run draws a fresh corpus of walks for each epoch, so as to reduce the memorization or overfitting that might arise due to reusing the same corpus for every epoch.
-The optimal norm falls with degree at every window.
+On a real graph, or on a graph sampled from a model, the optimum itself can depend on degree.
+Figure~\ref{fig:optimum-training}(a) compares trained norms on BlogCatalog with the exact optimum.
+Every run draws a fresh corpus of walks for each epoch, so that the embedding cannot memorize the sampling noise of one corpus.
+Reuse adds its own part to the remainder: on the expected graph of Fig.~\ref{fig:problem}(c), the squared norm of the part of each trained vector outside the optimal direction is 4 to 7 times larger when one corpus is reused for five epochs than with fresh walks of the same total length (nodes of degree at least 10).
+With fresh walks, the departures from the optimum in Fig.~\ref{fig:optimum-training}(a) therefore come from training itself, not from memorizing a corpus.
+% Source: results/ba_mechanism/flat_repeat_test.json (o2_ratio 0.15-0.25; (W,E)=(10,5) vs (50,1)); analysis/findings_for_draft.md 2b. Measured against the earlier optimum 1.313.
+The optimal norm falls with degree at every window we computed (3, 5, 7, and 10).
 At window 1 only edges co-occur, so the optimal score of every non-edge is \(-\infty\).
-Gensim skips updates once a score passes \(-6\), which leaves the loss unchanged as such scores drift further, so the window-1 optimum is not unique; Fig.~\ref{fig:optimum-training} therefore starts at window 3.
+Gensim skips updates once a score passes \(\pm6\), passes  which leaves the loss unchanged as such scores drift further, so the window-1 optimum is not unique, and we do not compute it.
+The share of negative weight on optimal scores below Gensim's \(-6\) cutoff is \(79\%\) at window 1 (Murray et al.'s settings), \(0.03\%\) at window 3, and essentially zero at windows 5 and above.
+At window 1 the objective therefore leaves most scores unfixed, and the trained norms depend on where training stops as much as on the graph.
+Norm--frequency curves from window-1 embeddings, such as those of Murray \textit{et al.}~\cite{murray2023unsupervised}, should be read with this caution unless the graph is dense enough that most pairs co-occur.
+% Sources: window 1, analysis/blogcatalog_split_findings.md (PNAS settings: 99.25% of pairs never co-occur, 79% of negative weight);
+% windows 3-10, results/overnight/rules.json (D = 3.1e-4, 2.7e-8, 0, 0; definition in analysis/overnight_spec.md).
 Within a window, using more epochs brings the trained norms closer to the optimum, but low-degree nodes approach it more slowly than high-degree nodes.
 On this graph, the falling branch of the trained curve is the optimum, and the rising branch is the part of it that training has not yet reached.
+The same shortfall appears on three of the five other networks (Fig.~\ref{fig:optimum-training}(b)): in the lowest degree bin, trained norms reach \(0.69\) of the optimum on BlogCatalog, \(0.83\) on wiki-Vote, \(0.73\) on ca-AstroPh, and \(0.65\) on Cora, whose optimum is not yet accepted.
+On AS Internet and Bitcoin OTC there is none: trained norms lie within \(4\%\) of the optimum at every degree.
 
 \subsection{Link prediction}
 \label{sec:linkpred}
 
+% Figure: scripts/paper_figs/fig3.py (numbers: results/linkpred_pilot/NAME/auc.json).
 \begin{figure}[tp]
-\includegraphics[width=\columnwidth]{figures/fig_linkpred.pdf}
-\caption{Trained norms fall short of the optimum at low degree, yet trained vectors and the optimum predict held-out edges almost equally well.
-(a) Median balanced norm of Gensim-default vectors divided by that of the optimum, per degree bin of the training graph (four log-spaced bins per decade, at least ten nodes); lines are medians over five seeds, bands span the seeds.
-(b) AUC-ROC on held-out edges against degree-corrected non-edges~\cite{aiyappa2025implicit}, for preferential attachment (PA), common neighbours (CN), Gensim (mean over five seeds) and the optimum, scored by the model's score \((u_i^\top v_j+u_j^\top v_i)/2\) (solid) or by the cosine of balanced center vectors (hatched); means over three splits.
+\includegraphics[width=\columnwidth]{figures/fig3_linkpred.pdf}
+\caption{Trained vectors and the optimum predict held-out edges with similar accuracy.
+AUC-ROC on held-out edges against degree-corrected non-edges~\cite{aiyappa2025implicit}, for preferential attachment (PA), common neighbours (CN), Gensim defaults (mean over five seeds) and the optimum, scored by the model's score \((u_i^\top v_j+u_j^\top v_i)/2\) (solid) or by the cosine of balanced center vectors (hatched); means over three splits; bars start at 0.5.
 Seed-to-seed standard deviations are at most 0.0011 and are not drawn.
 \(^\dagger\)BlogCatalog holds out 10\% of edges with a random spanning tree kept; the other graphs hold out 25\%.
 [Cora: pending.]}
@@ -296,8 +317,8 @@ On each, we held out 25\% of the edges (10\% on BlogCatalog)  without disconnect
 Held-out edges land on high-degree nodes more often than uniformly drawn pairs do, so with uniform non-edges a score that only ranks pairs by their degrees, such as preferential attachment, already does well~\cite{aiyappa2025implicit}; drawing the non-edges the same way removes that advantage.
 We scored pairs by the model's score, \((u_i^\top v_j+u_j^\top v_i)/2\), which does not depend on the gauge, and by the cosine of balanced center vectors, and report the area under the ROC curve (AUC).
 
-On these graphs, trained norms fall short of the optimum at low degree (Fig.~\ref{fig:linkpred}(a)).
-Yet the trained vectors and the optimum predict held-out edges almost equally well on every graph and every split (Fig.~\ref{fig:linkpred}(b)).
+On the training graphs, as on the full graphs of Fig.~\ref{fig:optimum-training}(b), trained norms fall short of the optimum at low degree.
+Yet the trained vectors and the optimum predict held-out edges almost equally well on every graph and every split (Fig.~\ref{fig:linkpred}).
 With the model's score, their AUCs differ by at most 0.0045 (wiki-Vote and BlogCatalog 0.003--0.0045, ca-AstroPh 0.0005); with cosine, by at most 0.011.
 The shortfall of trained norms at low degree barely changes which held-out edges are ranked first.
 
@@ -341,7 +362,10 @@ Can we control the division of network information like degree or community info
 % % \begin{acknowledgments}
 % % \end{acknowledgments}
 % %
-% \section*{Data availability}
+\section*{Data availability}
+All code and generated data needed to reproduce the figures accompany this manuscript in the project repository.
+The organization network of Fig.~\ref{fig:problem}(a) is that published by Murray \textit{et al.}~\cite{murray2023unsupervised} (Figshare 13072790), the hep-th corpus is that of the KDD Cup 2003, and the networks are BlogCatalog~\cite{tang2009relational}, the link-prediction benchmark graphs of Ref.~\cite{aiyappa2025implicit}, and synthetic graphs.
+A permanent public archive will be supplied before submission.
 %
 \appendix
 
@@ -445,7 +469,7 @@ For trained factors we avoid forming the \(n\times n\) matrix \(M\): with QR dec
 
 % Show the entire library while drafting. Remove this line before submission
 % so that only works actually cited in your text appear in the references.
-\nocite{*}
+% \nocite{*}
 % REVTeX selects apsrev4-2 automatically and passes longbibliography controls.
 \bibliography{references}
 
