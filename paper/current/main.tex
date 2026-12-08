@@ -185,7 +185,7 @@ This gauge freedom changes the norms of the center vectors without changing any 
 We fix it with balanced factors, \(U^\top U=V^\top V\), whose norms and angles are determined by the scores alone (Appendix~\ref{app:balanced}); this puts every embedding, trained or optimal, on the same footing.
 Under gradient flow, \(U^\top U-V^\top V\) does not change~\cite{du2018algorithmic}, so gradient training keeps factors balanced when they start balanced.
 Gensim, however, starts from small random center vectors and zero context vectors and takes finite steps, so its factors are only approximately balanced.
-We therefore plot balanced norms throughout. The raw norms of the vectors Gensim returns rank nodes almost as balanced norms do (Spearman correlation \(0.975\)--\(0.998\) for every series in Figs.~\ref{fig:problem}(a), \ref{fig:problem}(b), and~\ref{fig:optimum-training}(b)), and their curves peak in the same or an adjacent degree bin; raw norms are up to \(24\%\) smaller, most at the lowest and highest degrees (Supplemental Fig.~S3).
+We therefore plot balanced norms throughout. The raw norms of the vectors Gensim returns rank nodes almost as balanced norms do (Spearman correlation \(0.975\)--\(0.998\) for every series in Figs.~\ref{fig:problem}(a), \ref{fig:problem}(b), and~\ref{fig:optimum-training}(c)), and their curves peak in the same or an adjacent degree bin; raw norms are up to \(24\%\) smaller, most at the lowest and highest degrees (Supplemental Fig.~S3).
 % Source: results/paper_figs/raw_vs_balanced.json (scripts/paper_figs/raw_vs_balanced.py): rho 0.975-0.998; raw/balanced bin ratio 0.76-1.01; peak bin differs by one in some seed for hep-th (Murray settings) and BlogCatalog (defaults).
 
 On a sampled graph, the minimizer has no closed form.
@@ -256,7 +256,10 @@ With negatives drawn in proportion to frequency, identical optimal rows are the 
 %In the expected BA network, the optimal score matrix has identical rows at any window size and under every setting  with negative samples drawn in proportion to degree and no subsampling, it is the constant $M_{ij} = -\log b$ for $b$ negative samples.
 % TODO: cite the section of Qiu et al. and the appendix derivation (scripts/step0/theory.py).
 Yet, trained norms vary with degree, differently for each setting (Fig.~\ref{fig:problem}(c)).
-This shows that training alone can produce the whole curve. 
+This shows that training alone can produce the whole curve.
+With a fresh corpus every epoch and nothing else changed, the trained curves flatten and approach the optimum: the excess over it falls from up to \(134\%\) to at most \(12\%\) (Fig.~\ref{fig:optimum-training}(a)).
+The curve in Fig.~\ref{fig:problem}(c) is therefore mostly memorization of the reused corpus; the remaining excess of \(6\)--\(12\%\) under Gensim defaults and Schakel \& Wilson settings is not explained by it.
+% Source: results/paper_figs/fig1c_fresh.json (scripts/step0/train_fresh.py -> results/step0/runs_fresh; scripts/paper_figs/fig1c_fresh.py).
 
 \subsection{A real graph: optimum and training}
 \label{sec:real-graph}
@@ -266,23 +269,23 @@ This shows that training alone can produce the whole curve.
 % runs and frozen rules for (a): analysis/overnight_spec.md.
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/fig2_real_networks.pdf}
-\caption{On three of six networks, trained norms match the optimum at high degree and fall short of it at low degree; on Cora they fall short at every degree, and on AS Internet and Bitcoin OTC they lie within 4\% of it throughout.
-(a) BlogCatalog at window 5: balanced norm against degree after 5, 10, 15, and 20 epochs (light to dark), each a separate run from the initial step size with fresh walks every epoch, and the exact optimum (black); Gensim defaults otherwise.
+\caption{The two parts of the remainder: an excess from reusing one corpus, and a shortfall at low degree from unfinished training. On three of six networks, trained norms match the optimum at high degree and fall short of it at low degree; on Cora they fall short at every degree, and on AS Internet and Bitcoin OTC they lie within 4\% of it throughout.
+(a) The expected Barab\'asi--Albert graph of Fig.~\ref{fig:problem}(c), under the same three settings and with nothing changed except a fresh corpus every epoch; dotted lines are the exact optimum of each setting, the dashed line Qiu \textit{et al.}'s, and the vertical range is that of Fig.~\ref{fig:problem}(c). Points are bin means averaged over five seeds; error bars are s.e.\ over seeds.
+(b) BlogCatalog at window 5: balanced norm against degree after 5, 10, 15, and 20 epochs (light to dark), each a separate run from the initial step size with fresh walks every epoch, and the exact optimum (black); Gensim defaults otherwise.
 Points are medians over the nodes in a bin, averaged over five seeds; error bars are s.e.\ over seeds.
 The optimum's degree-bin medians agree within \(0.27\%\) across solver starts; windows 3, 7, and 10 are in Supplemental Fig.~S2.
-(b) Trained over optimal balanced norm (ratio of bin medians) against degree on six networks: BlogCatalog, wiki-Vote, ca-AstroPh, Cora, AS Internet (as-22july06), and Bitcoin OTC, full graphs, Gensim defaults, 10 walks from every node, one corpus reused for 5 epochs; BlogCatalog averages five training seeds, the others one.
+(c) Trained over optimal balanced norm (ratio of bin medians) against degree on six networks: BlogCatalog, wiki-Vote, ca-AstroPh, Cora, AS Internet (as-22july06), and Bitcoin OTC, full graphs, Gensim defaults, 10 walks from every node, one corpus reused for 5 epochs; BlogCatalog averages five training seeds, the others one.
 Cora and AS Internet are dashed with hollow markers: their two solver starts differ by \(0.56\%\) and \(0.64\%\) in some bin median, above the \(0.5\%\) acceptance rule.
-Bins: four log-spaced bins per decade with at least ten nodes; hollow markers in (a) mark bins with fewer than 30 nodes.
+Bins: four log-spaced bins per decade with at least ten nodes; hollow markers in (a) and (b) mark bins with fewer than 30 nodes.
 The figure shows where trained norms depart from the optimum, not why low-degree nodes approach it slowly.}
 \label{fig:optimum-training}
 \end{figure*}
 
 On a real graph, or on a graph sampled from a model, the optimum itself can depend on degree.
-Figure~\ref{fig:optimum-training}(a) compares trained norms on BlogCatalog with the exact optimum.
+Figure~\ref{fig:optimum-training}(b) compares trained norms on BlogCatalog with the exact optimum.
 Every run draws a fresh corpus of walks for each epoch, so that the embedding cannot memorize the sampling noise of one corpus.
-Reuse adds its own part to the remainder: on the expected graph of Fig.~\ref{fig:problem}(c), the squared norm of the part of each trained vector outside the optimal direction (the leading singular direction of the trained score matrix) is 4 to 7 times larger when one corpus is reused for five epochs than with fresh walks of the same total length (nodes of degree at least 10).
-With fresh walks, the departures from the optimum in Fig.~\ref{fig:optimum-training}(a) therefore come from training itself, not from memorizing a corpus.
-% Source: results/ba_mechanism/flat_repeat_test.json (o2_ratio 0.15-0.25; (W,E)=(10,5) vs (50,1)); analysis/findings_for_draft.md 2b. Measured against the earlier optimum 1.313.
+Reusing one corpus would add an excess of its own (Fig.~\ref{fig:optimum-training}(a)).
+With fresh walks, the departures from the optimum in Fig.~\ref{fig:optimum-training}(b) therefore come from training itself, not from memorizing a corpus.
 The optimal norm falls with degree at every window we computed (3, 5, 7, and 10).
 At window 1 only edges co-occur, so the optimal score of every non-edge is \(-\infty\).
 Gensim skips updates once a score passes \(\pm6\), passes  which leaves the loss unchanged as such scores drift further, so the window-1 optimum is not unique, and we do not compute it.
@@ -293,7 +296,7 @@ Norm--frequency curves from window-1 embeddings, such as those of Murray \textit
 % windows 3-10, results/overnight/rules.json (D = 3.1e-4, 2.7e-8, 0, 0; definition in analysis/overnight_spec.md).
 Within a window, using more epochs brings the trained norms closer to the optimum, but low-degree nodes approach it more slowly than high-degree nodes.
 On this graph, the falling branch of the trained curve is the optimum, and the rising branch is the part of it that training has not yet reached.
-The same shortfall appears on three of the five other networks (Fig.~\ref{fig:optimum-training}(b)): in the lowest degree bin, trained norms reach \(0.69\) of the optimum on BlogCatalog, \(0.83\) on wiki-Vote, \(0.73\) on ca-AstroPh, and \(0.65\) on Cora, whose optimum is not yet accepted.
+The same shortfall appears on three of the five other networks (Fig.~\ref{fig:optimum-training}(c)): in the lowest degree bin, trained norms reach \(0.69\) of the optimum on BlogCatalog, \(0.83\) on wiki-Vote, \(0.73\) on ca-AstroPh, and \(0.65\) on Cora, whose optimum is not yet accepted.
 On AS Internet and Bitcoin OTC there is none: trained norms lie within \(4\%\) of the optimum at every degree.
 The separation applies to every network, but the size of the training part does not: it ranges from the whole rising branch to nothing, and we cannot yet predict which a given network will show.
 
@@ -319,7 +322,7 @@ On each, we held out 25\% of the edges (10\% on BlogCatalog)  without disconnect
 Held-out edges land on high-degree nodes more often than uniformly drawn pairs do, so with uniform non-edges a score that only ranks pairs by their degrees, such as preferential attachment, already does well~\cite{aiyappa2025implicit}; drawing the non-edges the same way removes that advantage.
 We scored pairs by the model's score, \((u_i^\top v_j+u_j^\top v_i)/2\), which does not depend on the gauge, and by the cosine of balanced center vectors, and report the area under the ROC curve (AUC).
 
-On the training graphs, as on the full graphs of Fig.~\ref{fig:optimum-training}(b), trained norms fall short of the optimum at low degree.
+On the training graphs, as on the full graphs of Fig.~\ref{fig:optimum-training}(c), trained norms fall short of the optimum at low degree.
 Yet the trained vectors and the optimum predict held-out edges almost equally well on every graph and every split (Fig.~\ref{fig:linkpred}).
 With the model's score, their AUCs differ by at most 0.0045 (wiki-Vote and BlogCatalog 0.003--0.0045, ca-AstroPh 0.0005); with cosine, by at most 0.011.
 The shortfall of trained norms at low degree barely changes which held-out edges are ranked first.
