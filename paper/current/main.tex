@@ -19,9 +19,8 @@ The norms of skip-gram embeddings are observed to rise and fall with frequency i
 Whether it reflects the property being embedded or how much training is completed, could not be decided, because the norms at the objective's optimum were unknown.
 For random-walk embeddings of networks, we can compute the exact optimum of the expected loss that Gensim's skip-gram with negative sampling (SGNS) minimizes, even for finite walks, low dimensions, and at settings used in practice. We define the remainder as the trained norm minus the optimal norm.
 On the expected graph of a Barab\'asi--Albert network, every node has the same optimal vector, yet trained norms vary with degree, differently for each training setting: training alone draws the entire curve.
-On real networks, the optimal norm falls with degree.
-Trained norms follow it at high degree and fall short of it at low degree, and the shortfall shrinks with further training.
-The falling branch of the observed curve is therefore the optimum, and the rising branch is training that has not finished.
+The norm--frequency curve is thus the sum of an optimum fixed by the graph and the settings and a remainder added by training.
+On real networks the optimum falls with degree, and a rising branch appears where training has not yet brought low-degree nodes to it; across networks, the remainder ranges from the whole rising branch to nothing.
 Replacing the trained vectors by the optimum barely changes link prediction performance.
 Why low-degree nodes approach the optimum slowly remains unexplained (need help here).
 Embedding norms can be read as properties of the graph only through their optimal part, and only for the settings that define it.
@@ -96,7 +95,7 @@ We can then call this our expected norm, leaving the remainder to come from trai
 Here we compute that optimum exactly for skip-gram trained with Gensim on random walks, at the settings people use, and call the trained norm minus the optimal norm the remainder (Sec.~\ref{sec:methods}).
 Figure~\ref{fig:problem} summarizes the puzzle: the curve's shape depends on training settings (Sec.~\ref{sec:settings}), and it appears even on a graph whose optimum carries no degree information.
 On that graph, training alone draws the whole curve (Sec.~\ref{sec:expected-graph}).
-On the BlogCatalog social network, the falling branch of the curve is the optimum, and the rising branch is the part training has not yet reached (Sec.~\ref{sec:real-graph}).
+On real networks the optimum falls with degree, and the rising branch, where there is one, is the part training has not yet reached; its size varies from network to network (Sec.~\ref{sec:real-graph}).
 Reaching the optimum barely changes which held-out edges are predicted (Sec.~\ref{sec:linkpred}).
 
 
@@ -177,6 +176,9 @@ The expected loss fixes which settings can shape the theoretical vectors.
 The graph, walk starts and length, window, subsampling, minimum count, \(\alpha\), \(k\), and \(d\) all change its minimizer.
 The numbers of walks and epochs only rescale it, and the step size, initialization, and seed do not enter it.
 Any effect on the norms by the latter group or effects we did not account for is thus associated as an effect of ``training''.
+A node's frequency enters the two parts differently.
+Without the rank limit, each term of Eq.~\eqref{eq:expected-loss} is minimal at \(\tilde{x}_{ij}=\log(J_{ij}/N_{ij})\), and Eq.~\eqref{eq:negative-counts} gives \(\tilde{x}^\star_{ij}=\log\{p(j\mid i)/[kq_j(1-p(j\mid i))]\}\) with \(p(j\mid i)=J_{ij}/\sum_\ell J_{i\ell}\): the center's frequency cancels, and only its contexts remain.
+In training, the same frequency sets how often the node is updated, so frequency dependence beyond what the optimum contains is added by training.
 
 The loss depends on the vectors only through the scores \(UV^\top\), and \(UV^\top=(UR)(VR^{-\top})^\top\) for every invertible \(R\).
 This gauge freedom changes the norms of the center vectors without changing any score, so two embeddings with the same scores can have different norm--degree curves, and a norm is defined only after the freedom is fixed.
@@ -293,6 +295,7 @@ Within a window, using more epochs brings the trained norms closer to the optimu
 On this graph, the falling branch of the trained curve is the optimum, and the rising branch is the part of it that training has not yet reached.
 The same shortfall appears on three of the five other networks (Fig.~\ref{fig:optimum-training}(b)): in the lowest degree bin, trained norms reach \(0.69\) of the optimum on BlogCatalog, \(0.83\) on wiki-Vote, \(0.73\) on ca-AstroPh, and \(0.65\) on Cora, whose optimum is not yet accepted.
 On AS Internet and Bitcoin OTC there is none: trained norms lie within \(4\%\) of the optimum at every degree.
+The separation applies to every network, but the size of the training part does not: it ranges from the whole rising branch to nothing, and we cannot yet predict which a given network will show.
 
 \subsection{Link prediction}
 \label{sec:linkpred}
