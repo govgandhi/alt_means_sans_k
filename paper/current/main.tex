@@ -301,7 +301,7 @@ On AS Internet and Bitcoin OTC there is none: trained norms lie within \(4\%\) o
 \begin{figure}[tp]
 \includegraphics[width=\columnwidth]{figures/fig3_linkpred.pdf}
 \caption{Trained vectors and the optimum predict held-out edges with similar accuracy.
-AUC-ROC on held-out edges against degree-corrected non-edges~\cite{aiyappa2025implicit}, for preferential attachment (PA), common neighbours (CN), Gensim defaults (mean over five seeds) and the optimum, scored by the model's score \((u_i^\top v_j+u_j^\top v_i)/2\) (solid) or by the cosine of balanced center vectors (hatched); means over three splits (two for Cora, whose third split is still running); bars start at 0.5, so Cora's PA bar (AUC 0.486) is not visible.
+AUC-ROC on held-out edges against degree-corrected non-edges~\cite{aiyappa2025implicit}, for preferential attachment (PA), common neighbours (CN), Gensim defaults (mean over five seeds) and the optimum, scored by the model's score \((u_i^\top v_j+u_j^\top v_i)/2\) (solid) or by the cosine of balanced center vectors (hatched); means over three splits; bars start at 0.5, so Cora's PA bar (AUC 0.485) is not visible. On Cora the optimum is solver start 0; the two starts differ by up to \(2.0\%\) in a degree-bin median norm on two of the three splits, above the \(0.5\%\) acceptance rule.
 Seed-to-seed standard deviations are at most 0.0011 and are not drawn.
 \(^\dagger\)BlogCatalog holds out 10\% of edges with a random spanning tree kept; the other graphs hold out 25\%.}
 \label{fig:linkpred}
