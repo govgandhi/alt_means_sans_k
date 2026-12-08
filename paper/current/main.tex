@@ -87,8 +87,7 @@ Under Murray et al. settings the minimum count removes 12\% of BlogCatalog nodes
 \end{figure*}
 
 In text the optimum of the training objective is out of reach, text as data gives no controllable input, nor an exact target, because the process that generated the corpus is unknown and no second corpus can be drawn.
-Networks remove both obstacles.
-We can set degree, community, etc by construction.
+Networks remove both obstacles: the walk process that generates the corpus is known, so the expected pair counts, and with them the optimum, can be computed, and new corpora can be drawn at will.
 
 % DRAFT (restructure 2026-12-07): contribution paragraph; first three lines moved from the old Intro end, the rest new. Review.
 This prompts us to ask how much of these curves is the optimum and how much comes from training, and whether we can understand and predict the two parts.
@@ -248,6 +247,7 @@ which depends on the context \(j\) only.
 Every row of the optimal score matrix is therefore the same vector \(a\) (after the read-out of Appendix~\ref{app:sigmoid}); the matrix \(\ones a^\top\) has rank one, so it is also the rank-\(d\) optimum, and its balanced factors give every node the same center vector, with norm \((\norm{a}^2/n)^{1/4}\).
 These scores lie between \(-2.3\) and \(-0.8\) in Fig.~\ref{fig:problem}(c), so Gensim's \(\pm6\) skip does not act.
 With \(\alpha=1\), no subsampling, the exact sigmoid, and negatives allowed to equal the context, every score is \(-\log k\), the matrix of \citet{qiu2018network} for this graph, with norm \(\sqrt{\log k}\).
+With negatives drawn in proportion to frequency, identical optimal rows are the one-community case of the block-constant optimum of \citet[Lemma~S9]{davison2024community}; Eq.~\eqref{eq:expected-graph-optimum} extends it to any negative-sampling exponent, to subsampling, and to Gensim's sampling rules.
 %Another way to formalize this is through the work of Qiu \textit{et al.}~\cite{qiu2018network}, which shows that skip-gram trained on uniform random walks (node2vec with $p=q=1$) implicitly factorizes a closed-form matrix built from the graph's adjacency and degree matrices.
 %This is provided the walks are infinitely long, negative samples are drawn in proportion to degree, and the embedding dimension is large enough for every score to reach its optimum.
 %\footnote{Real embeddings are trained on finite walks and do not reach this optimum; we use it as a reference to define the part of a norm that any walk corpus from the same graph would share, and call the rest the training part.}
