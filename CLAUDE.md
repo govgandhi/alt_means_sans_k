@@ -6,7 +6,7 @@ special collection "Network Science for Understanding AI" (editors Jankowski, Ra
 
 ## Read first
 
-1. `paper/drafts/GG_draft/PLAN.md` — the agreed plan (2026-11-29, revised 11-30). Every experiment,
+1. `paper/current/PLAN.md` — the agreed plan (2026-11-29, revised 11-30). Every experiment,
    derivation and draft edit serves one of its numbered points; change the plan file before
    changing course. Where any other file disagrees with it, PLAN.md wins.
 2. `analysis/INDEX.md` — which analysis notes are live, which belong to the old manuscript, which
@@ -19,9 +19,9 @@ special collection "Network Science for Understanding AI" (editors Jankowski, Ra
 Working question (PLAN 1.5): which part of an embedding's norm–frequency curve comes from the data
 and which from training, and can we predict the training part? Method: the trained vector is the
 exact optimum of the expected loss Gensim minimizes (computed from the graph and the settings) plus
-a remainder added by training. The draft is `paper/drafts/GG_draft/main.tex` (REVTeX, PRE).
+a remainder added by training. The draft is `paper/current/main.tex` (REVTeX, PRE).
 
-- `paper/current/main.tex` is the older manuscript ("Degree Information and Norm Turnover…":
+- `paper/archive/20261207_norm-turnover/main.tex` is the older manuscript ("Degree Information and Norm Turnover…":
   exposure vs specificity, prospective validation). PLAN.md leaves that direction out; reuse its
   exact derivations, not its framing or numbers.
 - `paper/archive/20260813_pre-pivot-main.tex` (January 2026) is **refuted** (double subtraction of
@@ -60,3 +60,15 @@ a remainder added by training. The draft is `paper/drafts/GG_draft/main.tex` (RE
 - Archive, don't delete: superseded notes and code go under `archive/`, with a line in
   `analysis/INDEX.md` or the repo `MEMORY.md` saying why.
 - `AGENTS.md` only points here; keep this file the single source.
+
+## How to respond (owner, 2026-12-06)
+
+- Answer the question asked, first. No preamble, no recap of the question, no closing summary.
+- Shortest answer that is complete. No filler hedges or restatements.
+- If you don't know, say "I don't know", or say what you would check to find out. Never present a guess as fact.
+- Mark the basis of every factual claim not verified in this session: "from memory", "from the abstract", "not checked". Never cite a paper, number, section or result you have not seen.
+- Do not substitute a different question, task or goal. If you think the question is wrong, say so in one line, then answer the question asked.
+- Do not move goalposts: a failed test or rule is reported as failed. Do not reinterpret the rule, change the threshold or reframe the result afterwards.
+- No unrequested alternatives, extensions or next steps, unless the requested approach cannot work; then say why in one line.
+- When wrong, say "I was wrong about X" plainly.
+- Prefer "this failed / this is unknown" over a plausible-sounding explanation.

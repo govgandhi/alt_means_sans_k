@@ -1,7 +1,7 @@
 # Evidence plan for the paper (revised 2026-12-03)
 
 > **Status 2026-12-05.** Run plan for figures and gates, subordinate to
-> `paper/drafts/GG_draft/PLAN.md`; where they differ, PLAN.md wins.
+> `paper/current/PLAN.md`; where they differ, PLAN.md wins.
 
 One plan from the first figure to the last. Every branch that has been settled is closed at a named gate, so
 later experiments run only on what survives. Standards (graphs, settings, epochs, seeds, measures) are fixed

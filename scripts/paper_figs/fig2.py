@@ -10,7 +10,7 @@
     disagree by more than 0.5% in some degree-bin median (the acceptance rule) is drawn dashed with hollow markers.
 Inputs: results/overnight/blog/fig2_seeds.npz; results/sampled_target/blog/defaults/{setup,normal_s*,opt_s*}.npz;
         results/linkpred_pilot/NAME/{normal_s0.npz, defaults/opt_s0.npz, defaults/opt_s1.npz}.
-Output: paper/drafts/GG_draft/figures/fig2_real_networks.{pdf,png}; results/paper_figs/fig2_ratios.json
+Output: paper/current/figures/fig2_real_networks.{pdf,png}; results/paper_figs/fig2_ratios.json
 Run: .venv/bin/python scripts/paper_figs/fig2.py
 """
 import json
@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from style import (MUTED, NETWORK_COLORS, NETWORK_MARKERS, OPTIMUM, PAGE, balanced_center, binned,  # noqa: E402
                    log_bins, panel, series, setup)
 
-OUT = ROOT / "paper/drafts/GG_draft/figures/fig2_real_networks.pdf"
+OUT = ROOT / "paper/current/figures/fig2_real_networks.pdf"
 EPOCHS = (5, 10, 15, 20)
 BLUES = plt.cm.Blues(np.linspace(0.4, 0.95, len(EPOCHS)))
 PILOT = ROOT / "results/linkpred_pilot"

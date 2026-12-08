@@ -1,7 +1,7 @@
 """Render the slide equations (SGNS loss, expected loss, target, optimum, gauge) to PNGs for Google Slides.
 
 Sources: Gensim 4.4.0 word2vec_inner.pyx (loss, update, subsampling), scripts/sampled_target/target.py
-(expected counts J, N), scripts/step0/theory.py and the GG_draft (expected-graph optimum -log k).
+(expected counts J, N), scripts/step0/theory.py and the paper draft, paper/current (expected-graph optimum -log k).
 Run: python paper/slides/render_equations.py   -> paper/slides/equations/NN_name.png + equations.tex
 """
 

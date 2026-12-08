@@ -113,3 +113,13 @@ Write-up: `analysis/training_part_findings.md` (status of every claim, rules, fi
   `archive/memory_2026-11-02_to_11-11.md`); five clean worktrees of merged branches removed
   (branches kept). Old-manuscript analysis notes stay in place (paths referenced by paper/current,
   results READMEs and a hash manifest); INDEX.md labels them.
+
+## 2026-12-07 — Draft promoted to paper/current; PR #68 merged
+
+- PR #68 merged into main (figures remade by `scripts/paper_figs/`, referee points addressed, `pre-review` skill,
+  first review in `paper/reviews/2026-12-07_pre_review.md`).
+- `paper/drafts/GG_draft/` is now `paper/current/`; the old manuscript moved to `paper/archive/20261207_norm-turnover/`. Path references in
+  CLAUDE.md, READMEs, skills, analysis/INDEX.md and figure scripts updated; older notes still say `paper/current/`
+  for the old manuscript (INDEX.md says so).
+- Fig. 2(b): low-degree shortfall on four of six networks (BlogCatalog, wiki-Vote, ca-AstroPh, Cora); none on
+  AS Internet and Bitcoin OTC; Cora and AS Internet optima fail the 0.5% start rule (`results/paper_figs/fig2_ratios.json`).

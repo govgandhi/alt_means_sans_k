@@ -1,6 +1,6 @@
 ---
 name: pre-review
-description: Referee review of this project's paper draft (paper/drafts/GG_draft) as a Physical Review E reviewer for the special collection "Network Science for Understanding AI". Use when asked to review, referee, critique or stress-test the draft, a section of it, or a revision, or to predict reviewer objections before submission. Produces a written referee report; never edits the paper.
+description: Referee review of this project's paper draft (paper/current) as a Physical Review E reviewer for the special collection "Network Science for Understanding AI". Use when asked to review, referee, critique or stress-test the draft, a section of it, or a revision, or to predict reviewer objections before submission. Produces a written referee report; never edits the paper.
 ---
 
 # PRE referee review of the draft
@@ -21,8 +21,8 @@ Praise is not the job; accuracy is.
 
 ## Inputs (read all before writing)
 
-1. `paper/drafts/GG_draft/main.tex`, `supp.tex`, and the built `main.pdf` (look at every figure; a referee sees the PDF, not the source).
-2. `paper/drafts/GG_draft/PLAN.md` and the repo `CLAUDE.md`: the three allowed statement types and the prior-art boundary. Use them as the standard the paper must meet, not as claims to accept.
+1. `paper/current/main.tex`, `supp.tex`, and the built `main.pdf` (look at every figure; a referee sees the PDF, not the source).
+2. `paper/current/PLAN.md` and the repo `CLAUDE.md`: the three allowed statement types and the prior-art boundary. Use them as the standard the paper must meet, not as claims to accept.
 3. For every number in the text or captions, the source file named in the nearby `%` comment. Spot-check at least five numbers against their files; report any mismatch as a major issue.
 4. Cited works: check each citation that carries a specific claim (a result, a section, a theorem number) against the source where it can be opened. Mark any you could not open as "not checked". Never assert what a paper says from memory without saying so.
 

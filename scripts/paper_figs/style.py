@@ -1,4 +1,4 @@
-"""Shared style for the GG_draft paper figures (Figs. 1-3): one palette, one font set, one set of sizes.
+"""Shared style for the paper figures (paper/current) (Figs. 1-3): one palette, one font set, one set of sizes.
 
 Colour encodes one thing per figure and is never the only cue (markers, line styles or hatching carry identity too).
 Palette: Okabe-Ito, checked with the dataviz skill's validate_palette.js on 2026-12-07:
