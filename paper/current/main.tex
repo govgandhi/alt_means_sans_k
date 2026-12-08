@@ -44,7 +44,7 @@ Yet vector length varies systematically with frequency and has been read as a pr
 
 Studies observed that word2vec embedding norms rise with frequency and then shrink notably for the high frequency words/nodes~\cite{schakel2015measuring,murray2023unsupervised}.
 They read the curve as information about the items: how significant a word is~\cite{schakel2015measuring}, how much information its contexts carry~\cite{oyama2022norm}, or how popular and how specialized an organization is~\cite{murray2023unsupervised}; a generative model of text instead predicts a norm that grows with frequency throughout~\cite{arora2016latent}.
-Ref.~\cite{murray2023unsupervised} interprets it as nodes with long vectors have many neighbors close to each other, whereas hubs with neighbors far apart---those that are not specialized---have shorter vectors than those with the same degree
+Ref.~\cite{murray2023unsupervised} interprets it as nodes with long vectors have many neighbors close to each other, whereas hubs with neighbors far apart---those that are not specialized---have shorter vectors than those with the same degree.
 Some studies point to training as a source for parts of the curve: rarely seen items receive fewer updates and stay short~\cite{schnabel2015evaluation,murray2023unsupervised,oyama2022norm}.
 All of these accounts rest on data whose optimal norms are unknown, so none can say how much of a given curve is the optimum of the objective and how much comes from training.
 
@@ -73,7 +73,7 @@ Separating the optimum from the effects of training is thus beneficial for both 
 \caption{The norm--frequency curve appears across data, its shape depends on the training settings, and training alone can draw it.
 (a) Norm of each center vector, computed in balanced factors, divided by its mean; balancing fixes norms from the scores alone, which the loss otherwise leaves free (Sec.~\ref{sec:optimum}). Norms are plotted against each data set's frequency, all at Gensim defaults: walks on the organization network of Murray \textit{et al.}~\cite{murray2023unsupervised} (7\,024 organizations; frequency is node strength), the hep-th corpus of Schakel and Wilson~\cite{schakel2015measuring} (29\,555 titles and abstracts; word count), the BlogCatalog social network~\cite{tang2009relational} (10\,312 nodes, 333\,983 edges), and the link-prediction networks wiki-Vote, ca-AstroPh, and Cora of Ref.~\cite{aiyappa2025implicit} (degree).
 (b) BlogCatalog under the three settings listed below, balanced norm divided by its mean. Supplemental Fig.~S3 repeats (a) and (b) with the raw norms Gensim returns.
-(c) Walks on the expected graph of a Barab\'asi--Albert graph~\cite{barabasi1999emergence} (\(N=10^4\), \(m=5\); one realization per seed), whose walk steps are independent draws in proportion to degree (Sec.~\ref{sec:expected-graph}); norms in the balanced gauge (Appendix~\ref{app:balanced}), not normalized.
+(c) Walks on the expected graph of a Barab\'asi--Albert graph~\cite{barabasi1999emergence} (\(n=10^4\), \(m=5\); one realization per seed), whose walk steps are independent draws in proportion to degree (Sec.~\ref{sec:expected-graph}); norms in the balanced gauge (Appendix~\ref{app:balanced}), not normalized.
 Dotted lines: the exact optimum of the expected loss Gensim minimizes, one per setting, with every center vector identical (norm 1.304, 1.259, and 1.275 under the three settings; seed-to-seed range below 0.002).
 Dashed line: the full-rank optimum of Qiu \textit{et al.}~\cite{qiu2018network}, \(x_{ij}=-\log k\), with norm \(\sqrt{\log 5}=1.269\); the inset magnifies the optima.
 Every trained curve lies above its optimum at every degree.
@@ -182,7 +182,7 @@ Any effect on the norms by the latter group or effects we did not account for is
 The loss depends on the vectors only through the scores \(UV^\top\), and \(UV^\top=(UR)(VR^{-\top})^\top\) for every invertible \(R\).
 This gauge freedom changes the norms of the center vectors without changing any score, so two embeddings with the same scores can have different norm--degree curves, and a norm is defined only after the freedom is fixed.
 We fix it with balanced factors, \(U^\top U=V^\top V\), whose norms and angles are determined by the scores alone (Appendix~\ref{app:balanced}); this puts every embedding, trained or optimal, on the same footing.
-Balance is also the gauge that gradient training would keep: under gradient flow, \(U^\top U-V^\top V\) does not change~\cite{du2018algorithmic}.
+Under gradient flow, \(U^\top U-V^\top V\) does not change~\cite{du2018algorithmic}, so gradient training keeps factors balanced when they start balanced.
 Gensim, however, starts from small random center vectors and zero context vectors and takes finite steps, so its factors are only approximately balanced.
 We therefore plot balanced norms throughout. The raw norms of the vectors Gensim returns rank nodes almost as balanced norms do (Spearman correlation \(0.975\)--\(0.998\) for every series in Figs.~\ref{fig:problem}(a), \ref{fig:problem}(b), and~\ref{fig:optimum-training}(b)), and their curves peak in the same or an adjacent degree bin; raw norms are up to \(24\%\) smaller, most at the lowest and highest degrees (Supplemental Fig.~S3).
 % Source: results/paper_figs/raw_vs_balanced.json (scripts/paper_figs/raw_vs_balanced.py): rho 0.975-0.998; raw/balanced bin ratio 0.76-1.01; peak bin differs by one in some seed for hep-th (Murray settings) and BlogCatalog (defaults).
@@ -192,7 +192,7 @@ Without the rank limit, each score would sit at its own optimum, \(\log(J_{ij}/N
 For the squared error with equal weights, the truncated singular value decomposition gives the best rank-\(d\) matrix, but with unequal weights the problem has no closed form in general~\cite{srebro2003weighted}, and finding its optimum is NP-hard even at rank one~\cite{gillis2011low}.
 Our loss weights each pair by its counts and is not quadratic, so no closed form is available either, and we find the minimizer numerically (Adam, then L-BFGS).
 Because it need not be unique, we run 2 random starts (maybe we need ot increase it to 5) and accept the optimum when their degree-bin median norms agree within \(0.5\%\).
-On a sampled Barab\'asi--Albert graph (\(n=10^4\), \(m=5\), \(d=100\)), the starts agree within \(0.13\%\), and pairs with \(\abs{x}\geq6\) carry under \(0.01\%\) of the weight.
+On a sampled Barab\'asi--Albert graph (\(n=10^4\), \(m=5\), \(d=100\)), the starts agree within \(0.13\%\), and pairs with \(\abs{x}\geq6\) carry under \(0.01\%\) of the positive and of the negative weight.
 % Source: results/sampled_target/step1/N10000/step1.json (C2, C3).
 If our solution is the minimum, training started from it should leave it in place on average.
 We therefore started Gensim at the BlogCatalog solution and measured the change it makes to every vector, averaged over 20 fresh corpora with a small step size.
@@ -216,7 +216,7 @@ We observe that vector norms trained using settings used by other works produces
 At Gensim's defaults, the norm rises and then falls with frequency in vectors of organizations trained on walks of academics' mobility~\cite{murray2023unsupervised}, in word vectors of hep-th abstracts~\cite{schakel2015measuring}, and in node vectors of four networks (Fig.~\ref{fig:problem}(a)).
 On the same data, the peak moves with the training settings (Fig.~\ref{fig:problem}(b)).
 Settings change both the objective the embedding is trained towards and how far training gets, so this alone does not say how much of the curve is training.
-Therefore, a norm--frequency curve is not set by the graph and the objective alone, and a single run's peak cannot be cleanly interpreted as a property of the graph.
+A norm--frequency curve is therefore not set by the graph and the objective alone, and a single run's peak cannot be cleanly interpreted as a property of the graph.
 
 \subsection{An optimum without degree information}
 \label{sec:expected-graph}
@@ -224,7 +224,7 @@ Therefore, a norm--frequency curve is not set by the graph and the objective alo
 % --- PLAN 1.4 The curve appears even where the optimum contains no degree information ---
 To isolate training, we ask whether the curve still appears when the optimum carries no degree information.
 Take the expected graph of a Barab\'asi--Albert network~\cite{barabasi1999emergence}, which links nodes \(i\) and \(j\) with weight \(A_{ij}=k_ik_j/2E\), where \(k_i\) is the degree of \(i\) and \(2E=\sum_\ell k_\ell\).
-Since \(\sum_\ell A_{i\ell}=k_i\), a walk at \(i\) moves to \(j\) with probability
+Since \(\sum_\ell A_{i\ell}=k_i\) (the sum includes the self-loop \(A_{ii}\)), a walk at \(i\) moves to \(j\) with probability
 \begin{equation}
     P_{ij}=\frac{A_{ij}}{\sum_\ell A_{i\ell}}=\frac{k_j}{2E},
     \label{eq:expected-transition}
@@ -264,7 +264,7 @@ This shows that training alone can produce the whole curve.
 % runs and frozen rules for (a): analysis/overnight_spec.md.
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/fig2_real_networks.pdf}
-\caption{On real networks, trained norms match the exact optimum at high degree and fall short of it at low degree, on four of six networks.
+\caption{On three of six networks, trained norms match the optimum at high degree and fall short of it at low degree; on Cora they fall short at every degree, and on AS Internet and Bitcoin OTC they lie within 4\% of it throughout.
 (a) BlogCatalog at window 5: balanced norm against degree after 5, 10, 15, and 20 epochs (light to dark), each a separate run from the initial step size with fresh walks every epoch, and the exact optimum (black); Gensim defaults otherwise.
 Points are medians over the nodes in a bin, averaged over five seeds; error bars are s.e.\ over seeds.
 The optimum's degree-bin medians agree within \(0.27\%\) across solver starts; windows 3, 7, and 10 are in Supplemental Fig.~S2.
@@ -278,7 +278,7 @@ The figure shows where trained norms depart from the optimum, not why low-degree
 On a real graph, or on a graph sampled from a model, the optimum itself can depend on degree.
 Figure~\ref{fig:optimum-training}(a) compares trained norms on BlogCatalog with the exact optimum.
 Every run draws a fresh corpus of walks for each epoch, so that the embedding cannot memorize the sampling noise of one corpus.
-Reuse adds its own part to the remainder: on the expected graph of Fig.~\ref{fig:problem}(c), the squared norm of the part of each trained vector outside the optimal direction is 4 to 7 times larger when one corpus is reused for five epochs than with fresh walks of the same total length (nodes of degree at least 10).
+Reuse adds its own part to the remainder: on the expected graph of Fig.~\ref{fig:problem}(c), the squared norm of the part of each trained vector outside the optimal direction (the leading singular direction of the trained score matrix) is 4 to 7 times larger when one corpus is reused for five epochs than with fresh walks of the same total length (nodes of degree at least 10).
 With fresh walks, the departures from the optimum in Fig.~\ref{fig:optimum-training}(a) therefore come from training itself, not from memorizing a corpus.
 % Source: results/ba_mechanism/flat_repeat_test.json (o2_ratio 0.15-0.25; (W,E)=(10,5) vs (50,1)); analysis/findings_for_draft.md 2b. Measured against the earlier optimum 1.313.
 The optimal norm falls with degree at every window we computed (3, 5, 7, and 10).
