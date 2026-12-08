@@ -3,7 +3,7 @@
 AUC-ROC on held-out edges against degree-corrected non-edges (Aiyappa et al.), per graph: preferential attachment
 (PA), common neighbours (CN), Gensim defaults (mean over 5 seeds) and the optimum (start 0); solid = model score
 (u_i.v_j + u_j.v_i)/2, hatched = cosine of balanced centre vectors; means over 3 splits. Bars start at AUC 0.5.
-Graphs without auc.json are marked "pending". BlogCatalog: the 12-02 splits (10% held out); others 25%.
+Graphs without auc.json are marked "pending". Cora: splits 0-1 only as of 2026-12-08 (split 2 optimum not finished). BlogCatalog: the 12-02 splits (10% held out); others 25%.
 Same numbers as scripts/linkpred_pilot/fig_linkpred.py panel (b), restyled to the shared figure style.
 Input: results/linkpred_pilot/NAME/auc.json. Output: paper/current/figures/fig3_linkpred.{pdf,png}
 Run: .venv/bin/python scripts/paper_figs/fig3.py
