@@ -126,7 +126,7 @@ Write-up: `analysis/training_part_findings.md` (status of every claim, rules, fi
 
 ## 2026-12-09 — Plan broadened to angle and norm
 
-- YY and Govind agreed to make the paper more general: how a node2vec-like embedding encodes a graph in
+- YY suggested to Govind (as advisor) making the paper more general: how a node2vec-like embedding encodes a graph in
   direction (angle) and length (norm), with a review part restating known results in one formulation
   (exact expected loss and optimum) and the norm behaviour as the main new result.
 - `paper/current/PLAN.md` rewritten as a draft awaiting the owner's approval; the 12-06 draft (never

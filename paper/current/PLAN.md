@@ -1,10 +1,5 @@
 # Paper plan
 
-**DRAFT 2026-12-09, awaiting the owner's approval.** Earlier plans: `archive/plan/`. Evidence: `analysis/evidence_inventory.md`.
+**Draft, 2026-12-09.** YY's suggestion to Govind, as advisor: make the paper more general. Theme: how node2vec-like embeddings encode graph properties in angle and norm. Part review, restating what several papers know in one formulation (the exact optimum of the expected loss, plus a remainder from training). The main new result is the norm behavior.
 
-**Scope (YY and Govind, 12-09).** How node2vec-like embeddings encode graph properties in angle and norm. The paper is partly a review that restates what several papers know in one coherent formulation, the exact optimum of the expected loss plus a remainder from training. The main new result is the norm behavior.
-
-**Open:**
-- Headline: the formulation, or the norm result.
-- Length of the review part.
-- What to use from PR #69 (exploratory).
+Open: the headline (formulation or norm result); how much review; what to use from PR #69.
