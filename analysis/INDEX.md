@@ -24,7 +24,7 @@ PLAN.md wins.
 | `paper_narrative.md` | — | Working narrative; subordinate to PLAN.md. Its §5 clock framing failed on 2026-12-04. |
 | `evidence_design.md` | — | Figure and gate run plan; subordinate to PLAN.md; used by `scripts/factorial/`. |
 
-## Reference: YY's embedding-geometry branch (PR #69), outside PLAN.md
+## Reference: YY's embedding-geometry branch (PR #69); open item in PLAN (draft 2026-12-09), exploratory
 
 `community_radius_*.md`, `embedding_geometry_review_brief.md`, `embedding_geometry_synthesis.md`,
 `sgns_saturation_{protocol,findings}.md`, `hub_geometry_animation.html`, `why_embedding_norms_peak.html`.

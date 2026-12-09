@@ -123,3 +123,13 @@ Write-up: `analysis/training_part_findings.md` (status of every claim, rules, fi
   for the old manuscript (INDEX.md says so).
 - Fig. 2(b): low-degree shortfall on four of six networks (BlogCatalog, wiki-Vote, ca-AstroPh, Cora); none on
   AS Internet and Bitcoin OTC; Cora and AS Internet optima fail the 0.5% start rule (`results/paper_figs/fig2_ratios.json`).
+
+## 2026-12-09 — Plan broadened to angle and norm
+
+- YY and Govind agreed to make the paper more general: how a node2vec-like embedding encodes a graph in
+  direction (angle) and length (norm), with a review part restating known results in one formulation
+  (exact expected loss and optimum) and the norm behaviour as the main new result.
+- `paper/current/PLAN.md` rewritten as a draft awaiting the owner's approval; the 12-06 draft (never
+  approved) archived at `archive/plan/PLAN_2026-12-06.md`. What to use from PR #69
+  (exploratory) is an open owner decision.
+- `paper/current/Makefile`: `make monitor`, `supp-monitor`, `check` (PR #73).
