@@ -3,9 +3,9 @@
 AUC-ROC on held-out edges against degree-corrected non-edges (Aiyappa et al.), per graph: preferential attachment
 (PA), common neighbours (CN), Gensim defaults (mean over 5 seeds) and the optimum (start 0); solid = model score
 (u_i.v_j + u_j.v_i)/2, hatched = cosine of balanced centre vectors; means over 3 splits. Bars start at AUC 0.5.
-Graphs without auc.json are marked "pending". BlogCatalog: the 12-02 splits (10% held out); others 25%.
+Graphs without auc.json are marked "pending". Cora: start gaps 0.43%, 1.96%, 1.29% on splits 0-2 (auc.json); start 1 of split 2 stopped at the round limit unconverged. BlogCatalog: the 12-02 splits (10% held out); others 25%.
 Same numbers as scripts/linkpred_pilot/fig_linkpred.py panel (b), restyled to the shared figure style.
-Input: results/linkpred_pilot/NAME/auc.json. Output: paper/drafts/GG_draft/figures/fig3_linkpred.{pdf,png}
+Input: results/linkpred_pilot/NAME/auc.json. Output: paper/current/figures/fig3_linkpred.{pdf,png}
 Run: .venv/bin/python scripts/paper_figs/fig3.py
 """
 import json
@@ -22,7 +22,7 @@ from matplotlib.patches import Patch  # noqa: E402
 from style import COLUMN, MUTED, OPTIMUM, SETTINGS, panel, setup  # noqa: E402
 
 R = ROOT / "results/linkpred_pilot"
-OUT = ROOT / "paper/drafts/GG_draft/figures/fig3_linkpred.pdf"
+OUT = ROOT / "paper/current/figures/fig3_linkpred.pdf"
 SEEDS = range(5)
 GRAPHS = {"wiki-Vote": "wiki-Vote", "ca-AstroPh": "ca-AstroPh", "BlogCatalog-1202": "BlogCatalog$^\\dagger$",
           "subelj-cora-cora": "Cora"}

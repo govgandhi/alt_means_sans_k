@@ -1,6 +1,6 @@
 # The paper's argument (working narrative, 2026-12-03)
 
-> **Status 2026-12-05.** Working narrative, subordinate to `paper/drafts/GG_draft/PLAN.md`; where
+> **Status 2026-12-05.** Working narrative, subordinate to `paper/current/PLAN.md`; where
 > they differ, PLAN.md wins. Its §5 "frequency is each node's clock" framing failed the overnight
 > clock test across degree bins on 2026-12-04 (`analysis/overnight_spec.md`, `results/overnight/`).
 

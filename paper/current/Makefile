@@ -1,45 +1,21 @@
-MAIN := main
-SUPP := supp
-NOTE := note
-TEX := latexmk
-MON_OPT := -pvc
-CLN_OPT := -CA
+LATEXMK ?= latexmk
+LATEXFLAGS := -pdf -interaction=nonstopmode -halt-on-error -file-line-error
+SOURCES := preamble.tex authors.tex references.bib
 
-.PHONY: all monitor main-monitor supp supp-monitor note-monitor norm-geometry wordcount clean
-# Always let latexmk check included sources, figures, and bibliography changes.
-.PHONY: ${MAIN}.pdf ${SUPP}.pdf ${NOTE}.pdf
+.PHONY: all supp watch clean
 
-all: ${MAIN}.pdf ${SUPP}.pdf ${NOTE}.pdf
+all: main.pdf
 
-${MAIN}.pdf: ${MAIN}.tex references.bib ${SUPP}.pdf
-	${TEX} -pdf -interaction=nonstopmode -halt-on-error ${MAIN}.tex
+main.pdf: main.tex $(SOURCES)
+	$(LATEXMK) $(LATEXFLAGS) main.tex
 
-${SUPP}.pdf: ${SUPP}.tex factor_balance.tex references.bib ../../results/prospective_baselines/table.tex ../../results/prospective_baselines/balanced_table.tex ../../results/factor_balance/table.tex
-	${TEX} -pdf -interaction=nonstopmode -halt-on-error ${SUPP}.tex
+supp.pdf: supp.tex $(SOURCES)
+	$(LATEXMK) $(LATEXFLAGS) supp.tex
 
-${NOTE}.pdf:
-	${TEX} -pdf -interaction=nonstopmode -halt-on-error ${NOTE}.tex
+supp: supp.pdf
 
-supp: ${SUPP}.pdf
-
-norm-geometry:
-	${TEX} -pdf -interaction=nonstopmode -halt-on-error norm_geometry_supplement.tex
-
-monitor: main-monitor
-
-main-monitor:
-	${TEX} ${MON_OPT} ${MAIN}.tex
-
-supp-monitor:
-	${TEX} ${MON_OPT} ${SUPP}.tex
-
-note-monitor:
-	${TEX} ${MON_OPT} ${NOTE}.tex
+watch:
+	$(LATEXMK) $(LATEXFLAGS) -pvc main.tex
 
 clean:
-	${TEX} ${CLN_OPT} ${MAIN}.tex
-	${TEX} ${CLN_OPT} ${SUPP}.tex
-	${TEX} ${CLN_OPT} ${NOTE}.tex
-
-wordcount:
-	detex -l -n -w ${MAIN}.tex | wc -w
+	$(LATEXMK) -c main.tex supp.tex

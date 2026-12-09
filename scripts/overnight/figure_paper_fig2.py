@@ -8,7 +8,7 @@ summary.npz). Points: mean over the 5 seeds; error bars: standard error over see
 get hollow markers. Optimum: start 0 of the accepted solver starts (stats.json: start_bin_median_spread).
 Input:  results/overnight/blog/fig2_seeds.npz (final r per seed, extracted on ash from
         runs/E{E}_s{seed}/summary.npz) and results/overnight/blog/{w3,defaults,w7,w10}/stats.json
-Output: paper/drafts/GG_draft/figures/fig2_optimum_training.pdf, results/overnight/fig2_optimum_training.png
+Output: paper/current/figures/fig2_optimum_training.pdf, results/overnight/fig2_optimum_training.png
 Run:    python -I scripts/overnight/figure_paper_fig2.py
 """
 import json
@@ -22,7 +22,7 @@ import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 IN = ROOT / "results/overnight/blog"
-OUT_PDF = ROOT / "paper/drafts/GG_draft/figures/fig2_optimum_training.pdf"
+OUT_PDF = ROOT / "paper/current/figures/fig2_optimum_training.pdf"
 OUT_PNG = ROOT / "results/overnight/fig2_optimum_training.png"
 WINDOWS = {"w3": 3, "defaults": 5, "w7": 7, "w10": 10}
 EPOCHS = (5, 10, 15, 20)

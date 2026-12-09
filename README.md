@@ -2,7 +2,7 @@
 
 How skip-gram (word2vec / DeepWalk) embedding norms encode degree and frequency: which part of the
 norm–frequency curve comes from the data and which from training. Paper target: PRE, collection
-"Network Science for Understanding AI". Start with `CLAUDE.md`, `paper/drafts/GG_draft/PLAN.md` and
+"Network Science for Understanding AI". Start with `CLAUDE.md`, `paper/current/PLAN.md` and
 `analysis/INDEX.md`. (The repository name comes from its 2023 origin: alternatives to k-means for
 community detection in embeddings.)
 
@@ -51,9 +51,9 @@ Reproducing the initial results produced by Dr Sadamori Kojaku. Read more [here]
 
 ## Current research focus
 
-The plan is `paper/drafts/GG_draft/PLAN.md` and the draft is `paper/drafts/GG_draft/main.tex`:
+The plan is `paper/current/PLAN.md` and the draft is `paper/current/main.tex`:
 trained vectors are split into the exact optimum of the expected loss Gensim minimizes and a
-remainder added by training. `paper/current/main.tex` is the older norm-turnover manuscript;
+remainder added by training. `paper/archive/20261207_norm-turnover/main.tex` is the older norm-turnover manuscript;
 its notes are listed under "Old manuscript" in `analysis/INDEX.md`.
 
 ## Setup

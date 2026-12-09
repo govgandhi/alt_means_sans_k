@@ -13,7 +13,7 @@ Points: per-seed bin means, then mean +/- s.e. over 5 seeds ((a) organizations: 
 4 log bins per decade, >= 10 tokens in every seed; hollow = < 30 tokens in some seed.
 Inputs: results/step0/runs/{text,blog,ba}_{A,B,SW}_s*.npz, results/step0/optimum_ba.json, Murray et al. factors and
 sizes (data/external/pnas_murray2023/extracted/...).
-Output: paper/drafts/GG_draft/figures/fig1_problem_v2.{pdf,png}
+Output: paper/current/figures/fig1_problem_v2.{pdf,png}
 Run: .venv/bin/python scripts/paper_figs/fig1.py [--raw]
 """
 import csv
@@ -35,7 +35,7 @@ PNAS = ROOT / "data/external/pnas_murray2023/extracted"
 FACTORS = PNAS / "derived/Derived/Embeddings/precedence/factors/d300_ws1_precedence_w2vfactors.csv"
 SIZES = PNAS / "additional/Additional/2008-2019_inst_sizes.txt"
 RAW = "--raw" in sys.argv  # Supplemental Fig. S3: (a)-(b) with the raw norms Gensim returns
-OUT = ROOT / ("paper/drafts/GG_draft/figures/figS3_raw_norms.pdf" if RAW else "paper/drafts/GG_draft/figures/fig1_problem_v2.pdf")
+OUT = ROOT / ("paper/current/figures/figS3_raw_norms.pdf" if RAW else "paper/current/figures/fig1_problem_v2.pdf")
 FIELD, PFIELD, YLAB = ("raw_norm", "norm_raw", "raw norm / mean") if RAW else ("balanced_norm", "norm_balanced", "balanced norm / mean")
 
 

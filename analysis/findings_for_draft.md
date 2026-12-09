@@ -9,7 +9,7 @@ Every item gives its statement type (EXACT = derived, no training; TESTED = rule
 before running, with the verdict; POST HOC / EXPLORATION = seen after the data, not a test;
 GAP = stated, unexplained) and its source file.
 
-The draft (`paper/drafts/GG_draft/main.tex`) currently reaches Q1. The questions follow
+The draft (`paper/current/main.tex`) currently reaches Q1. The questions follow
 from it in order.
 
 ---
@@ -102,7 +102,7 @@ hold when the optimum has structure?
 - TESTED, PASS. Corpus block-pair shares match the formula, largest difference 0.0003
   (`dcsbm_check.json`).
 - EXACT check of the rank-d solver. Full-batch L-BFGS on the exact loss reproduces n_a
-  within 0.02% (weighted RMS 4.8e-5). Source: `results/split/s1/validate_dcsbm_solve.json`.
+  within 0.02% (weighted RMS 4.8e-5). Source: `archive/s1_hyperbolic/results/validate_dcsbm_solve.json`.
 
 **3b. Theory-defined split** (5 seeds; `dcsbm_eval.json`; theory saved 15:03:47, before
 any corpus).
@@ -179,7 +179,7 @@ Does the split survive there?
     structural spread is 2.4% at L = 5 and 0.003% at L = 80, against the ≥ 10% required.
   - **Soft configuration model:** protocol written (`structure_noise_split.md`, Step 2
     gate). Script `scripts/split/soft_config_gate.py` exists, but no result is logged.
-  - **S1 (hyperbolic):** exact X* computed, nothing trained (`results/split/s1/theory.json`).
+  - **S1 (hyperbolic):** exact X* computed, nothing trained (`archive/s1_hyperbolic/results/theory.json; archived 2026-12-05`).
     - X* is far from low rank: singular values 10,538 / 4,143 / 331 / 148 / 66 at
       ranks 1 / 5 / 50 / 100 / 200.
     - The rank-d L-BFGS solve did not converge: grad_inf 99 and 65 after 2,200 and 3,200

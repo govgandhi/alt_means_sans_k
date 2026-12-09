@@ -1,16 +1,20 @@
-"""Fig. 2 (2 panels, page width): on real networks, trained norms fall short of the exact optimum at low degree.
+"""Fig. 2 (3 panels, page width): the two parts of the remainder.
 
-(a) BlogCatalog, window 5 (Gensim defaults, fresh walks every epoch, 5 seeds): balanced norm against degree after
+(a) Expected BA graph of Fig. 1(c), the three settings, with a fresh corpus every epoch (results/step0/runs_fresh,
+    scripts/step0/train_fresh.py); dotted = exact optimum per setting, dashed = Qiu et al.; y-range as the reused-corpus
+    runs of Fig. 1(c). Per-seed bin means, mean +/- s.e. over 5 seeds.
+
+(b) BlogCatalog, window 5 (Gensim defaults, fresh walks every epoch, 5 seeds): balanced norm against degree after
     5, 10, 15, 20 epochs (light to dark blue) and the exact optimum (black). Per seed and bin: median over nodes;
     points = mean over seeds, error bars = s.e. over seeds. Same data as the earlier 4-window figure
     (scripts/overnight/figure_paper_fig2.py), window 5 only.
-(b) Trained / optimal balanced norm (ratio of bin medians) against degree on six networks, full graphs, Gensim
+(c) Trained / optimal balanced norm (ratio of bin medians) against degree on six networks, full graphs, Gensim
     defaults, one reused corpus of 10 walks x 80 tokens per node with uniform starts, 5 epochs; optimum = solver
     start 0. BlogCatalog: mean over 5 training seeds; the other networks: 1 seed. A network whose solver starts
     disagree by more than 0.5% in some degree-bin median (the acceptance rule) is drawn dashed with hollow markers.
 Inputs: results/overnight/blog/fig2_seeds.npz; results/sampled_target/blog/defaults/{setup,normal_s*,opt_s*}.npz;
         results/linkpred_pilot/NAME/{normal_s0.npz, defaults/opt_s0.npz, defaults/opt_s1.npz}.
-Output: paper/drafts/GG_draft/figures/fig2_real_networks.{pdf,png}; results/paper_figs/fig2_ratios.json
+Output: paper/current/figures/fig2_real_networks.{pdf,png}; results/paper_figs/fig2_ratios.json
 Run: .venv/bin/python scripts/paper_figs/fig2.py
 """
 import json
@@ -22,10 +26,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/paper_figs"))
 import matplotlib.pyplot as plt  # noqa: E402
-from style import (MUTED, NETWORK_COLORS, NETWORK_MARKERS, OPTIMUM, PAGE, balanced_center, binned,  # noqa: E402
+from style import (INK, MUTED, NETWORK_COLORS, NETWORK_MARKERS, OPTIMUM, PAGE, SETTING_LABELS, SETTING_MARKERS,
+                   SETTINGS, balanced_center, binned,  # noqa: E402
                    log_bins, panel, series, setup)
 
-OUT = ROOT / "paper/drafts/GG_draft/figures/fig2_real_networks.pdf"
+OUT = ROOT / "paper/current/figures/fig2_real_networks.pdf"
 EPOCHS = (5, 10, 15, 20)
 BLUES = plt.cm.Blues(np.linspace(0.4, 0.95, len(EPOCHS)))
 PILOT = ROOT / "results/linkpred_pilot"
@@ -62,7 +67,33 @@ def network(name: str, folder: str | None):
 
 def main() -> None:
     setup()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(PAGE, 2.5), constrained_layout=True)
+    fig, (e, a, b) = plt.subplots(1, 3, figsize=(PAGE, 2.6), constrained_layout=True)
+
+    # (a) expected BA graph with fresh walks every epoch; y-range as Fig. 1(c) (the same runs with one reused corpus)
+    from fig1 import seed_bins
+    opt_ba = json.loads((ROOT / "results/step0/optimum_ba.json").read_text())
+    lo, hi = [], []
+    for col in SETTINGS:
+        def curve(folder):
+            runs = [np.load(f) for f in sorted((ROOT / folder).glob(f"ba_{col}_s*.npz"))]
+            return seed_bins([(r["x"].astype(float), r["balanced_norm"]) for r in runs])
+        x, m, se, n = curve("results/step0/runs_fresh")
+        series(e, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se,
+               label=SETTING_LABELS[col].replace(" settings", ""))
+        ox, om, _, _ = seed_bins([(np.array(r["degree"], float), np.array(r["norm"]["gensim"]))
+                                  for r in opt_ba["settings"][col]["runs"]])
+        e.plot(ox, om, color=SETTINGS[col], ls=":", lw=1.3)
+        reused = curve("results/step0/runs")
+        lo.append(min(reused[1].min(), om.min()))
+        hi.append(reused[1].max())
+    e.axhline(opt_ba["qiu_level"], color=INK, ls="--", lw=0.8, dashes=(4, 2))
+    e.plot([], [], color=MUTED, ls=":", lw=1.3, label="exact optimum")
+    e.set_ylim(min(lo) - 0.05, max(hi) + 0.1)
+    e.set_xscale("log")
+    e.set_xlabel("node degree")
+    e.set_ylabel("balanced norm")
+    e.legend(loc="upper left", handlelength=1.6)
+    panel(e, "a", "Expected graph, fresh walks")
 
     S = np.load(ROOT / "results/overnight/blog/fig2_seeds.npz")
     live = S["defaults_opt"] > 0
@@ -77,7 +108,7 @@ def main() -> None:
     a.set_xlabel("node degree")
     a.set_ylabel("balanced norm")
     a.legend(loc="upper right", handlelength=1.6)
-    panel(a, "a", "BlogCatalog, window 5: trained vs optimum")
+    panel(a, "b", "BlogCatalog, window 5")
 
     report = {}
     for (name, folder), col, mk in zip(NETWORKS.items(), NETWORK_COLORS, NETWORK_MARKERS):
@@ -90,8 +121,8 @@ def main() -> None:
     b.set_xscale("log")
     b.set_xlabel("node degree")
     b.set_ylabel("trained / optimal norm")
-    b.legend(loc="lower right", handlelength=2.0, ncol=2, columnspacing=1.0)
-    panel(b, "b", "Six networks, Gensim defaults, 5 epochs")
+    b.legend(loc="lower right", handlelength=1.6, fontsize=5.6, borderaxespad=0.2)
+    panel(b, "c", "Six networks, 5 epochs")
 
     fig.savefig(OUT)
     fig.savefig(OUT.with_suffix(".png"), dpi=300)

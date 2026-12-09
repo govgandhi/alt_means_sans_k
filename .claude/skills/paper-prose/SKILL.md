@@ -1,11 +1,11 @@
 ---
 name: paper-prose
-description: House style for writing or editing prose in this project's PRE paper (abstract, introduction, methods, results, captions, discussion, supplement, rebuttals). Rules reverse-engineered from YY Ahn's draft in paper/current/main.tex. Use whenever drafting, revising, or tightening any paper text, figure caption, or theorem statement.
+description: House style for writing or editing prose in this project's PRE paper (abstract, introduction, methods, results, captions, discussion, supplement, rebuttals). Rules reverse-engineered from YY Ahn's draft in paper/archive/20261207_norm-turnover/main.tex. Use whenever drafting, revising, or tightening any paper text, figure caption, or theorem statement.
 ---
 
 # Paper prose: the YY/PRE register
 
-Reference text: `paper/current/main.tex` (YY Ahn's sections; the intro's first two paragraphs are Sadamori's).
+Reference text: `paper/archive/20261207_norm-turnover/main.tex` (YY Ahn's sections; the intro's first two paragraphs are Sadamori's).
 When unsure, find the closest passage there and imitate it.
 These rules sit on top of the project CLAUDE.md (three statement types) and the global LaTeX rules (`~`, dashes, quotes).
 
