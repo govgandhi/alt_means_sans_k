@@ -2,8 +2,7 @@
 
 "Using networks to explain why embedding norms rise and fall with frequency" (PRE). Promoted from
 `paper/drafts/GG_draft/` on 2026-12-07; the previous manuscript is in `paper/archive/20261207_norm-turnover/`.
-The plan is `PLAN.md`. Prose follows the `paper-prose` skill (`.claude/skills/paper-prose/SKILL.md`);
-reviews use the `pre-review` skill. Figures 1-3 and S3 are built by `scripts/paper_figs/fig{1,2,3}.py`
+The plan is `PLAN.md`. Figures 1-3 and S3 are built by `scripts/paper_figs/fig{1,2,3}.py`
 (`fig1.py --raw` for S3); Fig. S1 by `scripts/step0/bin_support.py`, Fig. S2 by
 `scripts/overnight/figure_paper_fig2.py`. Author information is in `authors.tex`.
 

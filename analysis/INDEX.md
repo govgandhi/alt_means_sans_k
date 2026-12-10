@@ -1,8 +1,6 @@
 # analysis/ index (2026-12-05; updated 2026-12-06)
 
-Start from `paper/current/PLAN.md`; every live file below serves one of its points.
-Read only the **Live** files unless a task names another. Where a file disagrees with PLAN.md,
-PLAN.md wins.
+Where a file disagrees with `paper/current/PLAN.md`, PLAN.md wins.
 
 ## Live: the current paper (GG_draft)
 
@@ -24,7 +22,7 @@ PLAN.md wins.
 | `paper_narrative.md` | — | Working narrative; subordinate to PLAN.md. Its §5 clock framing failed on 2026-12-04. |
 | `evidence_design.md` | — | Figure and gate run plan; subordinate to PLAN.md; used by `scripts/factorial/`. |
 
-## Reference: YY's embedding-geometry branch (PR #69), outside PLAN.md
+## Reference: YY's embedding-geometry branch (PR #69); open item in PLAN (draft 2026-12-09), exploratory
 
 `community_radius_*.md`, `embedding_geometry_review_brief.md`, `embedding_geometry_synthesis.md`,
 `sgns_saturation_{protocol,findings}.md`, `hub_geometry_animation.html`, `why_embedding_norms_peak.html`.
@@ -44,8 +42,7 @@ their numbers in GG_draft without re-verification.
 - Windows: `window_comparison_{findings,reproduction}.md`, `window_optimization_amendment.md`, `window_training_exploration_{protocol,findings}.md`
 - Identifiability: `norm_identifiability_{protocol,findings}.md` (four-node counterexample)
 - Gauge: `factor_balance.md` (PLAN needs only the two-line balanced split)
-- Prior work: `norm_prior_work.md` (2026-11-23). Contains citation errors recorded in the repo
-  `MEMORY.md`; use the ledger under PLAN 1.2 in `GG_draft/main.tex` instead.
+- Prior work: `norm_prior_work.md` (2026-11-23). Contains citation errors; check each citation against its source.
 
 ## Archived (`archive/analysis_superseded/`)
 
