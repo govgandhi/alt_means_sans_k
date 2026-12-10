@@ -42,8 +42,7 @@ their numbers in GG_draft without re-verification.
 - Windows: `window_comparison_{findings,reproduction}.md`, `window_optimization_amendment.md`, `window_training_exploration_{protocol,findings}.md`
 - Identifiability: `norm_identifiability_{protocol,findings}.md` (four-node counterexample)
 - Gauge: `factor_balance.md` (PLAN needs only the two-line balanced split)
-- Prior work: `norm_prior_work.md` (2026-11-23). Contains citation errors recorded in the repo
-  `MEMORY.md`; use the ledger under PLAN 1.2 in `GG_draft/main.tex` instead.
+- Prior work: `norm_prior_work.md` (2026-11-23). Contains citation errors; use the prior-work ledger in `paper/current/main.tex` comments instead.
 
 ## Archived (`archive/analysis_superseded/`)
 
