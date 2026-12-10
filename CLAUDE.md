@@ -6,4 +6,4 @@ Govind Gandhi's PRE paper, **due 2026-12-31**. Draft `paper/current/main.tex`; s
 - Re-verify any 2023–2025 notebook number before using it. `paper/archive/20260813_pre-pivot-main.tex` is **refuted**.
 - Every norm claim names its gauge (balanced or raw).
 - Patched Gensim 4.4.0 lives in `.venv`. GPU runs: `ash`, `/nobackup/gogandhi/alt_smooth`, GPUs 0–3 only, caches on /nobackup.
-- PRs into main. Archive superseded material under `archive/`; don't delete.
+- PRs into main.
