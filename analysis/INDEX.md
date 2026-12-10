@@ -1,8 +1,6 @@
 # analysis/ index (2026-12-05; updated 2026-12-06)
 
-Start from `paper/current/PLAN.md`; every live file below serves one of its points.
-Read only the **Live** files unless a task names another. Where a file disagrees with PLAN.md,
-PLAN.md wins.
+Where a file disagrees with `paper/current/PLAN.md`, PLAN.md wins.
 
 ## Live: the current paper (GG_draft)
 
