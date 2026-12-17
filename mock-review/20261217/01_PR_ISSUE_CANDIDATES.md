@@ -7,14 +7,14 @@ A scheduled round files at most three new issues and one PR; the rest stay here 
 
 | Candidate | Filed as |
 |---|---|
-| Round folder | this PR |
-| P-1 | (filled after filing) |
-| I-1 | (filled after filing) |
-| I-2 | (filled after filing) |
-| I-3 | (filled after filing) |
-| C-1 (#54) | (filled after filing) |
-| C-2 (#53) | (filled after filing) |
-| C-3 (#52) | (filled after filing) |
+| Round folder | [#75](https://github.com/govgandhi/alt_means_sans_k/pull/75) |
+| P-1 | not filed (one PR per scheduled round) |
+| I-1 | [#76](https://github.com/govgandhi/alt_means_sans_k/issues/76) |
+| I-2 | [#77](https://github.com/govgandhi/alt_means_sans_k/issues/77) |
+| I-3 | [#78](https://github.com/govgandhi/alt_means_sans_k/issues/78) |
+| C-1 (#54) | [comment](https://github.com/govgandhi/alt_means_sans_k/issues/54#issuecomment-7813989715) |
+| C-2 (#53) | [comment](https://github.com/govgandhi/alt_means_sans_k/issues/53#issuecomment-7813990185) |
+| C-3 (#52) | [comment](https://github.com/govgandhi/alt_means_sans_k/issues/52#issuecomment-7813990625) |
 
 ## PR candidates
 
