@@ -193,7 +193,7 @@ On a sampled graph, the minimizer has no closed form.
 Without the rank limit, each score would sit at its own optimum, \(\log(J_{ij}/N_{ij})\); restricting the scores to rank \(d\) couples them.
 For the squared error with equal weights, the truncated singular value decomposition gives the best rank-\(d\) matrix, but with unequal weights the problem has no closed form in general~\cite{srebro2003weighted}, and finding its optimum is NP-hard even at rank one~\cite{gillis2011low}.
 Our loss weights each pair by its counts and is not quadratic, so no closed form is available either, and we find the minimizer numerically (Adam, then L-BFGS).
-Because it need not be unique, we run 2 random starts (maybe we need ot increase it to 5) and accept the optimum when their degree-bin median norms agree within \(0.5\%\).
+Because it need not be unique, we run three random starts and accept the optimum when their degree-bin median norms agree within \(0.5\%\) (Appendix~\ref{app:software}).
 On a sampled Barab\'asi--Albert graph (\(n=10^4\), \(m=5\), \(d=100\)), the starts agree within \(0.13\%\), and pairs with \(\abs{x}\geq6\) carry under \(0.01\%\) of the positive and of the negative weight.
 % Source: results/sampled_target/step1/N10000/step1.json (C2, C3).
 If our solution is the minimum, training started from it should leave it in place on average.
@@ -372,7 +372,8 @@ Can we control the division of network information like degree or community info
 % % \end{acknowledgments}
 % %
 \section*{Data availability}
-All code and generated data needed to reproduce the figures accompany this manuscript in the project repository.
+The code for every figure is in the project repository, with the software build described in Appendix~\ref{app:software}.
+The repository holds the per-node norms behind Fig.~\ref{fig:problem}(b) and (c) and the expected-graph optima of Fig.~\ref{fig:problem}(c); the optima, trained vectors, and held-out splits behind the other panels and figures will be deposited in the permanent archive.
 The organization network of Fig.~\ref{fig:problem}(a) is that published by Murray \textit{et al.}~\cite{murray2023unsupervised} (Figshare 13072790), the hep-th corpus is that of the KDD Cup 2003, and the networks are BlogCatalog~\cite{tang2009relational}, the link-prediction benchmark graphs of Ref.~\cite{aiyappa2025implicit}, and synthetic graphs.
 A permanent public archive will be supplied before submission.
 %
@@ -475,6 +476,23 @@ Since \(UU^\top\) is positive semidefinite, it is the unique positive semidefini
 This Gram matrix holds every norm and inner product of the center vectors, so balanced norms and angles are fixed by the scores alone, \(\norm{u_i}^2=[(MM^\top)^{1/2}]_{ii}\).
 Balanced factors exist and are unique up to a rotation~\cite[Proposition~S24]{davison2024community}: a thin singular value decomposition \(M=P\Sigma Q^\top\) gives \(U=P\Sigma^{1/2}\) and \(V=Q\Sigma^{1/2}\).
 For trained factors we avoid forming the \(n\times n\) matrix \(M\): with QR decompositions \(U=Q_UR_U\) and \(V=Q_VR_V\) and the singular value decomposition of the \(d\times d\) core, \(R_UR_V^\top=ASB^\top\), the balanced center factor is \(Q_UAS^{1/2}\).
+
+\section{Software and numerical settings}
+\label{app:software}
+% Code: scripts/build_control_gensim.py (build), scripts/check_control_gensim.py and scripts/gensim_training.py:require_blas_within (BLAS check), scripts/step0/train.py, scripts/sampled_target/blog.py (training and solver). Addresses issue #54.
+Every embedding is trained with skip-gram with negative sampling in Gensim~4.4.0 (\texttt{sg=1}, \texttt{hs=0}), with one worker thread and a learning rate falling linearly from \(0.025\) to \(10^{-4}\).
+We built Gensim from its official source archive with one change: the dot-product wrappers \texttt{sdot\_ptr} and \texttt{dsdot\_ptr} are declared \texttt{noexcept} instead of \texttt{except -1}.
+Without this change a dot product equal to \(-1\) is returned as \(0\) (Gensim issue~3665); the change is the fix proposed upstream in Gensim pull request~3668 and leaves the sampling code untouched.
+Before every run the code compares Gensim's compiled dot product with exact values and stops if the relative error reaches \(10^{-6}\).
+One of our servers passes with a uniform relative error of \(7\times10^{-7}\), far below the step of Gensim's sigmoid table (\(0.012\)).
+Node identifiers are passed to Gensim as strings, so its vocabulary, subsampling, and negative-sampling tables are built exactly as for words.
+Each run builds these tables from its own walk corpus, and every walk corpus is generated from a seeded random number generator.
+
+The expected counts \(J\) and \(N\) are computed in double precision on the CPU.
+The minimizer of Eq.~\eqref{eq:expected-loss} is found in PyTorch~2.14.1 on a GPU, from center and context vectors with independent normal entries of standard deviation \(0.1\), drawn from a seeded generator for each start.
+The solver takes 1\,500 Adam steps (learning rate \(0.02\)) in single precision, then rounds of 100 L-BFGS iterations with a strong Wolfe line search, balancing the factors (Appendix~\ref{app:balanced}) between rounds.
+The rounds run in single precision until no degree-bin median of the balanced norm moves by more than \(10^{-4}\) in three consecutive rounds, then in double precision with the threshold \(10^{-5}\).
+We run three starts per graph, setting, and seed, and accept the optimum when their degree-bin medians agree within \(0.5\%\).
 
 % Show the entire library while drafting. Remove this line before submission
 % so that only works actually cited in your text appear in the references.
