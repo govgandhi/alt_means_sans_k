@@ -31,7 +31,7 @@ sys.path[:0] = [str(ROOT / "scripts/paper_figs"), str(ROOT / "scripts/step0")]
 import matplotlib.pyplot as plt  # noqa: E402
 from anchor_pnas import read_sizes  # noqa: E402
 from style import (INK, MUTED, GRID, MIN_PER_BIN, NETWORK_COLORS, NETWORK_MARKERS, PAGE, SETTINGS, SETTING_LABELS, SETTING_MARKERS,  # noqa: E402
-                   log_bins, panel, series, setup)
+                   DATASET_STYLE, SETTING_LS, log_bins, panel, plain_log_ticks, series, setup)
 
 RUNS = ROOT / "results/step0/runs"
 PNAS = ROOT / "data/external/pnas_murray2023/extracted"
@@ -109,14 +109,15 @@ def main() -> None:
     c = None if RAW else axes[2]
 
     # (a) widespread: every data set at Gensim defaults; colour and marker = data set (networks as in Fig. 2(b))
-    data = [("organizations", runs("real", "A", FIELD, True), "#D55E00", "X"),
-            ("hep-th words", runs("text", "A", FIELD, True), "#009E73", "*"),
+    data = [("organizations", runs("real", "A", FIELD, True), *DATASET_STYLE["organizations"]),
+            ("hep-th words", runs("text", "A", FIELD, True), *DATASET_STYLE["hep-th words"]),
             ("BlogCatalog", runs("blog", "A", FIELD, True), NETWORK_COLORS[0], NETWORK_MARKERS[0])]
     data += [(name, pilot(folder), NETWORK_COLORS[i], NETWORK_MARKERS[i]) for name, folder, i in LINKPRED]
     for name, (x, m, se, n), col, mk in data:
         series(a, x, m, n, col, mk, err=se, label=name)
     a.legend(loc="upper left", handlelength=1.4, borderaxespad=0.2, ncol=2, columnspacing=0.6, handletextpad=0.4)
     a.set_xscale("log")
+    plain_log_ticks(a, every=2)
     a.set_xlabel("frequency (degree, strength, or word count)")
     a.set_ylabel(YLAB)
     a.set_ylim(top=1.95)
@@ -125,8 +126,12 @@ def main() -> None:
     # (b) settings change the curve on the same data
     for col in SETTINGS:
         x, m, se, n = runs("blog", col, FIELD, True)
-        series(b, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se)
+        series(b, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se, ls=SETTING_LS[col],
+               label=SETTING_LABELS[col].replace(" settings", ""))
+    b.legend(loc="upper left", handlelength=2.4, borderaxespad=0.2, handletextpad=0.4)
     b.set_xscale("log")
+    plain_log_ticks(b)
+    b.set_ylim(top=b.get_ylim()[1] + 0.15)
     b.set_xlabel("node degree")
     b.set_ylabel(YLAB)
     panel(b, "b", "BlogCatalog: depends on settings")
@@ -136,7 +141,7 @@ def main() -> None:
         inset = c.inset_axes([0.14, 0.62, 0.38, 0.3])
         for col in SETTINGS:
             x, m, se, n = runs("ba", col, "balanced_norm", False)
-            series(c, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se)
+            series(c, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se, ls=SETTING_LS[col])
             ox, om, _, _ = seed_bins([(np.array(r["degree"], float), np.array(r["norm"]["gensim"]))
                                       for r in opt["settings"][col]["runs"]])
             for t in (c, inset):
@@ -144,10 +149,11 @@ def main() -> None:
         for t in (c, inset):
             t.axhline(opt["qiu_level"], color=INK, ls="--", lw=0.8, dashes=(4, 2))
             t.set_xscale("log")
+            plain_log_ticks(t)
         inset.set_xlim(c.get_xlim())
         inset.set_ylim(1.25, 1.315)
-        inset.set_title("optima, zoomed", fontsize=6, pad=1.5)
-        inset.tick_params(labelsize=5, length=2)
+        inset.set_title("optima, zoomed", fontsize=6.5, pad=1.5)
+        inset.tick_params(labelsize=6, length=2)
         inset.yaxis.tick_right()
         inset.set_xticklabels([], minor=True)
         inset.grid(True, which="major", color=GRID, linewidth=0.3)
@@ -155,13 +161,11 @@ def main() -> None:
         c.set_ylabel("balanced norm")
         panel(c, "c", "No degree in the optimum")
 
-    handles = [plt.Line2D([], [], color=SETTINGS[k], lw=1.1, marker=SETTING_MARKERS[k], ms=2.8,
-                          label=SETTING_LABELS[k].replace(" settings", "")) for k in SETTINGS]
-    if not RAW:
-        handles += [plt.Line2D([], [], color=MUTED, lw=1.3, ls=":", label="exact optimum"),
-                    plt.Line2D([], [], color=INK, lw=0.8, ls="--", dashes=(4, 2), label="Qiu et al. optimum")]
-    fig.legend(handles=handles, loc="outside upper right", ncol=5, handlelength=1.6, columnspacing=0.9,
-               handletextpad=0.4)  # settings legend for (b)-(c); (a) has its own
+    if not RAW:  # (a) and (b) carry their own legends; this one keys the optima in (c), above (c)
+        handles = [plt.Line2D([], [], color=MUTED, lw=1.3, ls=":", label="optimum (grey of its setting)"),
+                   plt.Line2D([], [], color=INK, lw=0.8, ls="--", dashes=(4, 2), label="Qiu et al. optimum")]
+        fig.legend(handles=handles, loc="outside upper right", ncol=2, handlelength=1.8, columnspacing=0.9,
+                   handletextpad=0.4)
     fig.savefig(OUT)
     fig.savefig(OUT.with_suffix(".png"), dpi=300)
     print("saved", OUT)

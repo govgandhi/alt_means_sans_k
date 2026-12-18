@@ -26,7 +26,7 @@ OUT = ROOT / "paper/current/figures/fig3_linkpred.pdf"
 SEEDS = range(5)
 GRAPHS = {"wiki-Vote": "wiki-Vote", "ca-AstroPh": "ca-AstroPh", "BlogCatalog-1202": "BlogCatalog$^\\dagger$",
           "subelj-cora-cora": "Cora"}
-PA, CN, TRAINED = "#d9d9d9", "#8c8c8c", SETTINGS["A"]
+PA, CN, TRAINED = "#d9d9d9", "#8c8c8c", "#0072B2"  # settings are greys since #52; trained bars keep the blue
 BARS = [("PA", PA, ""), ("CN", CN, ""), ("trained_s", TRAINED, ""), ("optimum_s0", OPTIMUM, ""),
         ("trained_cos_s", TRAINED, "////"), ("optimum_cos_s0", OPTIMUM, "////")]
 
