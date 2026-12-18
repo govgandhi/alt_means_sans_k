@@ -45,6 +45,7 @@ Studies observed that word2vec embedding norms rise with frequency and then shri
 They read the curve as information about the items: how significant a word is~\cite{schakel2015measuring}, how much information its contexts carry~\cite{oyama2022norm}, or how popular and how specialized an organization is~\cite{murray2023unsupervised}; a generative model of text instead predicts a norm that grows with frequency throughout~\cite{arora2016latent}.
 Ref.~\cite{murray2023unsupervised} interprets it as nodes with long vectors have many neighbors close to each other, whereas hubs with neighbors far apart---those that are not specialized---have shorter vectors than those with the same degree.
 Some studies point to training as a source for parts of the curve: rarely seen items receive fewer updates and stay short~\cite{schnabel2015evaluation,murray2023unsupervised,oyama2022norm}.
+On BlogCatalog, \citet{zhang2018improve} observed at a fixed learning rate that higher-degree nodes have longer vectors early in training, after which their norms level off while those of low-degree nodes keep growing past them.
 All of these accounts rest on data whose optimal norms are unknown, so none can say how much of a given curve is the optimum of the objective and how much comes from training.
 
 Where degree ends up depends on the matrix the embedding represents: raw connection strengths, connections corrected for the degrees of their endpoints, walk co-occurrence~\cite{qiu2018network}, or co-occurrence above a null model~\cite{kojaku2021residual2vec}.
@@ -126,7 +127,7 @@ Skip-gram with negative sampling (SGNS) initializes each node \(i\) with a cente
 The center vectors are the embedding that Gensim~\cite{rehurek2010software} produces while trying to optimize its loss function which involves \(x_{ij}\).
 Training reads a corpus of random walks and, for each pair of nodes that co-occur within a window, raises the score of the ordered pair \((i,j)\), with \(i\) as center and \(j\) as context.
 %Every co-occurring pair is used in both orders, because each token is in turn the center of its own window.
-For each positive pair \((i,j)\), training also lowers the scores of \(k\) negative pairs \((i,j')\), which keep the center \(i\) and replace the context by nodes \(j'\) drawn from \(q_j\propto c_j^\alpha\), where \(c_j\) is the frequency of node \(j\) in the corpus and \(\alpha\) is the negative-sampling exponent~\cite{mikolov2013distributed}.
+For each positive pair \((i,j)\), training also lowers the scores of \(k\) negative pairs \((i,j')\), which keep the center \(i\) and replace the context by nodes \(j'\) drawn from \(q_j\propto c_j^\alpha\), where \(c_j\) is the frequency of node \(j\) in the corpus and \(\alpha\) is the negative-sampling exponent~\cite{mikolov2013distributed}, whose effect on the PMI target \citet[Sec.~3.2]{levy2015improving} analyze.
 The network information to the SGNS function is the corpus \(\mathcal{C}\) of random walks that consists of a fixed number of walkers of fixed length for each node. One pass over a corpus \(\mathcal{C}\) minimizes the loss function
 \begin{equation}
     \mathcal{L}(U,V;\mathcal{C})
@@ -150,6 +151,8 @@ Its expectation over corpora is therefore
 \end{equation}
 where \(J=\mathbb{E}[n^+]\) and \(N=\mathbb{E}[n^-]\) are the expected positive and negative counts.
 This step uses only linearity of expectation, so it holds for finite walks, any window, any \(\alpha\), and any dimension.
+With the pair counts of one corpus and their expected negatives in place of \(J\) and \(N\), Eq.~\eqref{eq:expected-loss} is the count-weighted logistic loss of \citet{landgraf2017word2vec}, which \citet{fonarev2017riemannian} minimize directly over rank-\(d\) matrices for text.
+Here both counts are expectations over walk corpora under Gensim's sampling rules.
 The theoretical vectors are then the minimizer of Eq.~\eqref{eq:expected-loss} at the dimension \(d\) of the run, and the problem reduces to computing \(J\) and \(N\).
 
 Both counts follow from the walk process.
@@ -159,13 +162,13 @@ Gensim trains each such pair once with each token as center, so
     J_{ij}=n_w\sum_{r=1}^{W}\rho_r\sum_{t=0}^{L-1-r}\left[(s_t)_i(P^r)_{ij}+(s_t)_j(P^r)_{ji}\right],
     \label{eq:positive-counts}
 \end{equation}
-where \(\rho_r\) is the probability that a pair at distance \(r\) lies inside the window: \(1\) for a fixed window \(W\), and \((W+1-r)/W\) for Gensim's default shrinking window.
+where \(\rho_r\) is the probability that a pair at distance \(r\) lies inside the window: \(1\) for a fixed window \(W\), and \((W+1-r)/W\) for Gensim's default shrinking window~\cite[Sec.~3.1]{levy2015improving}.
 Each positive pair with center \(i\) draws \(k\) negatives from \(q\), and Gensim discards a draw that equals the true context, so
 \begin{equation}
     N_{ij}=k\,q_j\Bigl(\sum_\ell J_{i\ell}-J_{ij}\Bigr).
     \label{eq:negative-counts}
 \end{equation}
-Subsampling and the minimum count delete tokens before windows are formed, which shortens the distances between the remaining tokens; Appendix~\ref{app:subsampling} gives the corresponding generalization of Eq.~\eqref{eq:positive-counts}.
+Subsampling and the minimum count delete tokens before windows are formed, which shortens the distances between the remaining tokens~\cite[Sec.~3.1]{levy2015improving}; Appendix~\ref{app:subsampling} gives the corresponding generalization of Eq.~\eqref{eq:positive-counts}.
 
 Gensim also reads \(\sigma\) from a table and skips pairs with large scores; Appendix~\ref{app:gensim} shows how these details enter Eq.~\eqref{eq:expected-loss} and checks the result against Gensim's own loss.
 These formulas apply to DeepWalk, equivalently node2vec with \(p=q=1\), trained with negative sampling rather than the hierarchical softmax of the original DeepWalk~\cite{perozzi2014deepwalk}; general node2vec walks are second-order and need a separate argument.
@@ -299,6 +302,7 @@ Norm--frequency curves from window-1 embeddings, such as those of Murray \textit
 % Sources: window 1, analysis/blogcatalog_split_findings.md (PNAS settings: 99.25% of pairs never co-occur, 79% of negative weight);
 % windows 3-10, results/overnight/rules.json (D = 3.1e-4, 2.7e-8, 0, 0; definition in analysis/overnight_spec.md).
 Within a window, using more epochs brings the trained norms closer to the optimum, but low-degree nodes approach it more slowly than high-degree nodes.
+\citet[Fig.~2]{zhang2018improve} report the same ordering on this graph; the optimum adds how far each degree bin still lies from its limit.
 On this graph, the falling branch of the trained curve is the optimum, and the rising branch is the part of it that training has not yet reached.
 The same shortfall appears on three of the five other networks (Fig.~\ref{fig:optimum-training}(c)): in the lowest degree bin, trained norms reach \(0.69\) of the optimum on BlogCatalog, \(0.83\) on wiki-Vote, \(0.73\) on ca-AstroPh, and \(0.65\) on Cora, whose optimum is not yet accepted.
 On AS Internet and Bitcoin OTC there is none: trained norms lie within \(4\%\) of the optimum at every degree.
@@ -474,7 +478,7 @@ Since \(UU^\top\) is positive semidefinite, it is the unique positive semidefini
     \label{eq:balanced-gram}
 \end{equation}
 This Gram matrix holds every norm and inner product of the center vectors, so balanced norms and angles are fixed by the scores alone, \(\norm{u_i}^2=[(MM^\top)^{1/2}]_{ii}\).
-Balanced factors exist and are unique up to a rotation~\cite[Proposition~S24]{davison2024community}: a thin singular value decomposition \(M=P\Sigma Q^\top\) gives \(U=P\Sigma^{1/2}\) and \(V=Q\Sigma^{1/2}\).
+Balanced factors exist and are unique up to a rotation~\cite[Proposition~S24]{davison2024community}: a thin singular value decomposition \(M=P\Sigma Q^\top\) gives \(U=P\Sigma^{1/2}\) and \(V=Q\Sigma^{1/2}\), the eigenvalue weighting \(p=0.5\) of \citet[Sec.~3.3]{levy2015improving}.
 For trained factors we avoid forming the \(n\times n\) matrix \(M\): with QR decompositions \(U=Q_UR_U\) and \(V=Q_VR_V\) and the singular value decomposition of the \(d\times d\) core, \(R_UR_V^\top=ASB^\top\), the balanced center factor is \(Q_UAS^{1/2}\).
 
 \section{Software and numerical settings}
