@@ -216,9 +216,9 @@ Section~\ref{sec:results} tests which of them produces it.
 
 We observe that vector norms trained using settings used by other works produces skip-gram embeddings that vary strongly with frequency.
 At Gensim's defaults, the norm rises and then falls with frequency in vectors of organizations trained on walks of academics' mobility~\cite{murray2023unsupervised}, in word vectors of hep-th abstracts~\cite{schakel2015measuring}, and in node vectors of four networks (Fig.~\ref{fig:problem}(a)).
-On the same data, the peak moves with the training settings (Fig.~\ref{fig:problem}(b)).
+On the same data, the curve changes with the training settings (Fig.~\ref{fig:problem}(b)).
+Each of the three settings differs from the others in up to six parameters at once: dimension, window, negative-sampling exponent, subsampling, epochs, and minimum count.
 Settings change both the objective the embedding is trained towards and how far training gets, so this alone does not say how much of the curve is training.
-A norm--frequency curve is therefore not set by the graph and the objective alone, and a single run's peak cannot be cleanly interpreted as a property of the graph.
 
 \subsection{An optimum without degree information}
 \label{sec:expected-graph}
