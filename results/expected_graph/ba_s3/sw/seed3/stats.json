@@ -1,0 +1,37 @@
+{
+ "starts": 3,
+ "start_bin_median_spread": 0.0010939345590368355,
+ "accepted": true,
+ "per_start": [
+  {
+   "file": "opt_s0.npz",
+   "negative_weight_beyond_minus6": 0.0,
+   "positive_weight_beyond_6": 0.0,
+   "score_q001_q50_q999": [
+    -2.0879841477176018,
+    -1.6484560204695597,
+    -1.2869396134707112
+   ]
+  },
+  {
+   "file": "opt_s1.npz",
+   "negative_weight_beyond_minus6": 0.0,
+   "positive_weight_beyond_6": 0.0,
+   "score_q001_q50_q999": [
+    -2.08457886428737,
+    -1.648478582936276,
+    -1.2873691720569371
+   ]
+  },
+  {
+   "file": "opt_s2.npz",
+   "negative_weight_beyond_minus6": 0.0,
+   "positive_weight_beyond_6": 0.0,
+   "score_q001_q50_q999": [
+    -2.088642294753559,
+    -1.6484558469625405,
+    -1.2871018441601332
+   ]
+  }
+ ]
+}

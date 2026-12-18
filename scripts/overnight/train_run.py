@@ -59,6 +59,7 @@ def write_status(path: Path, **kw) -> None:
 
 def main(setting: str, E: int, seed: int, fallback_for: str | None) -> None:
     o = blog.out(setting)
+    assert seed == blog.SEED, f"seed {seed} must match BLOG_SEED {blog.SEED} (its tables and optimum live in seed{blog.SEED}/)"
     run = o / "runs" / f"E{E}_s{seed}"
     run.mkdir(parents=True, exist_ok=True)
     status = run / "status.json"

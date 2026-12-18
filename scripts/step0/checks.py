@@ -1,6 +1,6 @@
 """Background checks for step 0; prints only problems unless --verbose.
 
-1. Corpus: node token counts track strength (walks started in proportion to strength).
+1. Corpus: node token counts track strength (walks start at every node; later steps are ∝ strength).
 2. Window-1 transitions on the real network match edge weights.
 3. Gensim's update range: share of positive mass whose window-1 target score exceeds +6
 (column B).

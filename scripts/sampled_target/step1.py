@@ -1,5 +1,12 @@
 """Step 1: optimal vs trained norms on one sampled BA graph (Stage 0 settings).
 
+Since 2026-12-10 (walk_starts_uniform_spec.md, Part 3) the optima and runs behind main.tex Sec. II are made by
+blog.py on this graph, setting stage0, per seed (Gensim's tables from each seed's own corpus, 3 solver starts, the
+same solver as every other optimum). This script keeps only `graph`, which writes the graph for blog.py:
+  BLOG_GRAPH=results/sampled_target/sampled_ba/graph.npz BLOG_OUT=results/sampled_target/sampled_ba BLOG_SEED=S
+  python scripts/sampled_target/blog.py setup stage0   (then target, optimum 0-2, train normal|fresh S)
+The stages below, with one shared vocabulary corpus (rng [12345]), produced the archived results.
+
 analysis/sampled_target_stage0_protocol.md. Graph: networkx BA(N, m=5, seed 0). Settings: fixed
 window 5, ns_exponent 1, sample 0, k = 5, 10 walks per node of length 80, d = 100, alpha
 0.025 -> 0.0001, 5 epochs, workers 1. One vocabulary corpus (its own seed) fixes Gensim's
@@ -289,9 +296,18 @@ def stage_eval() -> None:
     fig.savefig(OUT / "step1.png", dpi=150)
 
 
+def stage_graph() -> None:
+    out = ROOT / "results/sampled_target/sampled_ba"
+    out.mkdir(parents=True, exist_ok=True)
+    sp.save_npz(out / "graph.npz", sp.csr_matrix(graph()))
+    print(f"[graph] BA({N}, {M_BA}, seed 0) -> {out / 'graph.npz'}")
+
+
 if __name__ == "__main__":
     stage = sys.argv[1]
-    if stage == "vocab":
+    if stage == "graph":
+        stage_graph()
+    elif stage == "vocab":
         stage_vocab()
     elif stage == "optimum":
         stage_optimum(int(sys.argv[2]))

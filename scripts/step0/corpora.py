@@ -9,9 +9,8 @@ Outputs (in --out, git-ignored data/derived/step0):
   null_graph_s{k}.npz        weighted configuration-model realization k (same strengths)
   null_walks_s{k}.npz        walks on null realization k
   hepth_tokens.txt           one paper (title + abstract) per line, tokenized
-Walks: 10 x n walks of 80 steps, starts proportional to strength, next node proportional
-to
-edge weight (PNAS S16 rule; p = q = 1). Null: stub matching on integer strengths
+Walks: 10 walks of 80 steps from every node (uniform starts; owner, 2026-12-10, analysis/walk_starts_uniform_spec.md),
+next node proportional to edge weight (PNAS S16 rule; p = q = 1). Null: stub matching on integer strengths
 (Serrano-Boguna weighted configuration model); self-loops removed and reported.
 Run: python scripts/step0/corpora.py --edgelist ... --abstracts ... --out
   data/derived/step0
@@ -54,7 +53,7 @@ def walks(graph, rng: np.random.Generator) -> np.ndarray:
     nbr, cumulative, base, strength = graph
     n = len(strength)
     out = np.empty((WALKS_PER_NODE * n, LENGTH), dtype=np.int32)
-    out[:, 0] = rng.choice(n, size=len(out), p=strength / strength.sum())
+    out[:, 0] = np.repeat(np.arange(n), WALKS_PER_NODE)
     for t in range(1, LENGTH):
         cur = out[:, t - 1]
         target = base[cur] + rng.random(len(out)) * strength[cur]

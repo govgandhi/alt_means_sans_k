@@ -1,0 +1,35 @@
+{
+ "tau1": {
+  "F": {
+   "max_abs_diff": 0.04000194234070964,
+   "bins_compared": 11
+  },
+  "G": {
+   "max_abs_diff": 0.03891548251798449,
+   "bins_compared": 11
+  },
+  "H": {
+   "max_abs_diff": 0.0869684586754782,
+   "bins_compared": 14,
+   "H_minus_A_at_A_peak": -0.07843020837067405
+  }
+ },
+ "tau2": {
+  "F": {
+   "max_abs_diff": 0.024317343685110293,
+   "bins_compared": 10
+  },
+  "G": {
+   "max_abs_diff": 0.02444400857685558,
+   "bins_compared": 10
+  },
+  "H": {
+   "max_abs_diff": 0.08586789413726259,
+   "bins_compared": 12,
+   "H_minus_A_at_A_peak": -0.08586789413726259
+  }
+ },
+ "P1_tau2": true,
+ "P1prime_tau1": true,
+ "P2_tau2": false
+}

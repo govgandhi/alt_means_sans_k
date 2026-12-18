@@ -1,6 +1,6 @@
 """Link prediction: Gensim's trained vectors vs the optimum of the expected loss (PLAN.md 5.2).
 
-Protocol (written before running): analysis/linkpred_protocol.md.
+Protocol (written before running): archive/analysis_stale_20261211/linkpred_protocol.md.
 Stages (outputs in OUT = results/sampled_target/linkpred/split{K}/):
   split K       hold out 10% of edges, keeping a random spanning tree so every node keeps an edge and
                 the graph stays connected; uniform and degree-matched non-edges     split.npz, train_graph.npz

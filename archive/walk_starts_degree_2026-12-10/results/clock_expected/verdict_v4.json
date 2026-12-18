@@ -1,0 +1,32 @@
+{
+ "fit": {
+  "a": 1.4,
+  "b": 1.05,
+  "c": 0.25,
+  "e": 1.0
+ },
+ "fit_score": 0.030839357890691744,
+ "fit_with_A1": {
+  "a": 1.4,
+  "b": 1.05,
+  "c": 0.25,
+  "e": 1.0
+ },
+ "fit_score_with_A1": 0.030449945903707337,
+ "seed_tolerance_T": 0.0014003060960774555,
+ "seed_score": 4.917582044381735e-05,
+ "collapse_quality": 627.1244203424171,
+ "held_out": {
+  "I": {
+   "max_abs_dev": 0.02047968174474899,
+   "bins": 1,
+   "within_T": false
+  },
+  "K": {
+   "max_abs_dev": 0.38953081679680035,
+   "bins": 5,
+   "within_T": false
+  }
+ },
+ "annealing_share_L_over_A_top_decade": 4.013782117785223
+}

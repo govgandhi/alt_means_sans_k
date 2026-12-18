@@ -4,8 +4,8 @@ Input:  --mat data/external/blogcatalog/downloads/blogcatalog.mat (fetch_data.py
         `network` is the symmetric 0/1 adjacency, 10,312 nodes)
 Output: --out data/derived/step0/blog_walks_s{k}.npz (walks, strength = degree, ids),
         seeds 0-4.
-Same walk law as the PNAS walks in corpora.py: 10 x n walks of 80 steps, started in
-proportion to degree, each step to a uniformly chosen neighbour (p = q = 1).
+Same walk law as the PNAS walks in corpora.py: 10 walks of 80 steps from every node
+(uniform starts), each step to a uniformly chosen neighbour (p = q = 1).
 Run: python scripts/step0/blogcatalog_corpus.py --mat ... --out data/derived/step0
 """
 

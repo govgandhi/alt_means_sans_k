@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Link prediction on BlogCatalog (analysis/linkpred_protocol.md), GPUs 0-3 only. Run from the repo root:
+# Link prediction on BlogCatalog (archive/analysis_stale_20261211/linkpred_protocol.md), GPUs 0-3 only. Run from the repo root:
 #   setsid nohup scripts/sampled_target/run_linkpred.sh > results/sampled_target/linkpred/run.log 2>&1 < /dev/null &
 # Per split: split, setup (CPU), exact target (GPU), checks; then 3 solver starts per setting in
 # eight lanes (two per GPU) and 5 Gensim runs per setting on at most CPU_JOBS cores; then scores.
