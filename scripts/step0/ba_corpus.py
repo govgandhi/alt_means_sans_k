@@ -3,10 +3,11 @@
 For seed k, draw G = networkx.barabasi_albert_graph(N, M, seed=k) and keep its degrees
 k_i. The expected graph at these degrees (configuration-model expectation; the mean-
 field BA link probability has the same product form) links every pair (i, j) with weight
-k_i k_j / 2E, so a walk started in proportion to degree steps to j with probability k_j
-/ 2E wherever it is: every token is an independent draw in proportion to degree. That is
-the process whose skip-gram optimum theory.py computes exactly (flat center norms under
-every setting). Same shape as the other walk corpora: 10 x N sequences of 80 tokens. N =
+k_i k_j / 2E, so a walk steps to j with probability k_j / 2E wherever it is. Walks start at
+every node (10 each; owner, 2026-12-10, analysis/walk_starts_uniform_spec.md); every later token is an
+independent draw in proportion to degree. With degree-proportional starts (the law before
+2026-12-10) every token was such a draw and the optimum was the flat closed form of optimum_ba.py; with
+uniform starts it is solved (Part 2 of the spec). Same shape as the other walk corpora: 10 x N sequences of 80 tokens. N =
 10,000 and M = 5 are our choices (mean degree 10, degrees from 5 to a few hundred); they
 are not taken from a source.
 Output: data/derived/step0/ba_walks_s{k}.npz (walks, strength = degree, ids), seeds 0-4.
@@ -32,6 +33,7 @@ for k in SEEDS:
     tokens = np.random.default_rng(5000 + k).choice(
         N, size=(WALKS_PER_NODE * N, LENGTH), p=degree / degree.sum()
     )
+    tokens[:, 0] = np.repeat(np.arange(N), WALKS_PER_NODE)  # uniform starts (walk_starts_uniform_spec.md)
     np.savez_compressed(
         a.out / f"ba_walks_s{k}.npz",
         walks=tokens.astype(np.int32),

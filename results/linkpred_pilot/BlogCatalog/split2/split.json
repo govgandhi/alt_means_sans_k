@@ -1,0 +1,15 @@
+{
+ "nodes": 10312,
+ "edges_full": 333983,
+ "edges_train": 250488,
+ "test_edges": 83495,
+ "negatives": 83495,
+ "negatives_filled_by_resampling": 0,
+ "negatives_distinct": 83495,
+ "test_edges_in_train": 0,
+ "negatives_in_train": 0,
+ "negatives_that_are_edges": 0,
+ "self_pairs": 0,
+ "train_components": 1,
+ "min_train_degree": 1
+}

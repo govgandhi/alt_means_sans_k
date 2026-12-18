@@ -1,0 +1,30 @@
+{
+ "R": {
+  "position": {
+   "predicted": -6.101,
+   "measured": -6.190352254622584,
+   "diff_decades": -0.08935225462258423,
+   "pass": true
+  },
+  "height": {
+   "predicted": 0.4092,
+   "measured": 0.40193814156225427,
+   "rel_diff": -0.017746477120590742,
+   "pass": true
+  }
+ },
+ "S": {
+  "position": {
+   "predicted": -6.486,
+   "measured": -6.57056349633419,
+   "diff_decades": -0.08456349633418991,
+   "pass": true
+  },
+  "height": {
+   "predicted": 1.08,
+   "measured": 0.9566400117582379,
+   "rel_diff": -0.11422221133496502,
+   "pass": true
+  }
+ }
+}

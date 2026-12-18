@@ -6,7 +6,12 @@ Settings (scripts/step0/train.py COLUMNS A, B, SW): see SETTINGS below. Target a
 target.py and step1.py (effective sigmoid 0.996 x - 0.030); nodes dropped by min_count have
 kappa = q = 0, so they are absent from the target and from every comparison.
 
-Stages (outputs in results/sampled_target/blog/SETTING/):
+Gensim's tables (q, kappa) come from the corpus a run trains on (owner, 2026-12-10; walk_starts_uniform_spec.md
+Part 3): for seed S, the walks drawn with rng [S, 0], which is the reused corpus of `train normal` and epoch 0 of
+`train fresh` and of overnight/train_run.py. Each seed therefore has its own target and optimum. The seed is set by
+env BLOG_SEED (default 0); every stage reads and writes results/sampled_target/blog/SETTING/seedS/.
+
+Stages (outputs in results/sampled_target/blog/SETTING/seedS/):
   setup SETTING                .venv      Gensim vocab -> q, kappa, degree           setup.npz
   target SETTING               .venv-toy  exact J, N on the GPU                       target.npy
   optimum SETTING S            .venv-toy  minimum of the expected loss, start S       opt_sS.npz
@@ -37,6 +42,8 @@ R, L, NEG = 10, 80, 5
 A_EFF, B_EFF = 83 * 0.012, 83 * 0.012 * 6 - 6 - 0.006
 SETTINGS = {
     "defaults": dict(vector_size=100, window=5, shrink_windows=True, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5),
+    # sampled BA of main.tex Sec. II (step1.py's Stage 0 setting), run through this pipeline since 2026-12-10
+    "stage0": dict(vector_size=100, window=5, shrink_windows=False, ns_exponent=1.0, sample=0.0, min_count=1, epochs=5),
     "murray": dict(vector_size=300, window=1, shrink_windows=False, ns_exponent=1.0, sample=0.0, min_count=50, epochs=5),
     "sw": dict(vector_size=100, window=10, shrink_windows=True, ns_exponent=0.75, sample=1e-4, min_count=1, epochs=20),
     # loss-check diagnostics only: defaults with one ingredient removed
@@ -63,10 +70,11 @@ LC_BATCH = int(os.environ.get("BLOG_LC_BATCH", "25"))
 # Link prediction (linkpred.py) reuses every stage on a training graph: BLOG_GRAPH = scipy .npz of its
 # adjacency, BLOG_OUT = output root. Unset, the stages run on full BlogCatalog as before.
 GRAPH_FILE, OUT_ROOT = os.environ.get("BLOG_GRAPH"), Path(os.environ.get("BLOG_OUT", ROOT / "results/sampled_target/blog"))
+SEED = int(os.environ.get("BLOG_SEED", "0"))  # the training seed whose corpus gives Gensim's tables
 
 
 def out(setting: str) -> Path:
-    p = OUT_ROOT / setting
+    p = OUT_ROOT / setting / f"seed{SEED}"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -104,7 +112,7 @@ def gensim_model(setting: str, seed: int, A: sp.csr_array, **extra):
 
     cfg = SETTINGS[setting]
     m = Word2Vec(sg=1, hs=0, negative=NEG, workers=1, seed=seed, **cfg, **extra)
-    m.build_vocab(keys(A.shape[0])[walks(A, np.random.default_rng([12345]))].tolist())
+    m.build_vocab(keys(A.shape[0])[walks(A, np.random.default_rng([seed, 0]))].tolist())  # the seed's own corpus
     return m
 
 
@@ -141,7 +149,7 @@ def balanced(U: np.ndarray, V: np.ndarray) -> np.ndarray:
 
 def stage_setup(setting: str) -> None:
     A = graph()
-    m = gensim_model(setting, 0, A)
+    m = gensim_model(setting, SEED, A)
     q, kappa = gensim_tables(m, A.shape[0])
     np.savez(out(setting) / "setup.npz", degree=np.asarray(A.sum(1)).ravel(), q=q, kappa=kappa)
     print(f"[setup {setting}] {A.shape[0]} nodes, {int((kappa == 0).sum())} dropped by min_count, "
@@ -197,7 +205,35 @@ def stage_optimum(setting: str, start: int, free: bool = False) -> None:
     clamp = setting in CLAMP6 and not free
     zero = Jt == 0
 
+    # BLOG_CHUNK = rows per block: the same loss and gradient computed block by block, so no n x n
+    # temporary is stored (for graphs whose float64 stage does not fit in GPU memory); unclamped only
+    chunk = int(os.environ.get("BLOG_CHUNK", "0"))
+    assert not (chunk and clamp), "BLOG_CHUNK does not implement the clamp"
+
+    class BlockLoss(torch.autograd.Function):
+        @staticmethod
+        def forward(ctx, U_, V_):
+            ctx.save_for_backward(U_, V_)
+            tot = torch.zeros((), dtype=U_.dtype, device=U_.device)
+            for i in range(0, n, chunk):
+                x = A_EFF * (U_[i:i + chunk] @ V_.T) + B_EFF
+                tot -= (Jt[i:i + chunk] * lsig(x) + Nt[i:i + chunk] * lsig(-x)).sum()
+            return tot
+
+        @staticmethod
+        def backward(ctx, go):
+            U_, V_ = ctx.saved_tensors
+            gU, gV = torch.empty_like(U_), torch.zeros_like(V_)
+            for i in range(0, n, chunk):
+                x = A_EFF * (U_[i:i + chunk] @ V_.T) + B_EFF
+                G = A_EFF * (Nt[i:i + chunk] * torch.sigmoid(x) - Jt[i:i + chunk] * torch.sigmoid(-x))
+                gU[i:i + chunk] = G @ V_
+                gV += G.T @ U_[i:i + chunk]
+            return go * gU, go * gV
+
     def lossf():
+        if chunk:
+            return BlockLoss.apply(U, V)
         x = U @ V.T
         if clamp:
             x = x.clamp(-6, 6)
@@ -266,6 +302,7 @@ def stage_optimum(setting: str, start: int, free: bool = False) -> None:
 
 
 def stage_train(setting: str, mode: str, seed: int) -> None:
+    assert seed == SEED, f"train seed {seed} must match BLOG_SEED {SEED} (its tables and optimum live in seed{SEED}/)"
     err = blas_ok()
     A = graph()
     n, cfg = A.shape[0], SETTINGS[setting]
@@ -315,7 +352,7 @@ def stage_losscheck(setting: str, worker: int, workers: int, only: str | None = 
     from gensim.models import Word2Vec
 
     m = Word2Vec(sg=1, hs=0, negative=NEG, workers=1, seed=0, compute_loss=True, **(cfg | {"vector_size": 20}))
-    m.build_vocab(keys(n)[walks(A, np.random.default_rng([12345]))].tolist())
+    m.build_vocab(keys(n)[walks(A, np.random.default_rng([SEED, 0]))].tolist())  # same tables as the target
     order = np.array([int(k) for k in m.wv.index_to_key])
     work = np.zeros(20, dtype=np.float32)
     res = {}

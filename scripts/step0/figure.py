@@ -208,7 +208,7 @@ def main() -> None:
         0.005,
         "Bins: 4 per decade; mean ± SE over 5 seeds (bins with ≥10 tokens in every "
         "seed); grey dots: every token, raw norm, seed 0. "
-        "Walks: 10 per node, 80 steps, started ∝ strength, next node ∝ edge weight.",
+        "Walks: 10 from every node, 80 steps, next node ∝ edge weight.",
         ha="center",
         fontsize=7.5,
         color=MUTED,

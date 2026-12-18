@@ -113,6 +113,31 @@ def expected_counts_torch(A: sp.csr_array, q: np.ndarray, kappa: np.ndarray, R: 
     return J, Nn
 
 
+def expected_counts_rank1(pi: np.ndarray, q: np.ndarray, kappa: np.ndarray, R: int, L: int, W: int,
+                          k: int, shrink: bool, s0: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """expected_counts on an expected graph, A_ij = k_i k_j / 2E, whose step P = 1 pi^T does not depend on the
+    current node (pi = degree share). Then s_t = pi for t >= 1, every path matrix E_m in the recursion is
+    e_m 1 v^T with row sums e_m, and J reduces to a rank-two matrix built from scalars e_m. Same s0 default
+    (uniform: R walks start at every node) and same output as expected_counts with the dense A."""
+    n = len(pi)
+    pi = np.asarray(pi, float) / np.sum(pi)
+    s0 = np.full(n, 1 / n) if s0 is None else np.asarray(s0, float) / np.sum(s0)
+    rho = np.array([(W + 1 - r) / W if shrink else 1.0 for r in range(1, W + 1)])
+    keep = float((pi * kappa).sum())  # row sum of P diag(kappa)
+    e = np.zeros(W)
+    e[0] = 1.0
+    a = np.zeros(n)
+    for g in range(1, L):
+        a += float((rho * e).sum()) * (s0 + (L - 1 - g) * pi) * kappa  # cum[L-1-g] = s0 + (L-1-g) pi
+        e = np.concatenate([[0.0], e[:-1] * keep]) + e * (1 - keep)
+        if e.sum() < 1e-14:
+            break
+    Jp = np.outer(a, pi * kappa)
+    J = (Jp + Jp.T) * (R * n)
+    Nn = k * q[None, :] * (J.sum(1, keepdims=True) - J)
+    return J, Nn
+
+
 def gensim_tables(model, n: int) -> tuple[np.ndarray, np.ndarray]:
     """Negative-sampling probabilities q and keep probabilities kappa, by node id, read from a
     Gensim model after build_vocab (bisect_left slot widths; sample_int / 2^32 rule). Nodes dropped

@@ -7,7 +7,8 @@ loss. T1 measures Gensim's own average update at U*, V*.
 Average update per corpus (step size a, first order in a), from the expected counts J, N:
   S_ij = [|x_ij| < 6] (J_ij (1 - s~(x_ij)) - N_ij s~(x_ij)),  s~ = Gensim's exp table, x in float32
   dU = a S V,   dV = a S^T U
-Points: P* = opt_s0 (objective part), Pg = normal_s0 (a trained Gensim endpoint, not a rest point).
+Points: P* = opt_s0 (objective part), Pg = normal_s0 (a trained Gensim endpoint, not a rest point), both in
+seed0/ (BLOG_SEED=0): the tables of seed 0's own corpus (walk_starts_uniform_spec.md, Part 3).
 
 Pass rules (written 2026-12-02, before any run):
   R1 (the formula is Gensim's average update): at Pg, Gensim's measured mean update over corpora
@@ -48,7 +49,7 @@ def stage_mc(setting: str, worker: int, workers: int) -> None:
     A = blog.graph()
     n, cfg = A.shape[0], blog.SETTINGS[setting]
     m = Word2Vec(sg=1, hs=0, negative=blog.NEG, workers=1, seed=1000 + worker, **cfg)
-    m.build_vocab(blog.keys(n)[blog.walks(A, np.random.default_rng([12345]))].tolist())
+    m.build_vocab(blog.keys(n)[blog.walks(A, np.random.default_rng([blog.SEED, 0]))].tolist())
     order = np.array([int(k) for k in m.wv.index_to_key])
     work = np.zeros(cfg["vector_size"], dtype=np.float32)
     acc = {}

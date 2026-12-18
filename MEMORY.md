@@ -123,3 +123,14 @@ Write-up: `analysis/training_part_findings.md` (status of every claim, rules, fi
   for the old manuscript (INDEX.md says so).
 - Fig. 2(b): low-degree shortfall on four of six networks (BlogCatalog, wiki-Vote, ca-AstroPh, Cora); none on
   AS Internet and Bitcoin OTC; Cora and AS Internet optima fail the 0.5% start rule (`results/paper_figs/fig2_ratios.json`).
+
+## 2026-12-18 — Fig. 1 and expected BA under uniform walk starts (cluster runs)
+- All Fig. 1 Gensim runs rerun on cinder (`scripts/step0/run_fig1_cluster.sh`, 70/70); expected-BA optima solved
+  numerically for uniform starts, 15/15 accepted (`scripts/sampled_target/optimum_ba_uniform.py` ->
+  `results/step0/optimum_ba_uniform.json`): mean balanced norm 1.305 / 1.261 / 1.276, degree-bin medians within 0.6%.
+- Old vs new per bin: `results/step0/compare_walk_starts.json` (BlogCatalog defaults lowest bin 2.264 -> 2.533; BA
+  reused and fresh runs and hep-th unchanged to 3 decimals; organizations' low-strength bins now populated).
+- Fig. 1 and S3 regenerated; main.tex Fig. 1 caption, Sec. III B and Fig. 2(a) numbers (133%, 11%, 4–11%) updated;
+  Murray min count now removes 9% of BlogCatalog nodes (was 12%). Old fig1c_fresh.json in
+  `archive/walk_starts_degree_2026-12-10/results/paper_figs/`. Addresses mock-review T-010 (#54) item 9.
+- Part 3 lanes switched to `run_part3_claim.sh` (shared pool, cinder takes ember's queued optima when free).

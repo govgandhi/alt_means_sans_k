@@ -23,7 +23,7 @@ from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gensim.models import Word2Vec  # noqa: E402
-from gensim_training import require_correct_blas  # noqa: E402
+from gensim_training import require_blas_within  # noqa: E402  (all Gensim runs on ember since 2026-12-17)
 from simulate_norm_frequency import balanced_left_norm  # noqa: E402
 
 COLUMNS = {
@@ -100,7 +100,7 @@ def main() -> None:
     settings = COLUMNS[a.column] | dict(
         sg=1, hs=0, alpha=0.025, min_alpha=1e-4, workers=1, seed=a.seed
     )
-    require_correct_blas()
+    require_blas_within()
     with threadpool_limits(1):
         model = Word2Vec(**settings)
         model.build_vocab(corpus)

@@ -9,20 +9,18 @@ PLAN.md wins.
 | File | PLAN point | What it is |
 |---|---|---|
 | `evidence_inventory.md` | all | **Master evidence ledger**: every result, its strength and file. Read first. |
-| `findings_for_draft.md` | 2–3 | Older ledger (2026-11-20) that PLAN.md cites; superseded by the inventory. |
 | `training_part_findings.md` | 3–4 | BlogCatalog training part: smooth walk, lag, two channels. Primary write-up. |
 | `blogcatalog_split_findings.md` | 3.2–3.3 | Optimum vs remainder split on BlogCatalog. Primary write-up. |
 | `structure_noise_split.md` | 3.1 | DCSBM split (structure vs noise). |
 | `dcsbm_exponent_protocol.md` | 3.1–3.2 | Degree only in context vectors, at the predicted rate. |
 | `sampled_target_stage0_protocol.md` | 2.4, 3.2 | Expected loss on a sampled graph: Gensim loss check, rank-d optimum checks. |
 | `ba_turnover_theory.md` | 2, 4 | BA training theory log (2461 lines). Read its status block at line ~2054 ("STATUS 2026-11-20") first; do not load it whole. |
-| `norm_theory_notes.md` | 4.3 | Step-size hub cap (PR #62). |
 | `mode_interaction_protocol.md` | 2.3, 4.1 | BA noise modes. |
 | `overnight_spec.md` | 4 | Frozen rules of the 2026-12-04 overnight runs (clock test: failed across degree bins). |
-| `linkpred_protocol.md` | — | 2026-12-02 link-prediction test. **Set aside 2026-12-06** (owner): no check that trained and optimal curves differ at the settings tested; results in `results/sampled_target/linkpred/` must not be cited. Replaced by PLAN 5.3. |
 | `downstream_tasks_survey.md` | 5.3 | Literature survey of norm-sensitive downstream tasks (T1–T7), with verification level per source. |
-| `paper_narrative.md` | — | Working narrative; subordinate to PLAN.md. Its §5 clock framing failed on 2026-12-04. |
 | `evidence_design.md` | — | Figure and gate run plan; subordinate to PLAN.md; used by `scripts/factorial/`. |
+| `clock_expected_protocol.md` | 5.1 | Equal-clock test on the expected graph of BlogCatalog's degrees (frozen 2026-12-08). |
+| `cp_norm_pmi_hypothesis.md` | 4 | Core-periphery: what the optimal norm matches (exploratory, 2026-12-10). Every V-free predictor failed; the weighted fit is the stationarity identity, not a predictor. |
 
 ## Reference: YY's embedding-geometry branch (PR #69), outside PLAN.md
 
@@ -76,3 +74,22 @@ their numbers in GG_draft without re-verification.
   `paper/current/`. Notes, reports and mock reviews dated before 2026-12-07 that cite `paper/current/` mean this folder.
 - Superseded draft figures `fig1_problem.pdf` and `fig_linkpred.pdf` (replaced by `fig1_problem_v2.pdf` and
   `fig3_linkpred.pdf`) are in `paper/archive/20261207_superseded_figures/`.
+
+## Archived (`archive/core_periphery_v1/`, 2026-12-09)
+
+- First core-periphery specificity precheck (50 communities, ER cores, mixed periphery). Superseded: its rule
+  counted foreign edges rather than communities touched, and its many spread periphery nodes bridged the communities.
+  Replaced by `scripts/core_periphery/precheck.py` (clique cores, few probes of one degree).
+
+## Archived (`archive/analysis_stale_20261211/`, 2026-12-11)
+
+- `findings_for_draft.md`: superseded by `evidence_inventory.md`.
+- `linkpred_protocol.md`, `linkpred_design.md`: link prediction set aside 2026-12-06; results must not be cited.
+- `paper_narrative.md`: its clock framing failed 2026-12-04; PLAN.md is the narrative.
+- `norm_theory_notes.md`: step-size hub cap at window 1 (PR #62); window 1 is out of scope.
+- `mock-review/` (formerly repo root): the 2026-11-12 mock review of the old manuscript. `.review.toml`'s
+  optional mock pass would write a new `mock-review/TRACKER.md` at the root.
+- Path references in INDEX, `evidence_design.md`, `norm_prior_work.md`, `scripts/sampled_target/linkpred.py`,
+  `run_linkpred.sh` and `results/norm_synthesis/sources/walkthrough.html` were updated.
+- The old-manuscript notes (above) stay in `analysis/`: scripts, results READMEs, tests and a hash manifest
+  point at them by path.

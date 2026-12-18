@@ -26,7 +26,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/paper_figs"))
 import matplotlib.pyplot as plt  # noqa: E402
-from style import (INK, MUTED, NETWORK_COLORS, NETWORK_MARKERS, OPTIMUM, PAGE, SETTING_LABELS, SETTING_MARKERS,
+from style import (MS, SETTING_LS, INK, MUTED, NETWORK_COLORS, NETWORK_MARKERS, OPTIMUM, PAGE, SETTING_LABELS, SETTING_MARKERS,
                    SETTINGS, balanced_center, binned,  # noqa: E402
                    log_bins, panel, series, setup)
 
@@ -71,14 +71,14 @@ def main() -> None:
 
     # (a) expected BA graph with fresh walks every epoch; y-range as Fig. 1(c) (the same runs with one reused corpus)
     from fig1 import seed_bins
-    opt_ba = json.loads((ROOT / "results/step0/optimum_ba.json").read_text())
+    opt_ba = json.loads((ROOT / "results/step0/optimum_ba_uniform.json").read_text())
     lo, hi = [], []
     for col in SETTINGS:
         def curve(folder):
             runs = [np.load(f) for f in sorted((ROOT / folder).glob(f"ba_{col}_s*.npz"))]
             return seed_bins([(r["x"].astype(float), r["balanced_norm"]) for r in runs])
         x, m, se, n = curve("results/step0/runs_fresh")
-        series(e, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se,
+        series(e, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se, ls=SETTING_LS[col],
                label=SETTING_LABELS[col].replace(" settings", ""))
         ox, om, _, _ = seed_bins([(np.array(r["degree"], float), np.array(r["norm"]["gensim"]))
                                   for r in opt_ba["settings"][col]["runs"]])
@@ -115,7 +115,7 @@ def main() -> None:
         x, r, n, gap, seeds = network(name, folder)
         bad = gap > ACCEPT
         label = name + (f" (starts differ {100 * gap:.2f}%)" if bad else "")
-        series(b, x, r, n, col, mk, ls="--" if bad else "-", label=label, hollow_all=bad)
+        series(b, x, r, n, col, mk, ls="--" if bad else "-", label=label)  # dashes alone mark an unaccepted optimum (#52)
         report[name] = dict(degree=x.tolist(), ratio=r.tolist(), nodes=n.tolist(), start_gap=gap, seeds=seeds)
     b.axhline(1, color=OPTIMUM, lw=1.0, zorder=1)
     b.set_xscale("log")

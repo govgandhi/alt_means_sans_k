@@ -28,6 +28,15 @@ def require_correct_blas() -> None:
         ) from error
 
 
+def require_blas_within(tol: float = 1e-6) -> float:
+    """blog.py's rule (2026-12-01): exact equality fails on ember (a uniform 7e-7 relative bias in every OpenBLAS
+    kernel), accepted as far below Gensim's sigmoid-table step (0.012). Returns the largest relative error."""
+    err = max(abs(v / float(k) - 1) for k, v in blas_check(strict=False)["dot_products"].items() if float(k))
+    if err >= tol:
+        raise RuntimeError(f"Gensim BLAS dot product off by {err:.1e} relative (limit {tol:.0e})")
+    return err
+
+
 def set_negative_table(
     model: Word2Vec, counts_by_node: np.ndarray | None = None
 ) -> None:
