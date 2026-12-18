@@ -71,7 +71,7 @@ def main() -> None:
 
     # (a) expected BA graph with fresh walks every epoch; y-range as Fig. 1(c) (the same runs with one reused corpus)
     from fig1 import seed_bins
-    opt_ba = json.loads((ROOT / "results/step0/optimum_ba.json").read_text())
+    opt_ba = json.loads((ROOT / "results/step0/optimum_ba_uniform.json").read_text())
     lo, hi = [], []
     for col in SETTINGS:
         def curve(folder):

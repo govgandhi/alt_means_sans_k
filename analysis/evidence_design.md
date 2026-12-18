@@ -5,7 +5,7 @@
 
 One plan from the first figure to the last. Every branch that has been settled is closed at a named gate, so
 later experiments run only on what survives. Standards (graphs, settings, epochs, seeds, measures) are fixed
-once, with reasons, and apply to every run. Narrative: `analysis/paper_narrative.md`.
+once, with reasons, and apply to every run. Narrative: `archive/analysis_stale_20261211/paper_narrative.md`.
 
 ---
 

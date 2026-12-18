@@ -2,7 +2,7 @@
 
 (a) The existing Fig. 1(c) runs: one corpus (10 x N walks of 80 tokens) reused every epoch (results/step0/runs).
 (b) The same runs with a fresh corpus every epoch, nothing else changed (results/step0/runs_fresh, train_fresh.py).
-Dotted: exact optimum of Gensim's expected loss per setting (results/step0/optimum_ba.json); dashed: Qiu et al.
+Dotted: exact optimum of Gensim's expected loss per setting, uniform walk starts (results/step0/optimum_ba_uniform.json); dashed: Qiu et al.
 Points: per-seed bin means (4 log bins per decade, >= 10 nodes in every seed), mean +/- s.e. over 5 seeds;
 hollow = fewer than 30 nodes in some seed. Same binning and style as Fig. 1.
 Output: results/paper_figs/fig1c_fresh.{pdf,png,json}
@@ -31,7 +31,7 @@ def curve(folder: str, col: str):
 
 def main() -> None:
     setup()
-    opt = json.loads((ROOT / "results/step0/optimum_ba.json").read_text())
+    opt = json.loads((ROOT / "results/step0/optimum_ba_uniform.json").read_text())
     fig, (a, b) = plt.subplots(1, 2, figsize=(PAGE, 2.6), constrained_layout=True, sharey=True)
     report = {}
     for ax, folder, title, letter in ((a, "results/step0/runs", "One corpus reused every epoch (Fig. 1c)", "a"),

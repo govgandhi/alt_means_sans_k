@@ -1,7 +1,7 @@
 # Prior work on the norm–frequency curve, and what we can claim
 
 Literature check of 2026-11-23 for the norm tests (fresh corpus, matched-τ step sizes, window matching, specificity, animation) and the PRE manuscript.
-The test scripts named below are in `scripts/norm_tests/` and `scripts/norm_theory/`, with summaries in `results/norm_tests/` and `results/norm_theory/`; the theory and its checks are in `analysis/norm_theory_notes.md`.
+The test scripts named below are in `scripts/norm_tests/` and `scripts/norm_theory/`, with summaries in `results/norm_tests/` and `results/norm_theory/`; the theory and its checks are in `archive/analysis_stale_20261211/norm_theory_notes.md`.
 
 Training settings, named by what they change:
 
@@ -17,7 +17,7 @@ Searches used OpenAlex (keyword and `cites:` filters on Schakel & Wilson, Wilson
 - Norm tracks context specificity (KL) at fixed frequency: Wilson & Schakel (2015) showed this causally in text, and Oyama et al. (2023) derived an approximation at the SGNS optimum.
 - No prior work found on: step size at fixed summed learning rate, the gradient-flow limit, corpus reuse as the source of a hump, the window acting beyond update count, or Gensim's score clipping.
 - No theorem anywhere covers the inverted U of trained SGNS norms; existing theory is either at the optimum (Oyama, Zipfian whitening, Arora) or for gradient flow without frequency weighting (Karkada et al.).
-- Step-size mechanism (new, `analysis/norm_theory_notes.md`): gradient flow plus Smith et al.'s first-order SGD penalty reproduces matched-τ SGD on the PR #36 graphs at every tested step size, node by node; the context-gradient term, ‖w‖² × squared pair errors, carries it, and it shortens hubs because they make the most updates on the least certain pairs.
+- Step-size mechanism (new, `archive/analysis_stale_20261211/norm_theory_notes.md`): gradient flow plus Smith et al.'s first-order SGD penalty reproduces matched-τ SGD on the PR #36 graphs at every tested step size, node by node; the context-gradient term, ‖w‖² × squared pair errors, carries it, and it shortens hubs because they make the most updates on the least certain pairs.
   Cancelling the penalty during SGD restores gradient-flow lengths (knockout).
   The shortening costs almost no loss, so it persists after a switch to small steps; this explains learning-rate history.
   A matched-step sweep separates two sources of the falling side: the penalty dominates in the one-hop setting (BlogCatalog, hep-th) and in hep-th at window 5, and the specificity target dominates on BlogCatalog at window 5.
@@ -83,7 +83,7 @@ BlogCatalog seeds 0 and 1 agree to within 0.03 on every readout, so one seed is 
   Population geometry (degree cancellation at unigram negatives, credited to Davison, Morgan & Ward 2024), the realized-graph score target, a two-force response model that is a framework rather than a derivation, and a boundary result that near-optimal loss can leave norm shapes unsettled.
   None of it derives the trained curve.
 
-Follow-up tests of the Smith et al. mechanism are in `analysis/norm_theory_notes.md` and the explainer; the first-order penalty, written out for Gensim's update, reproduces SGD across ε = 0.000625–0.025.
+Follow-up tests of the Smith et al. mechanism are in `archive/analysis_stale_20261211/norm_theory_notes.md` and the explainer; the first-order penalty, written out for Gensim's update, reproduces SGD across ε = 0.000625–0.025.
 An early correlational check (`stepsize_specificity.py`, PR #36 graphs, 5 seeds): relative to gradient flow at τ = 0.0628, the extra shrinkage at constant rate 0.025 tracks degree (Spearman −0.82).
 At fixed degree, more specific nodes shrink slightly less (within-bin Spearman 0.27), but KL adds almost nothing once degree is in the regression (standardized coefficients −0.109 for log degree, 0.005 for KL).
 KL is the wrong functional: the penalty per update depends on how close each pair is to chance, the average of r/(1 + r) with r = 5e^(−PMI), which predicts within-bin shrinkage on the PR #36 graphs and hep-th and fails on BlogCatalog.

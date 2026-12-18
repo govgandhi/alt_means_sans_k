@@ -3,15 +3,18 @@
 (a) Balanced norm / mean (Appendix B of the draft) against each data set's own frequency (node degree; node strength for organizations; word
     count for hep-th) at Gensim defaults, one series per data set: walks on
     Murray et al.'s organization-flow network (x = node strength), hep-th words, BlogCatalog (5 seeds each, as in
-    (b)-(c)), and the link-prediction networks wiki-Vote, ca-AstroPh and Cora (full graph, one seed, one reused
-    corpus with uniform starts). Colour and marker = data set; networks as in Fig. 2(b).
+    (b)-(c)), and the link-prediction networks wiki-Vote, ca-AstroPh and Cora (full graph, seed 0, one reused
+    corpus; blog.py `train defaults normal`, Gensim's tables from that corpus). Colour and marker = data set; networks as in Fig. 2(b).
 (b) BlogCatalog: balanced norm / mean against degree under the three settings.
 --raw: Supplemental Fig. S3, panels (a)-(b) with the raw norms Gensim returns (figS3_raw_norms.{pdf,png}).
 (c) Expected Barabasi-Albert graph: balanced norm against degree under the three settings; dotted = exact optimum
-    of Gensim's expected loss per setting (optimum_ba.json), dashed = Qiu et al.'s full-rank optimum; inset zooms.
+    of Gensim's expected loss per setting under uniform walk starts (optimum_ba_uniform.json, from
+    scripts/sampled_target/optimum_ba_uniform.py), dashed = Qiu et al.'s full-rank optimum; inset zooms.
 Points: per-seed bin means, then mean +/- s.e. over 5 seeds ((a) organizations: s.e. over organizations);
 4 log bins per decade, >= 10 tokens in every seed; hollow = < 30 tokens in some seed.
-Inputs: results/step0/runs/{text,blog,ba}_{A,B,SW}_s*.npz, results/step0/optimum_ba.json, Murray et al. factors and
+Every walk corpus starts 10 walks at every node (analysis/walk_starts_uniform_spec.md); runs from the cluster.
+Inputs: results/step0/runs/{text,blog,real,ba}_{A,B,SW}_s*.npz, results/step0/optimum_ba_uniform.json,
+results/linkpred_pilot/{wiki-Vote,ca-AstroPh,subelj-cora-cora}/{graph.npz,defaults/seed0/normal_s0.npz}, Murray et al. factors and
 sizes (data/external/pnas_murray2023/extracted/...).
 Output: paper/current/figures/fig1_problem_v2.{pdf,png}
 Run: .venv/bin/python scripts/paper_figs/fig1.py [--raw]
@@ -67,11 +70,21 @@ LINKPRED = [("wiki-Vote", "wiki-Vote", 1), ("ca-AstroPh", "ca-AstroPh", 2), ("Co
 
 
 def pilot(folder: str):
-    """Link-prediction networks, full graph: norm / mean of Gensim-default vectors (one seed, one reused corpus)."""
-    t = np.load(PILOT / folder / "normal_s0.npz")
-    keep = t["kept"].astype(bool)
-    x, y = t["degree"][keep].astype(float), t[PFIELD][keep]
-    return seed_bins([(x, y / y.mean())])
+    """Link-prediction networks, full graph: norm / mean of Gensim-default vectors (seed 0, one reused corpus)."""
+    t = np.load(PILOT / folder / "defaults/seed0/normal_s0.npz")
+    g = np.load(PILOT / folder / "graph.npz")
+    degree = np.diff(g["indptr"]).astype(float) if np.all(g["data"] == 1) else None
+    assert degree is not None, f"{folder}: weighted graph, degree is not the row count"
+    keep = np.abs(t["U"]).sum(1) > 0  # nodes in Gensim's vocabulary (rows of absent nodes are zero)
+    y = balanced(t["U"][keep], t["V"][keep]) if not RAW else np.linalg.norm(t["U"][keep], axis=1)
+    return seed_bins([(degree[keep], y / y.mean())])
+
+
+def balanced(U: np.ndarray, V: np.ndarray) -> np.ndarray:
+    qu, ru = np.linalg.qr(U)
+    _, rv = np.linalg.qr(V)
+    a, s, _ = np.linalg.svd(ru @ rv.T)
+    return np.linalg.norm(qu @ a * np.sqrt(s), axis=1)
 
 
 def murray():
@@ -90,7 +103,7 @@ def murray():
 
 def main() -> None:
     setup()
-    opt = json.loads((ROOT / "results/step0/optimum_ba.json").read_text())
+    opt = json.loads((ROOT / "results/step0/optimum_ba_uniform.json").read_text())
     fig, axes = plt.subplots(1, 2 if RAW else 3, figsize=(PAGE * (2 / 3 if RAW else 1), 2.35), constrained_layout=True)
     a, b = axes[:2]
     c = None if RAW else axes[2]
