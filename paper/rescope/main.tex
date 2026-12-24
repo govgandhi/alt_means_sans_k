@@ -1,0 +1,206 @@
+% Rescoped skeleton v3 (2026-12-18), newman-pre-writing style. NOT the submitted draft.
+% Structure: simplest optimum first, then add finite settings, then the rank limit, then training.
+% [GG] = owner comment on v2; "->" = how v3 answers it. Placeholders describe evidence; experiments are not planned in this version.
+\documentclass[aps,pre,reprint,superscriptaddress,longbibliography]{revtex4-2}
+\input{../current/preamble}
+\newcommand{\placeholder}[2]{\noindent\fbox{\parbox{0.95\linewidth}{\small\textbf{Placeholder: #1.}\\ #2}}}
+
+\begin{document}
+\title{The exact optimum of random-walk embeddings is blind to frequency}
+\input{../current/authors}
+
+\begin{abstract}
+% TODO: write last.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Random-walk embeddings assign each node \(i\) of a network a vector \(u_i\in\R^d\) by training skip-gram with negative sampling (SGNS) on walks over the network~\cite{perozzi2014deepwalk,grover2016node2vec}.
+Two features of these vectors are commonly read as properties of the nodes.
+Their directions group nodes by community~\cite{kojaku2024network,davison2024community,zhang2022exact}, and their lengths rise and fall with frequency~\cite{schakel2015measuring,murray2023unsupervised,oyama2022norm}.
+
+SGNS scores a pair of nodes by the dot product \(x_{ij}=u_i^\top v_j\) of a center vector and a context vector, and its loss depends on the vectors only through these scores.
+\citet{levy2014neural} showed that, when every score can be set independently, the loss is minimized by a shifted pointwise mutual information matrix, and \citet{qiu2018network} wrote that matrix in closed form for walks on a graph in the limit of infinitely long walks.
+% [GG] "The theory behind the first feature: rephrase, what theory of what?" -> named: the implicit-factorization result for the optimal scores (Levy-Goldberg, Qiu).
+Analyses of this optimal matrix under block models explain the first feature: nodes in the same block receive the same row of scores, so their vectors point the same way~\cite{davison2024community,zhang2022exact}.
+The same matrix says nothing about lengths, because the scores determine the vectors only up to a change of basis: replacing \(u_i\) by \(R^\top u_i\) and \(v_j\) by \(R^{-1}v_j\), for any invertible \(R\), leaves every score and the loss unchanged while changing every length.
+% [GG] "Are you making shit up?" -> I was imprecise. The loss depends only on the scores at any dimension, so it never fixes lengths by itself; the dependence on the "limit" was wrong. Checked numerically (scratchpad/gauge_check.py): same scores, different norms.
+A length is therefore defined only after a convention fixes this freedom, and a comparison of lengths between two embeddings is meaningful only under the same convention, or for quantities the convention does not affect.
+% [GG] "not clear why they have to be gauge invariant" -> the paragraph above now says why.
+
+% [2026-12-23 seed reading] New paragraph from full-text reading of Modell 2021, Sanna Passino 2022, Papadopoulos 2012. Placement provisional.
+Spectral embeddings of block models give an exact precedent for how degree and community divide between length and direction.
+In a degree-corrected stochastic block model (DCSBM) written as a random dot product graph, node \(i\) of block \(b_i\) has latent position \(\theta_i\nu_{b_i}\), so each block lies on a ray from the origin~\cite[Def.~3.2]{modell2021spectral}.
+The adjacency spectral embedding estimates these positions; degree sets the distance along the ray and community sets the ray's direction~\cite[Sec.~2.3]{sannapassino2022spectral}.
+How much of degree remains depends on the matrix that is embedded.
+With \(t_i\) the expected degree, the symmetric Laplacian estimates \(\theta_i\nu_{b_i}/\sqrt{t_i}\) and the random-walk Laplacian \(D^{-1}A\) estimates \(\theta_i\nu_{b_i}/t_i\), which is the same point for every node of a block~\cite[Sec.~1 and Corollary~4.3]{modell2021spectral}.
+Degree still enters the random-walk embedding through its error, whose scale in the sparse regime is inversely proportional to expected degree~\cite[Sec.~1]{modell2021spectral}.
+Methods built on the adjacency or symmetric Laplacian therefore project rows onto the unit sphere before clustering~\cite{qin2013regularized,lei2015consistency}, or cluster on spherical coordinates alone~\cite{sannapassino2022spectral}.
+Network geometry builds the same split into its generative model: in the popularity--similarity model the expected degree of a node scales as \(e^{R-r}\), with \(r\) its radial coordinate and \(R\) the current radius of the disc, and its angular coordinate encodes similarity~\cite{papadopoulos2012popularity}.
+These results concern spectral embeddings and generative models; they do not determine where the SGNS objective places degree.
+% TODO: Zhang & Tang [zhang2022exact, Remark 4] extend exact recovery to the DCSBM only for "sufficiently homogeneous" theta_i, without spherical projection; decide whether to state here.
+
+Accounts of the second feature tie length to frequency at the optimum of a generative model~\cite{arora2016latent}, or to the information in a node's contexts at the SGNS optimum~\cite{oyama2022norm}, and blame training for the rare items that depart from it~\cite{oyama2022norm,murray2023unsupervised,zhang2018improve}.
+% [2026-12-23 seed reading] Two sentences below from full text of Mimno & Thompson 2017 (Sec. 3, Figs. 2 and 6) and Mu & Viswanath 2018 (Sec. 2, Fig. 2).
+In trained word vectors frequency is not confined to lengths.
+SGNS word vectors share a large positive inner product with their mean vector and point away from the context vectors, and the angle between the two sets is set by the number of negative samples~\cite[Figs.~2, 5 and~6]{mimno2017strange}.
+After the common mean vector is removed, the top two principal directions of word vectors track unigram probability~\cite[Fig.~2]{mu2018allbutthetop}.
+Trained embeddings differ from the setting of these results in three ways: walks are finite and sampled with Gensim's rules, the dimension \(d\) is much smaller than the number of nodes, and training stops before it converges.
+We add these ingredients one at a time to the exact optimum.
+
+The central result holds through all of them.
+At any dimension and under all of Gensim's sampling rules, the optimal center vector of a node depends on the node only through the distribution of its contexts, never through how often it occurs (Sec.~\ref{sec:rank}).
+The objective is blind to frequency.
+Community, and every other property of a node's surroundings, can therefore set the direction and the length of the optimal vector, but frequency cannot, except through the way it changes a node's contexts.
+This turns the norm--frequency curve into a test: among nodes whose contexts are alike, any dependence of the trained norm on frequency did not come from the objective.
+We locate where it does come from by changing one feature of the training procedure at a time and showing which change removes it (Sec.~\ref{sec:training}).
+% [v4] Replaces v3's claim that frequency returns through the rank limit's weights: that was wrong. Scaling a node's whole row of counts does not move its minimizer (round4_theory.md R1; checked in scratchpad/freq_invariance.py).
+
+\begin{figure}[t]
+\placeholder{Fig.~1. Norms follow frequency in practice, even where the objective says they should not}{(a) Trained norm against frequency for words, organizations and several networks, all at Gensim defaults: the familiar rise-and-fall curve, with different shapes. [exists]
+(b) Expected Barab\'asi--Albert graph: the optimal norm is a flat line (every node has the same optimal vector), and the trained norms under three training settings are three different curves above it. [exists]
+Message: the curve cannot be read off the graph alone, since on this graph the objective predicts no curve at all.}
+% [GG] "not the appropriate use of the expected BA curve" -> BA moved here, as the opening puzzle only.
+\end{figure}
+
+\section{The idealized optimum}
+\label{sec:ideal}
+
+\subsection{Loss and optimal scores}
+SGNS reads walks over the graph and, for each pair of nodes \((i,j)\) that co-occur within a window, raises the score \(x_{ij}\), and for each such pair lowers the scores of \(k\) pairs \((i,j')\) with \(j'\) drawn from a noise distribution \(q\).
+With \(J_{ij}\) and \(N_{ij}\) the expected numbers of positive and negative pairs, the expected loss is
+\begin{equation}
+    \mathcal{L}(U,V) = -\sum_{i,j}\bigl[J_{ij}\log\sigma(x_{ij}) + N_{ij}\log\sigma(-x_{ij})\bigr].
+    \label{eq:loss}
+\end{equation}
+Each term involves one score, so when every score can be set independently each is minimal at
+\begin{equation}
+    x^\star_{ij}=\log\frac{J_{ij}}{N_{ij}} .
+    \label{eq:optimal-score}
+\end{equation}
+In the idealized limit, walks are infinitely long and start from the stationary distribution \(\pi_i=k_i/2E\), the window has fixed width \(W\), and negatives are drawn in proportion to degree.
+Then \(J_{ij}\propto\pi_i\sum_{r=1}^{W}(P^r)_{ij}\) with \(P=D^{-1}A\), \(N_{ij}\propto k\,\pi_i\pi_j\), and Eq.~\eqref{eq:optimal-score} is the matrix of \citet[Theorem~2.3]{qiu2018network}, the shifted pointwise mutual information of \citet[Eq.~6]{levy2014neural}.
+The center's frequency \(\pi_i\) appears in both \(J_{ij}\) and \(N_{ij}\) and cancels: \(x^\star_{ij}\) depends only on the distribution of \(i\)'s contexts.
+
+\subsection{Vectors, and the convention that fixes their lengths}
+\label{sec:gauge}
+Equation~\eqref{eq:optimal-score} fixes the score matrix \(M=UV^\top\), not \(U\) and \(V\).
+We fix the freedom described in the Introduction with balanced factors, \(U^\top U=V^\top V\), for which
+\begin{equation}
+    \norm{u_i}^2=\bigl[(MM^\top)^{1/2}\bigr]_{ii}.
+    \label{eq:balanced}
+\end{equation}
+Balanced factors leave only an orthogonal rotation free, which changes neither lengths nor cosines.
+A consequence used throughout: two nodes with identical rows of \(M\) have identical balanced vectors, in length and direction.
+Equation~\eqref{eq:balanced} depends on the whole of \(M\), so a balanced length is a property of the node within the graph, not of its row alone.
+
+\subsection{Degree and community in the idealized optimum}
+Take an expected degree-corrected block model, \(A_{ij}=\theta_i\theta_jB_{b_ib_j}\), where \(b_i\) is the block of \(i\) and \(\theta_i\) sets its degree.
+A walk at \(i\) moves to \(j\) with probability proportional to \(\theta_jB_{b_ib_j}\), so the transition depends on \(i\) only through its block, and
+\begin{equation}
+    x^\star_{ij}=\log G_{b_ib_j},
+    \label{eq:ideal-block}
+\end{equation}
+with \(G\) a function of the blocks alone; this is the block-constant optimum of \citet[Lemma~S9]{davison2024community}. % TODO: write G explicitly
+Every node in a block therefore has the same row of \(M\) and, by Sec.~\ref{sec:gauge}, the same optimal vector.
+In the idealized limit community sets the direction of a node's vector and its length, and degree sets neither.
+% [GG] "The point about the direction is not clear, what is the takeaway?" -> this sentence. It also holds for lengths, which v2 missed.
+The optimum shares this property with the random-walk Laplacian embedding of \citet[Corollary~4.3]{modell2021spectral}, which also places every node of a block at one point.
+Both are built from the transition matrix \(P=D^{-1}A\): here \(x^\star_{ij}\) depends on \(i\) only through row \(i\) of \(\sum_r P^r\), in which the starting node's degree has been divided out.
+In the adjacency spectral embedding, by contrast, degree sets the position along each block's ray~\cite{sannapassino2022spectral}.
+% [2026-12-23] Analogy is my reading (center frequency cancels in J/N, as row-normalization does in D^{-1}A); not stated in either paper. Owner to check.
+This is the baseline against which every later ingredient is measured: any dependence of the optimal or trained vectors on degree within a block has to come from finite sampling, the rank limit, or training.
+The expected Barab\'asi--Albert graph of Fig.~1 is the one-block case, so in this limit all its nodes share one vector.
+
+\section{Finite sampling}
+\label{sec:finite}
+A real run differs from the idealized limit in five sampling rules: walks have finite length \(L\) and start uniformly, the window shrinks at random, frequent nodes are subsampled, negatives are drawn from \(q_j\propto c_j^\alpha\) with \(\alpha\) usually \(0.75\), and Gensim skips a negative draw equal to the true context.
+The expected counts remain exact under all five.
+For \(n_w\) walks with start distribution \(s_0\) and \(s_t^\top=s_0^\top P^t\),
+\begin{align}
+    J_{ij} &= n_w\sum_{r=1}^{W}\rho_r\sum_{t=0}^{L-1-r}\bigl[(s_t)_i(P^r)_{ij}+(s_t)_j(P^r)_{ji}\bigr], \label{eq:J}\\
+    N_{ij} &= k\,q_j\Bigl(\textstyle\sum_\ell J_{i\ell}-J_{ij}\Bigr), \label{eq:N}
+\end{align}
+with \(\rho_r=(W+1-r)/W\); subsampling and the minimum count enter through Appendix~\ref{app:subsampling}, and Gensim's sigmoid table through Appendix~\ref{app:gensim}.
+A brute-force enumeration of corpora agrees with Eqs.~\eqref{eq:J}--\eqref{eq:N} to \(2\times10^{-13}\). % source: scripts/sampled_target/check_loss_formula.py [re-trace]
+
+For the expected block model with stationary starts, Eqs.~\eqref{eq:optimal-score}, \eqref{eq:J} and \eqref{eq:N} give
+\begin{equation}
+    x^\star_{ij} = \log G_{b_ib_j} + (1-\alpha)\log\theta_j + c - \log\Bigl(1-\frac{J_{ij}}{\sum_\ell J_{i\ell}}\Bigr).
+    \label{eq:finite-block}
+\end{equation}
+Each departure from the idealized limit enters in one identifiable place:
+\begin{itemize}
+\item The noise exponent adds \((1-\alpha)\log\theta_j\), which depends on the context node only. It is the same for every row of a block, so center vectors in a block stay identical; degree moves into the context vectors.
+\item Gensim's exclusion of negatives equal to the context adds the last term, which depends on both nodes and grows with \(\theta_j\). It is the only term in Eq.~\eqref{eq:finite-block} that makes rows within a block differ. % TODO size at n=10^4 (theory_check 5: 0.25 at n=120)
+\item Uniform starts change Eq.~\eqref{eq:finite-block} by terms of order \(1/L\) (\(5\times10^{-4}\) on the expected BA graph at \(L=40\)).
+\item Subsampling preserves the form of Eq.~\eqref{eq:finite-block} once a term \(\log\kappa_j\) is added, because Gensim draws negatives from counts taken before subsampling.
+\end{itemize}
+Finite sampling therefore keeps the idealized picture for center vectors, up to the context-exclusion term and terms of order \(1/L\). % exact, support/theory_check.md item 5 (checked on n=120)
+
+\section{The rank limit, and why frequency cannot enter}
+\label{sec:rank}
+With \(d\) much smaller than the number of nodes, the scores cannot all reach Eq.~\eqref{eq:optimal-score}, and we minimize Eq.~\eqref{eq:loss} over \(U,V\in\R^{n\times d}\), a weighted logistic principal component analysis~\cite{landgraf2017word2vec}.
+Write \(S_i=\sum_\ell J_{i\ell}\) for the number of positive pairs with center \(i\), which is proportional to its frequency, and \(p(j\mid i)=J_{ij}/S_i\) for the distribution of its contexts.
+By Eq.~\eqref{eq:N},
+\begin{equation}
+    J_{ij}=S_i\,p(j\mid i),\qquad N_{ij}=S_i\,k\,q_j\bigl[1-p(j\mid i)\bigr],
+    \label{eq:row-scaling}
+\end{equation}
+so the whole row \(i\) of the loss is \(S_i\) times a function of \(u_i\), of the context vectors \(V\), and of \(p(\cdot\mid i)\) alone:
+\begin{equation}
+    \mathcal{L}=\sum_i S_i\,\ell\bigl(u_i;V,p(\cdot\mid i)\bigr).
+    \label{eq:row-loss}
+\end{equation}
+At the optimum, each \(u_i\) minimizes its own term for the optimal \(V\), and multiplying a term by \(S_i>0\) does not move its minimizer.
+The term is strictly convex in \(u_i\) when \(V\) has full column rank, so the minimizer is unique.
+Two nodes with the same context distribution therefore have the same optimal center vector, in direction and in length, whatever their frequencies, at every rank \(d\).
+% exact; numerical check: two nodes with identical contexts and a factor-20 frequency difference get norms 2.5242 and 2.5245 at rank 4 (solver tolerance). scratchpad/freq_invariance.py
+Equation~\eqref{eq:row-scaling} holds under finite walks, the shrinking window, subsampling (which rescales \(S_i\) and changes \(p\), but keeps the product form), the noise exponent, and Gensim's context exclusion.
+Frequency does enter the context vectors, through \(q_j\), and through them the geometry every center vector lives in; it does not distinguish one center from another.
+
+The rank limit therefore does not separate the nodes of a block of an expected block model: their context distributions are identical, so their optimal vectors are identical at every rank.
+% round4_theory.md R2: within-block spread < 1% at rank d, same as full rank (toy, n=240, K=4).
+On a real graph, nodes of different degree usually have different contexts, and the optimal norm can vary with degree through them; Sec.~\ref{sec:training} separates this from frequency itself.
+
+\begin{figure*}[t]
+\placeholder{Fig.~2. The optimum is blind to frequency}{(a) Expected block model with heterogeneous degrees, center vectors in two dimensions coloured by block, marker size by degree, at three levels (idealized, finite sampling, rank \(d\)): every block is a single point at every level; only Gensim's context-exclusion term spreads it, slightly. Direction and length are set by block.
+(b) Nodes that share a context distribution but differ in frequency, in an expected block model and in a real graph (leaves attached to the same hub): optimal norms identical; trained norms spread with frequency.
+Message: the objective puts structure into the vector and leaves frequency out; frequency dependence among nodes with alike contexts comes from somewhere else. [(a) exact; (b) optimum side exact, trained side partly exists (BlogCatalog leaves, E38)]}
+\end{figure*}
+
+\section{Trained vectors against the prediction}
+\label{sec:training}
+% [GG] "what training adds" is circular -> removed. Trained minus optimum is never called a finding; the optimum is a prediction, and departures are attributed only by interventions.
+The optimal norms \(\norm{u^\star_i}\) and cosines \(\cos\theta^\star_{ij}\) are computed from the graph and the run's settings alone, without training, so they are a prediction of what the trained vectors show.
+Gensim does not minimize Eq.~\eqref{eq:loss}: it takes stochastic steps on one sampled corpus, reused every epoch, and stops after a fixed number of epochs.
+Each of these three features can be changed while the optimum stays fixed: a fresh corpus every epoch removes reuse, and more epochs, or a smaller step size, carry the optimization further.
+A departure of the trained vectors from the prediction is attributed to one of these features only if changing that feature removes it; a departure that no change removes is reported as unexplained.
+On the expected BA graph the prediction is a flat line, so every degree dependence of the trained norms in Fig.~1 is a departure, and the question is which change removes it.
+
+\begin{figure*}[t]
+\placeholder{Fig.~3. On real networks, frequency appears in trained norms where the objective forbids it}{Across the networks of the study: nodes are grouped by how alike their context distributions are; within each group, trained norm against frequency (slope expected zero from the optimum) and optimal norm against frequency (zero by the theorem, a check).
+Panel per network family, one point per network: the within-group frequency slope of trained norms.
+Message: in real embeddings, part of the norm--frequency curve is frequency acting where the objective cannot see it, and its size differs between networks; the rest follows contexts and is set by the graph. [hypothetical; needs a pre-set rule for "alike contexts"]}\end{figure*}
+
+\begin{figure*}[t]
+\placeholder{Fig.~4. Which feature of training puts frequency into the norm}{(a) Expected BA graph, where every node shares one context distribution: trained norms with one corpus reused and with fresh walks every epoch at the same total walks, against the flat optimum.
+(b) One real network, fresh walks: the within-group frequency slope of Fig.~3 as the number of epochs grows.
+(c) Within-community cosines of trained against optimal vectors.
+Message: frequency enters through how often a node is updated and how its one sampled corpus is reused, each shown by the change that removes it; directions are already at the optimum. Whatever no change removes is stated as unexplained. [(a) partly exists; (b) exists for BlogCatalog in a different form; (c) hypothetical]}\end{figure*}
+% Boundary conditions for this section: Gensim stops updating a pair once |x| >= 6, so u* is reachable only where its scores lie inside +-6; at window one, pairs that never co-occur have x* = -infinity.
+
+\section{Conclusion}
+% Written last.
+
+\appendix
+\section{Gensim's read-out}\label{app:gensim}
+% From current draft App. A; 1.4--3.1% loss gap between read-out and exact sigmoid.
+\section{Subsampling and minimum count}\label{app:subsampling}
+% From current draft App. B.
+\section{Solver and uniqueness}\label{app:solver}
+% Non-convex; five starts; acceptance on per-node balanced norms within 0.5%.
+
+\bibliography{../current/references,extra}
+\end{document}
