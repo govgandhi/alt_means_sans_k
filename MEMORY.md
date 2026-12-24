@@ -134,3 +134,49 @@ Write-up: `analysis/training_part_findings.md` (status of every claim, rules, fi
   Murray min count now removes 9% of BlogCatalog nodes (was 12%). Old fig1c_fresh.json in
   `archive/walk_starts_degree_2026-12-10/results/paper_figs/`. Addresses mock-review T-010 (#54) item 9.
 - Part 3 lanes switched to `run_part3_claim.sh` (shared pool, cinder takes ember's queued optima when free).
+
+## 2026-12-22 — Part 3 optima finished; 47 of 100 rejected and kept as rejected (owner)
+- All 100 Part 3 optima decided on ember (cinder's hand-off lanes exited at once: relative script path run from the
+  wrong directory, so ember ran the whole pool). 53 accepted, 47 rejected under the 0.5% start rule. All BlogCatalog
+  Fig. 2(b)/S2 (20) and sampled-BA stage0 (5) accepted. Rejected: every Cora unit (18; 25 of 54 starts hit the
+  300-round float64 cap with medians still moving 2.5e-4), AS 3/3, ca-AstroPh 12/18, BlogCatalog splits 9/15,
+  Bitcoin OTC 2/3, wiki-Vote 3/18. Worst bins are mostly high-degree bins of 12-67 nodes (BlogCatalog split0 also
+  degree 1, 413 nodes); final losses of the starts agree to about 6 digits.
+- Owner, 2026-12-22: report them as rejected (no threshold change, no fallback); draw them dashed in Fig. 2(c), Fig. 3.
+- train_run.py skips seeds with a rejected optimum, so 11 of 15 Fig. 2(c) runs never trained. Owner: train them;
+  new flag `--train-rejected`, launcher `scripts/sampled_target/run_fig2c_rejected.sh`.
+- Fig. 2(b)-(c) inputs extracted on the cluster by `scripts/paper_figs/fig2_inputs.py` ->
+  `results/paper_figs/fig2_inputs.npz`; optimum = start with the lowest final loss (as optimum_ba_uniform.py).
+  Note: train_run.py's own summary.npz compares against start 0, not the lowest-loss start; Fig. 2 uses vec files.
+- Fig. 3 scoring not started: the 5% gate and 0.005 AUC thresholds are "to be confirmed" in
+  `archive/analysis_stale_20261211/linkpred_design.md` (spec Part 4 still cites it at analysis/).
+
+## 2026-12-23 — PLAN.md archived, no replacement plan file (owner)
+- `paper/current/PLAN.md` (12-06 rewrite, never marked approved) moved to `archive/plan/PLAN_2026-12-06.md`.
+  Owner: too detailed and too old; detailed plans constrain more than they guide. It had gone stale (uniform
+  walk starts listed as left out; optima 1.304/1.259/1.275; Fig. 1 panel letters; replication still "need").
+- `paper/rescope/PLAN_final.md` is a set of checks, not a plan (owner). Combined with PLAN_smooth.md into
+  `paper/rescope/RESCOPE_PLAN.md` (a plan for the proposed rescoping only, for owner review); originals in
+  `paper/rescope/archive/`.
+- CLAUDE.md, analysis/INDEX.md and the pre-review skill now point to the draft instead.
+
+## 2026-12-23 — Stale context removed from orientation (owner)
+- CLAUDE.md no longer paraphrases the working question (the draft states it), no longer sends readers to
+  analysis/INDEX.md or the evidence ledger first, and drops "prediction of the remainder" from the contribution line.
+- Auto-memory: research-state notes (norm curve 11-24, training part 12-03/04, specificity, LFR screen) moved to an
+  unindexed archive; stale GG_draft/PLAN pointers fixed. distill-evidence skill rewritten short and generic.
+
+## 2026-12-23 — Figs. 1(a) and 2(a) now use an expected block model (owner)
+- Expected DCSBM (n = 3000; communities 1500/900/600; B 1 in, 0.05 out; theta Pareto, exponent 2.5), Gensim defaults,
+  5 seeds: `scripts/paper_figs/fig1c_sbm.py`, launchers `run_sbm_{cluster,epochs,dims,d3_reused}.sh` (ash), results
+  `results/illustration/sbm/` (summaries tracked; vectors stay on ash, /nobackup/gogandhi/alt_smooth_sbm). All optima accepted.
+- Fig. 1 reordered: (a) block model (reused corpus, optimum flat in degree per community), (b) BlogCatalog settings,
+  (c) data from earlier studies. Fig. 2(a): trained/optimal pooled over communities, reused d = 100 -> fresh d = 100
+  -> fresh d = 3. Paper files `fig1_problem_sbm`, `fig2_sbm`; the expected-BA versions are in archive/figures_superseded/,
+  the old Sec. III.A-B text in archive/paper_snippets/.
+- Epoch rule (written before running): reused part passed, fresh part failed (largest pooled bin ratio 1.064-1.069 at
+  10-20 epochs). d = 3 runs (fresh: side session; reused: approved spec) put reused and fresh on the optimum; no rule
+  was written for them, so the paper states them as measurements.
+- Exploratory, not in the paper (seed 0, scratch scripts): the d = 100 excess lies outside the optimum's rank-3 subspace;
+  real-network optima spread over most of the 100 dimensions. Open: block-model derivation in Sec. III.A needs the
+  owner's check; TODO on Gensim's +-6 skip for the block-model optimum.

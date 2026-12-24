@@ -1,0 +1,22 @@
+{
+ "git_commit": "unknown",
+ "host": "ash",
+ "python": "3.13.12",
+ "env": {
+  "PYTHONHASHSEED": "0",
+  "OMP_NUM_THREADS": "1"
+ },
+ "sha256": {
+  "scripts/paper_figs/fig1c_sbm.py": "ae09cf1768166097487ac805d7163badb63e53ee36a8645c0defd595bd7412e8",
+  "scripts/paper_figs/run_sbm_cluster.sh": "35cd6c5d1b13506ab8c5623ef661abe651bcb884ee0b2e55406cf0b5c2d8e4d3",
+  "scripts/sampled_target/blog.py": "b4b606cee5cc6dfd9a00dd4b58988c4092c395ad5725cfb1d529563ad274eaea",
+  "scripts/sampled_target/target.py": "792f6d73b892ac0f63968e5a6edcdfa0c3f2401494028a89defeecbc9b3a5acb",
+  "scripts/sampled_target/expected_graph.py": "b4c54208108cfa20d030ece3ff3aab86141136dee177e191e1e3480885b7a4a5",
+  "scripts/check_control_gensim.py": "0e424f7e1d3e3d8e170c848c991cb48bb665092def1c7c5c1567500ed4ac7d29"
+ },
+ "packages": {
+  "numpy": "2.4.1",
+  "scipy": "1.17.1",
+  "gensim": "4.4.0"
+ }
+}

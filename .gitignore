@@ -149,3 +149,6 @@ docs/_build/
 # PyBuilder
 target/
 build-check/
+# Block-model summaries behind Figs. 1(a) and 2(a) (per-node norms, 0.3 MB each).
+!results/illustration/sbm/summary_*.npz
+!results/illustration/sbm/graph.npz
