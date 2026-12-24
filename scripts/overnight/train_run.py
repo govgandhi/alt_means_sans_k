@@ -7,7 +7,9 @@ summaries exist at about 100 points.
 
 Waits until the optimum for (graph, SETTING) is accepted (OUT/SETTING/accepted.flag, written by accept.py);
 exits without training if it is rejected, or, for a fallback window (--fallback-for W), if window W was
-accepted instead.
+accepted instead. With --train-rejected it also trains when the optimum is rejected (owner, 2026-12-22: Fig. 2(c)
+draws networks with rejected optima dashed, so their runs must exist); the summary is then against start 0 of
+a rejected optimum, and status.json records optimum_rejected.
 
 Records (OUT/SETTING/runs/E{E}_s{SEED}/):
   summary.npz  per-node balanced length / optimal length, part along the optimal vector, part pointing
@@ -17,7 +19,7 @@ Records (OUT/SETTING/runs/E{E}_s{SEED}/):
   vec_e{k}.npz full centre and context vectors (float32, node order) at the start (k = 0) and each epoch end
   status.json  phase, % done, elapsed, time left (from this run's own pace), updated after every chunk
 Partial: summary.npz is rewritten after every epoch.
-Run: BLOG_OUT=... BLOG_GRAPH=... python -I scripts/overnight/train_run.py SETTING E SEED [--fallback-for W]
+Run: BLOG_OUT=... BLOG_GRAPH=... python -I scripts/overnight/train_run.py SETTING E SEED [--fallback-for W] [--train-rejected]
 """
 import json
 import math
@@ -57,14 +59,15 @@ def write_status(path: Path, **kw) -> None:
     path.write_text(json.dumps(dict(updated=time.strftime("%Y-%m-%d %H:%M:%S"), **kw)))
 
 
-def main(setting: str, E: int, seed: int, fallback_for: str | None) -> None:
+def main(setting: str, E: int, seed: int, fallback_for: str | None, train_rejected: bool = False) -> None:
     o = blog.out(setting)
     assert seed == blog.SEED, f"seed {seed} must match BLOG_SEED {blog.SEED} (its tables and optimum live in seed{blog.SEED}/)"
     run = o / "runs" / f"E{E}_s{seed}"
     run.mkdir(parents=True, exist_ok=True)
     status = run / "status.json"
     t_wait = time.time()
-    while not (o / "accepted.flag").exists():
+    rejected = train_rejected and (o / "rejected.flag").exists()
+    while not (o / "accepted.flag").exists() and not rejected:
         if (o / "rejected.flag").exists() or (fallback_for and (blog.out(fallback_for) / "accepted.flag").exists()):
             write_status(status, phase="skipped", reason="optimum rejected or fallback not needed")
             return
@@ -130,14 +133,14 @@ def main(setting: str, E: int, seed: int, fallback_for: str | None) -> None:
                          left_s=round(el / k * (total - k)), epoch=round(k / C, 2), of_epochs=E)
         np.savez(run / f"vec_e{e + 1}.npz", **dict(zip("UV", vectors())))
         save_summary()
-    write_status(status, phase="done", done_pct=100.0, elapsed_s=round(time.time() - t0), left_s=0)
+    write_status(status, phase="done", done_pct=100.0, elapsed_s=round(time.time() - t0), left_s=0, optimum_rejected=rejected)
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     fb = a[a.index("--fallback-for") + 1] if "--fallback-for" in a else None
     try:
-        main(a[0], int(a[1]), int(a[2]), fb)
+        main(a[0], int(a[1]), int(a[2]), fb, "--train-rejected" in a)
     except Exception as exc:  # recorded so the status table shows failures
         o = blog.out(a[0]) / "runs" / f"E{a[1]}_s{a[2]}"
         o.mkdir(parents=True, exist_ok=True)
