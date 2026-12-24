@@ -16,8 +16,13 @@ Every walk corpus starts 10 walks at every node (analysis/walk_starts_uniform_sp
 Inputs: results/step0/runs/{text,blog,real,ba}_{A,B,SW}_s*.npz, results/step0/optimum_ba_uniform.json,
 results/linkpred_pilot/{wiki-Vote,ca-AstroPh,subelj-cora-cora}/{graph.npz,defaults/seed0/normal_s0.npz}, Murray et al. factors and
 sizes (data/external/pnas_murray2023/extracted/...).
+--sbm: candidate with the expected block model as (a) and the data sets as (c) (order of graphs as Fig. 2); block model (results/illustration/sbm/summary_defaults_normal.npz, scripts/paper_figs/fig1c_sbm.py):
+    balanced norm against degree per community at Gensim defaults, trained (solid) and exact optimum (dotted), one hue in
+    three shades (one data set); written to fig1_problem_sbm.{pdf,png}, the paper's Fig. 1 since 2026-12-23
+    (fig1_problem_v2, expected BA as (c), is archived in archive/figures_superseded/).
 Output: paper/current/figures/fig1_problem_v2.{pdf,png}
-Run: .venv/bin/python scripts/paper_figs/fig1.py [--raw]
+--sbm --d3: the same with the block model at d = 3 (summary_d3_normal.npz; run_sbm_d3_reused.sh) -> fig1_problem_sbm_d3_preview.
+Run: .venv/bin/python scripts/paper_figs/fig1.py [--raw | --sbm [--d3]]
 """
 import csv
 import json
@@ -38,7 +43,11 @@ PNAS = ROOT / "data/external/pnas_murray2023/extracted"
 FACTORS = PNAS / "derived/Derived/Embeddings/precedence/factors/d300_ws1_precedence_w2vfactors.csv"
 SIZES = PNAS / "additional/Additional/2008-2019_inst_sizes.txt"
 RAW = "--raw" in sys.argv  # Supplemental Fig. S3: (a)-(b) with the raw norms Gensim returns
-OUT = ROOT / ("paper/current/figures/figS3_raw_norms.pdf" if RAW else "paper/current/figures/fig1_problem_v2.pdf")
+SBM = "--sbm" in sys.argv  # candidate (c): expected block model instead of expected BA
+D3 = "--d3" in sys.argv  # with --sbm: block model at d = 3 (blog.py SETTINGS d3), the rank of its optimum
+SBM_SHADES = ["#3f1d78", "#7a5cb8", "#b3a3dc"]  # one hue (no network uses purple), dark = largest community
+OUT = ROOT / ("paper/current/figures/figS3_raw_norms.pdf" if RAW else
+              "paper/current/figures/fig1_problem_sbm" + ("_d3_preview" if D3 else "") + ".pdf" if SBM else "paper/current/figures/fig1_problem_v2.pdf")
 FIELD, PFIELD, YLAB = ("raw_norm", "norm_raw", "raw norm / mean") if RAW else ("balanced_norm", "norm_balanced", "balanced norm / mean")
 
 
@@ -107,6 +116,9 @@ def main() -> None:
     fig, axes = plt.subplots(1, 2 if RAW else 3, figsize=(PAGE * (2 / 3 if RAW else 1), 2.35), constrained_layout=True)
     a, b = axes[:2]
     c = None if RAW else axes[2]
+    if SBM:  # block model first, data from earlier studies last: the order of graphs in Fig. 2
+        a, c = c, a
+    la, lc = ("c", "a") if SBM else ("a", "c")
 
     # (a) widespread: every data set at Gensim defaults; colour and marker = data set (networks as in Fig. 2(b))
     data = [("organizations", runs("real", "A", FIELD, True), *DATASET_STYLE["organizations"]),
@@ -121,12 +133,12 @@ def main() -> None:
     a.set_xlabel("frequency (degree, strength, or word count)")
     a.set_ylabel(YLAB)
     a.set_ylim(top=1.95)
-    panel(a, "a", "Across data, at Gensim defaults")
+    panel(a, la, "Data from earlier studies, Gensim defaults" if SBM else "Across data, at Gensim defaults")
 
     # (b) settings change the curve on the same data
     for col in SETTINGS:
         x, m, se, n = runs("blog", col, FIELD, True)
-        series(b, x, m, n, SETTINGS[col], SETTING_MARKERS[col], err=se, ls=SETTING_LS[col],
+        series(b, x, m, n, NETWORK_COLORS[0] if col == "A" else SETTINGS[col], SETTING_MARKERS[col], err=se, ls=SETTING_LS[col],  # defaults in BlogCatalog's colour, as (c) and Fig. 2
                label=SETTING_LABELS[col].replace(" settings", ""))
     b.legend(loc="upper left", handlelength=2.4, borderaxespad=0.2, handletextpad=0.4)
     b.set_xscale("log")
@@ -136,7 +148,30 @@ def main() -> None:
     b.set_ylabel(YLAB)
     panel(b, "b", "BlogCatalog: depends on settings")
 
-    if not RAW:
+    if SBM:
+        # (c) expected block model: optimum flat in degree within each community, trained norms are not
+        z = np.load(ROOT / f"results/illustration/sbm/summary_{'d3' if D3 else 'defaults'}_normal.npz")
+        deg, g, sizes = z["degree"], z["community"], z["sizes"]
+        seeds = sorted({k.split("_")[0] for k in z.files if k.startswith("s") and k.endswith("_trained")})
+        for k, shade in enumerate(SBM_SHADES):
+            sel = g == k
+            x, m, se, n = seed_bins([(deg[sel], z[f"{s}_trained"][sel]) for s in seeds])
+            series(c, x, m, n, shade, "o", err=se)
+            ox, om, _, _ = seed_bins([(deg[sel], z[f"{s}_optimum"][sel]) for s in seeds])
+            c.plot(ox, om, color=shade, ls=":", lw=1.3)
+            c.annotate(f"{sizes[k]:,} nodes", (ox[0], om[0]), xytext=(-3, 0), textcoords="offset points", ha="right",
+                       va="center", color=shade, fontsize=6.5)
+        c.plot([], [], color=MUTED, lw=1.1, marker="o", ms=3.6, label="trained, Gensim defaults" + (", d = 3" if D3 else ""))
+        c.plot([], [], color=MUTED, lw=1.3, ls=":", label="optimum")
+        c.legend(loc="upper left", handlelength=1.8, borderaxespad=0.2, handletextpad=0.4)
+        c.set_xscale("log")
+        plain_log_ticks(c)
+        c.set_xlim(left=c.get_xlim()[0] / 4)
+        c.set_ylim(top=c.get_ylim()[1] + 0.12)
+        c.set_xlabel("expected degree")
+        c.set_ylabel("balanced norm")
+        panel(c, lc, "Block model, d = 3" if D3 else "Block model: training adds degree")
+    elif not RAW:
         # (c) expected BA: flat optimum, trained curves are all training
         inset = c.inset_axes([0.14, 0.62, 0.38, 0.3])
         for col in SETTINGS:
@@ -161,7 +196,7 @@ def main() -> None:
         c.set_ylabel("balanced norm")
         panel(c, "c", "No degree in the optimum")
 
-    if not RAW:  # (a) and (b) carry their own legends; this one keys the optima in (c), above (c)
+    if not RAW and not SBM:  # (a) and (b) carry their own legends; this one keys the optima in (c), above (c)
         handles = [plt.Line2D([], [], color=MUTED, lw=1.3, ls=":", label="optimum (grey of its setting)"),
                    plt.Line2D([], [], color=INK, lw=0.8, ls="--", dashes=(4, 2), label="Qiu et al. optimum")]
         fig.legend(handles=handles, loc="outside upper right", ncol=2, handlelength=1.8, columnspacing=0.9,

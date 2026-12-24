@@ -54,6 +54,9 @@ SETTINGS = {
     # clock test (analysis/overnight_spec.md): defaults with only the window changed
     **{f"w{w}": dict(vector_size=100, window=w, shrink_windows=True, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5)
        for w in (3, 4, 7, 10)},
+    # block-model dimension check (scripts/paper_figs/run_sbm_dims.sh): defaults with only the dimension changed
+    **{f"d{d}": dict(vector_size=d, window=5, shrink_windows=True, ns_exponent=0.75, sample=1e-3, min_count=5, epochs=5)
+       for d in (3, 10, 30)},
 }
 # Window 1 on BlogCatalog: 99.25% of node pairs never co-occur (J = 0) and carry 79% of the negative
 # weight; their free optimal score is -infinity, so without Gensim's +-6 update cut-off the objective
@@ -290,7 +293,7 @@ def stage_optimum(setting: str, start: int, free: bool = False) -> None:
             prev = med
 
     rounds("f32", 40 if not free else 20, 1e-4)
-    if dev.type == "cuda":
+    if dev.type == "cuda" or os.environ.get("BLOG_F64") == "1":  # BLOG_F64=1: float64 stage on CPU too (small graphs)
         Jt, Nt = Jt.double(), Nt.double()
         U = U.detach().double().requires_grad_()
         V = V.detach().double().requires_grad_()

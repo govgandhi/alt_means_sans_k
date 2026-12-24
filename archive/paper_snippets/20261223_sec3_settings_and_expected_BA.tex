@@ -1,0 +1,55 @@
+% Superseded 2026-12-23: Sec. III.A-B of paper/current/main.tex before the block model replaced the expected BA graph in Figs. 1(a) and 2(a).
+\subsection{The curve depends on training settings}
+\label{sec:settings}
+
+We observe that vector norms trained using settings used by other works produces skip-gram embeddings that vary strongly with frequency.
+At Gensim's defaults, the norm rises and then falls with frequency in vectors of organizations trained on walks of academics' mobility~\cite{murray2023unsupervised}, in word vectors of hep-th abstracts~\cite{schakel2015measuring}, and in node vectors of four networks (Fig.~\ref{fig:problem}(a)).
+On the same data, the curve changes with the training settings (Fig.~\ref{fig:problem}(b)).
+Each of the three settings differs from the others in up to six parameters at once: dimension, window, negative-sampling exponent, subsampling, epochs, and minimum count.
+Settings change both the objective the embedding is trained towards and how far training gets, so this alone does not say how much of the curve is training.
+
+\subsection{An optimum without degree information}
+\label{sec:expected-graph}
+
+% --- PLAN 1.4 The curve appears even where the optimum contains no degree information ---
+To isolate training, we ask whether the curve still appears when the optimum carries no degree information.
+Take the expected graph of a Barab\'asi--Albert network~\cite{barabasi1999emergence}, which links nodes \(i\) and \(j\) with weight \(A_{ij}=k_ik_j/2E\), where \(k_i\) is the degree of \(i\) and \(2E=\sum_\ell k_\ell\).
+Since \(\sum_\ell A_{i\ell}=k_i\) (the sum includes the self-loop \(A_{ii}\)), a walk at \(i\) moves to \(j\) with probability
+\begin{equation}
+    P_{ij}=\frac{A_{ij}}{\sum_\ell A_{i\ell}}=\frac{k_j}{2E},
+    \label{eq:expected-transition}
+\end{equation}
+the same from every node.
+Every step of a walk is therefore an independent draw in proportion to degree, wherever the walk is.
+A node appears in the walks in proportion to its degree, but the nodes near it in a walk, its contexts, are drawn from the same distribution as those of every other node.
+A frequent node has more positive pairs, and proportionally more negative pairs, since each positive pair brings \(k\) negatives.
+Its frequency therefore scales its share of the loss without changing the best score for any of its pairs, and because its contexts are those of every other node, that best score is the same for every node.
+Every node thus has the same optimal vector and the same norm.
+The argument needs every token to be an independent draw by Eq.~\eqref{eq:expected-transition}, including the first token of each walk, which holds when walks start in proportion to degree.
+% Code: scripts/step0/ba_corpus.py (corpus), scripts/step0/optimum_ba.py -> results/step0/optimum_ba.json.
+Subsampling deletes tokens independently, so the tokens Gensim keeps are again independent draws, with probabilities \(p_j\propto k_j\kappa_j\) (Appendix~\ref{app:subsampling}).
+Hence \(J_{ij}=Cp_ip_j\) for a constant \(C\), and Eq.~\eqref{eq:negative-counts} gives \(N_{ij}=kq_jCp_i(1-p_j)\).
+Each term of Eq.~\eqref{eq:expected-loss} involves one score and is minimal at
+\begin{equation}
+    \tilde{x}^\star_{ij}=\log\frac{J_{ij}}{N_{ij}}=\log\frac{p_j}{kq_j(1-p_j)},
+    \label{eq:expected-graph-optimum}
+\end{equation}
+which depends on the context \(j\) only.
+Every row of the optimal score matrix is therefore the same vector \(a\) (after the read-out of Appendix~\ref{app:sigmoid}); the matrix \(\ones a^\top\) has rank one, so it is also the rank-\(d\) optimum, and its balanced factors give every node the same center vector, with norm \((\norm{a}^2/n)^{1/4}\).
+The walks of Fig.~\ref{fig:problem}(c) instead start 10 times at every node, so their first tokens are uniform and Eq.~\eqref{eq:expected-graph-optimum} is not their exact optimum.
+% Source: scripts/sampled_target/optimum_ba_uniform.py -> results/step0/optimum_ba_uniform.json (blog.py solver, 3 starts, results/expected_graph/ba_s*/*/seed*/stats.json).
+For those walks we solved the optimum numerically (Sec.~\ref{sec:methods}); its balanced degree-bin medians differ by at most \(0.6\%\) in every seed and setting, so the optimum still carries almost no degree information.
+Its scores lie between \(-2.1\) and \(-0.9\) (0.1st and 99.9th percentiles), so Gensim's \(\pm6\) skip does not act.
+With \(\alpha=1\), no subsampling, the exact sigmoid, and negatives allowed to equal the context, every score is \(-\log k\), the matrix of \citet{qiu2018network} for this graph, with norm \(\sqrt{\log k}\).
+With negatives drawn in proportion to frequency, identical optimal rows are the one-community case of the block-constant optimum of \citet[Lemma~S9]{davison2024community}; Eq.~\eqref{eq:expected-graph-optimum} extends it to any negative-sampling exponent, to subsampling, and to Gensim's sampling rules.
+%Another way to formalize this is through the work of Qiu \textit{et al.}~\cite{qiu2018network}, which shows that skip-gram trained on uniform random walks (node2vec with $p=q=1$) implicitly factorizes a closed-form matrix built from the graph's adjacency and degree matrices.
+%This is provided the walks are infinitely long, negative samples are drawn in proportion to degree, and the embedding dimension is large enough for every score to reach its optimum.
+%\footnote{Real embeddings are trained on finite walks and do not reach this optimum; we use it as a reference to define the part of a norm that any walk corpus from the same graph would share, and call the rest the training part.}
+%In the expected BA network, the optimal score matrix has identical rows at any window size and under every setting  with negative samples drawn in proportion to degree and no subsampling, it is the constant $M_{ij} = -\log b$ for $b$ negative samples.
+% TODO: cite the section of Qiu et al. and the appendix derivation (scripts/step0/theory.py).
+Yet, trained norms vary with degree, differently for each setting (Fig.~\ref{fig:problem}(c)).
+This shows that training alone can produce the whole curve.
+With a fresh corpus every epoch and nothing else changed, the trained curves flatten and approach the optimum: the excess over it falls from up to \(133\%\) to at most \(11\%\) (Fig.~\ref{fig:optimum-training}(a)).
+The curve in Fig.~\ref{fig:problem}(c) is therefore mostly memorization of the reused corpus; the remaining excess of \(4\)--\(11\%\) under Gensim defaults and Schakel \& Wilson settings is not explained by it.
+% Source: results/paper_figs/fig1c_fresh.json (scripts/step0/train_fresh.py -> results/step0/runs_fresh; scripts/paper_figs/fig1c_fresh.py).
+

@@ -1,8 +1,8 @@
 # analysis/ index (2026-12-05; updated 2026-12-06)
 
-Start from `paper/current/PLAN.md`; every live file below serves one of its points.
-Read only the **Live** files unless a task names another. Where a file disagrees with PLAN.md,
-PLAN.md wins.
+Start from `paper/current/main.tex`. "PLAN" columns and references below point to the plan archived
+on 2026-12-23 (`archive/plan/PLAN_2026-12-06.md`); there is no live plan file.
+Read only the **Live** files unless a task names another.
 
 ## Live: the current paper (GG_draft)
 
@@ -66,6 +66,8 @@ their numbers in GG_draft without re-verification.
 
 - `PLAN_2026-11-29.md`: the plan of 2026-11-29 (revised 11-30), replaced by the 2026-12-06 rewrite of
   `paper/current/PLAN.md`; its Section 0 lists what changed.
+- `PLAN_2026-12-06.md`: that rewrite, archived 2026-12-23 (owner: too detailed and out of date, e.g. it
+  still listed uniform walk starts as left out). Not replaced by another plan file.
 
 ## Archived manuscript (`paper/archive/20261207_norm-turnover/`, 2026-12-07)
 
